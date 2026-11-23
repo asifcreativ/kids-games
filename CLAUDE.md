@@ -1,0 +1,32 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A collection of browser games for young children. There is no build step, package manager, bundler, linter, or test suite: every game is one self-contained `.html` file with its CSS in a `<style>` block and its JS in a `<script>` block. The only external resource is the Nunito font from Google Fonts.
+
+## Running
+
+Open any `.html` file in a browser, or serve the folder so the pages behave as they would when hosted:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then visit `http://localhost:8000/` (the `index.html` hub). Check changes by hand in a browser, including touch or mobile emulation, since kids mostly play on tablets and phones.
+
+## Architecture and conventions
+
+- **Hub + games.** `index.html` is the home page: a grid of `.card` links, one per game, each with an inline gradient background. When adding a game: create `<game>.html`, add a card to `index.html`, and update the game count in its `<footer>` ("N games · …").
+- **Back navigation.** Every game has a fixed "← All Games" link to `index.html` in the top-left. Its markup isn't consistent yet (inline style in some files, a `.back-hub` class or `#back` id in others), but it should look the same in every game.
+- **Code is duplicated, not shared.** Each file has its own copy of the helpers below. A change to one of these behaviors (such as the voice fix in commit 28b1398) has to be made in every game that uses it. Use `grep` to find all the copies.
+  - **Speech:** a `speak(text, rate, pitch)` function built on `speechSynthesis`. The voice is chosen in this order: en-US voice with "premium" in its name or `voiceURI` (Apple's downloadable voices, e.g. "Ava (Premium)") → "enhanced" → `Google US English` → `Samantha` → local en-US → any en-US → any English. Defaults are rate ≈0.88 and pitch 1.0. Voices load asynchronously, so the code handles `voiceschanged`/`onvoiceschanged`. `think-guess.html` has the most advanced version: it splits text into sentences with short pauses, uses a cancellation token, and takes an `onDone` callback so the next step waits for speech to finish. `spot-it.html` goes further: it speaks each line as one utterance for smoothness, and shows a tip to install Ava (Premium) when no such voice is found. The letter "A" is the exception and is spoken as a separate utterance (`|A|` marker), because TTS reads "A" inside a sentence as "uh".
+  - **Sound effects:** generated with the Web Audio API (`playTone`, `soundCorrect`, `soundWrong`, `soundWin`) using a lazily created `AudioContext`. There are no audio files.
+  - **Drag and drop:** a hand-written `startDrag(el, x, y)` that moves a `position:fixed` clone of the element, wired to both mouse and `touchstart` (with `{ passive: false }` and `preventDefault()`). It does not use the HTML5 drag API.
+  - **Taps:** handlers for both `touchstart` and `click` guard against firing twice on mobile.
+- **Style.** Large rounded cards, emoji used as artwork, bright gradients, bouncy CSS transitions, and responsive sizing with `clamp()`. Keep text short and big, because the players can't read much yet. Spoken feedback carries most of the instructions.
+
+## Repo notes
+
+- `specs/` is gitignored (private planning notes and voice transcriptions). Don't commit it.

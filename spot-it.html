@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spot It! 🔍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- Andika is designed for early readers: single-story a/g, distinct I/l. -->
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff8ec;
+      --ink: #2b2350;
+      --muted: #7a7299;
+      --panel: #ffffff;
+      --line: rgba(43,35,80,.12);
+      --accent: #7c5cbf;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --gold: #fbbf24;
+      --glyph: 'Andika', 'Nunito', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(251,191,36,.22) 0%, transparent 45%),
+        radial-gradient(ellipse at 95% 30%, rgba(124,92,191,.16) 0%, transparent 45%),
+        radial-gradient(ellipse at 40% 100%, rgba(45,212,191,.14) 0%, transparent 50%);
+      min-height: 100vh;
+      padding: 64px 16px 40px;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+    button, .tile, .mcard { touch-action: manipulation; }   /* no double-tap zoom */
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    header { text-align: center; margin-bottom: 18px; }
+    h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 900; line-height: 1.1; }
+    .tag { color: var(--muted); font-weight: 800; font-size: 1rem; margin-top: 4px; }
+
+    /* ── Segmented controls ── */
+    .bars { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
+    .seg {
+      display: inline-flex; background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: 50px; padding: 4px; box-shadow: 0 3px 12px rgba(43,35,80,.08);
+    }
+    .seg button {
+      padding: 9px 16px; border-radius: 50px; font-weight: 900; font-size: 1rem; white-space: nowrap;
+      transition: background .15s, color .15s;
+    }
+    .seg button.on { background: var(--accent); color: #fff; }
+
+    .sub-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; min-height: 38px; }
+    .chip {
+      padding: 7px 15px; border-radius: 50px; font-weight: 800; font-size: .92rem;
+      background: var(--panel); border: 1.5px solid var(--line);
+    }
+    .chip.on { background: #fde68a; border-color: #f59e0b; }
+    .chip-label { align-self: center; font-weight: 800; color: var(--muted); font-size: .9rem; }
+
+    main { max-width: 860px; margin: 0 auto; }
+
+    /* ── Flip cards (shared by Look + Mystery) ── */
+    .flip { perspective: 900px; }
+    .inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform .5s cubic-bezier(.34,1.4,.64,1);
+    }
+    .flip.flipped .inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; border-radius: 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: var(--g, var(--accent)); color: #fff;
+      box-shadow: 0 6px 18px rgba(43,35,80,.18), inset 0 -5px 0 rgba(0,0,0,.12);
+      overflow: hidden;
+    }
+    .face::before {
+      content: ''; position: absolute; inset: 0 0 55% 0;
+      background: linear-gradient(to bottom, rgba(255,255,255,.25), transparent); pointer-events: none;
+    }
+    .face.back { transform: rotateY(180deg); }
+    .glyph { font-family: var(--glyph); font-weight: 700; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.15); }
+    .word { font-weight: 900; font-size: .9rem; text-transform: lowercase; margin-bottom: 4px; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+    /* ── Look grid ── */
+    .grid {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    }
+    .tile { aspect-ratio: 1 / 1.1; position: relative; }
+    .tile .glyph { font-size: clamp(3rem, 12vw, 4rem); }
+    .tile.pair .face { flex-direction: row; gap: 6px; }
+    .tile.pair .glyph { font-size: clamp(2.3rem, 9vw, 3rem); padding: 8px 4px; border-radius: 12px; }
+    .tile.pair .glyph:active { background: rgba(255,255,255,.2); }
+    .tile:active .inner { scale: .95; }
+    .badge {
+      position: absolute; top: -6px; right: -6px; z-index: 3; font-size: 1.3rem;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); pointer-events: none;
+    }
+    .pop .inner { animation: pop .35s ease; }
+    @keyframes pop { 50% { scale: 1.08; } }
+
+    /* ── Ten-frame ── */
+    .tf { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+    .frame {
+      display: grid; grid-template-columns: repeat(5, var(--dot)); gap: 3px;
+      background: rgba(255,255,255,.22); padding: 4px; border-radius: 8px;
+    }
+    .frame i { width: var(--dot); height: var(--dot); border-radius: 50%; background: rgba(255,255,255,.25); }
+    .frame i.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+    .tile .tf { --dot: 11px; }
+    .tf.light .frame { background: #f1edfb; }
+    .tf.light .frame i { background: #e2dcf3; }
+    .tf.light .frame i.on { background: var(--accent); }
+
+    /* ── Match ── */
+    .panel {
+      background: var(--panel); border-radius: 28px; border: 1.5px solid var(--line);
+      box-shadow: 0 8px 30px rgba(43,35,80,.1); padding: 22px 16px 26px; text-align: center;
+      max-width: 560px; margin: 0 auto; position: relative;
+    }
+    .progress { display: flex; gap: 5px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .progress i { font-style: normal; font-size: 1.3rem; opacity: .25; filter: grayscale(1); transition: all .3s; }
+    .progress i.gold { opacity: 1; filter: none; }
+    .progress i.silver { opacity: .7; filter: grayscale(1); }
+    .target-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 20px; }
+    .target {
+      width: 150px; height: 150px; border-radius: 26px; background: #f6f3ff; border: 3px dashed #c7b9ee;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .target .glyph { font-size: 6.2rem; color: var(--ink); text-shadow: none; }
+    .target .ear { font-size: 4.5rem; }
+    .target .tf { --dot: 18px; }
+    .round-btn {
+      width: 56px; height: 56px; border-radius: 50%; background: #fde68a; font-size: 1.6rem;
+      box-shadow: 0 4px 0 #f59e0b; flex: none;
+    }
+    .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #f59e0b; }
+    .prompt { font-weight: 900; font-size: 1.2rem; margin-bottom: 14px; min-height: 1.5em; }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 360px; margin: 0 auto; }
+    .choice {
+      aspect-ratio: 1 / .85; border-radius: 22px; background: #fff; border: 3px solid var(--line);
+      box-shadow: 0 5px 0 rgba(43,35,80,.12); display: flex; align-items: center; justify-content: center;
+      transition: opacity .3s, transform .15s, background .2s, border-color .2s;
+    }
+    .choice .glyph { font-size: 4.4rem; color: var(--ink); text-shadow: none; }
+    .choice:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43,35,80,.12); }
+    .choice.right { background: #dcfce7; border-color: var(--good); animation: pop .4s ease; }
+    .choice.wrong { animation: shake .4s ease; border-color: var(--bad); }
+    .choice.gone { opacity: .18; pointer-events: none; }
+    @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+    .big-btn {
+      display: inline-block; padding: 16px 34px; border-radius: 50px; font-weight: 900; font-size: 1.35rem;
+      color: #fff; background: linear-gradient(145deg, #7c5cbf, #f472b6); box-shadow: 0 6px 0 #5b3f9a;
+    }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5b3f9a; }
+    .big-btn.green { background: linear-gradient(145deg, #22c55e, #16a34a); box-shadow: 0 6px 0 #15803d; }
+    .big-btn.amber { background: linear-gradient(145deg, #f59e0b, #f97316); box-shadow: 0 6px 0 #c2410c; }
+    .start-emoji { font-size: 4.5rem; margin-bottom: 8px; }
+    .start-text { font-weight: 800; color: var(--muted); margin-bottom: 22px; font-size: 1.05rem; line-height: 1.4; }
+
+    /* ── Mystery ── */
+    .mcard { width: min(260px, 70vw); aspect-ratio: 1 / 1.1; margin: 0 auto 22px; }
+    .mcard .glyph { font-size: clamp(7rem, 32vw, 9.5rem); }
+    .mcard .back .glyph { font-size: clamp(4.4rem, 20vw, 6rem); }
+    .mcard .back .pairline { display: flex; gap: 14px; align-items: baseline; }
+    .mcard .word { font-size: 1.5rem; }
+    .mcard .tf { --dot: 20px; }
+    .mbtns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; min-height: 64px; }
+    .mcount { margin-top: 16px; font-weight: 800; color: var(--muted); }
+
+    footer {
+      max-width: 860px; margin: 26px auto 0; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; font-weight: 800; color: var(--muted);
+    }
+    #mastered { font-size: 1.05rem; color: var(--ink); }
+    .voice-tip { font-size: .8rem; flex-basis: 100%; order: 3; line-height: 1.4; }
+    .voice-tip[hidden] { display: none; }
+    .reset { font-size: .8rem; text-decoration: underline; color: var(--muted); }
+
+    /* ── Confetti ── */
+    .confetti {
+      position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000;
+      pointer-events: none; animation: fall linear forwards;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 420px) {
+      body { padding-top: 58px; }
+      header { margin-bottom: 10px; }
+      .tag { font-size: .9rem; }
+      .chip-label { display: none; }
+      .chip { padding: 6px 12px; font-size: .85rem; }
+      .sub-bar { margin-bottom: 12px; }
+      .panel { padding: 16px 12px 20px; }
+      .progress { margin-bottom: 10px; }
+      .progress i { font-size: 1.05rem; }
+      .target-row { margin-bottom: 12px; }
+      .prompt { font-size: 1.05rem; margin-bottom: 10px; }
+      .choice { aspect-ratio: 1 / .72; }
+      .seg button { padding: 8px 11px; font-size: .92rem; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .target { width: 118px; height: 118px; }
+      .target .glyph { font-size: 5rem; }
+      .target .tf { --dot: 14px; }
+      .choice .glyph { font-size: 3.8rem; }
+      .tile .tf { --dot: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<header>
+  <h1>🔍 Spot It!</h1>
+  <p class="tag" id="tag">Tap a card to hear it</p>
+</header>
+
+<div class="bars">
+  <div class="seg" id="kindSeg">
+    <button data-kind="letters">🔤 Letters</button>
+    <button data-kind="numbers">🔢 Numbers</button>
+  </div>
+  <div class="seg" id="modeSeg">
+    <button data-mode="look">👀 Look</button>
+    <button data-mode="match">🧩 Match</button>
+    <button data-mode="mystery">🎲 Mystery</button>
+  </div>
+</div>
+<div class="sub-bar" id="subBar"></div>
+
+<main id="stage"></main>
+
+<footer>
+  <span id="mastered"></span>
+  <span id="voiceTip" class="voice-tip" hidden>💡 For a nicer voice, install <b>Ava (Premium)</b>:
+    Settings → Accessibility → Spoken Content → Voices</span>
+  <button class="reset" id="resetBtn">Reset progress</button>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA
+════════════════════════════════════════════ */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+
+const GRADS = [
+  'linear-gradient(145deg,#FF416C,#FF4B2B)', 'linear-gradient(145deg,#FF8008,#FFC837)',
+  'linear-gradient(145deg,#F9D423,#F83600)', 'linear-gradient(145deg,#11998e,#38ef7d)',
+  'linear-gradient(145deg,#1e90ff,#00c6ff)', 'linear-gradient(145deg,#4776E6,#8E54E9)',
+  'linear-gradient(145deg,#CC00FF,#9733EE)', 'linear-gradient(145deg,#ee0979,#ff6a00)',
+  'linear-gradient(145deg,#1CB5E0,#000046)', 'linear-gradient(145deg,#F7971E,#FFD200)',
+  'linear-gradient(145deg,#43cea2,#185a9d)', 'linear-gradient(145deg,#c94b4b,#4b134f)',
+  'linear-gradient(145deg,#f953c6,#b91d73)', 'linear-gradient(145deg,#56ab2f,#a8e063)',
+  'linear-gradient(145deg,#00B4DB,#0083B0)', 'linear-gradient(145deg,#fd746c,#ff9068)',
+  'linear-gradient(145deg,#834d9b,#d04ed6)', 'linear-gradient(145deg,#e96443,#904e95)',
+  'linear-gradient(145deg,#1D976C,#2ecc71)', 'linear-gradient(145deg,#f7971e,#e65c00)',
+];
+const gradFor = i => GRADS[i % GRADS.length];
+
+// Lowercase letters that young readers mix up — used as wrong choices in Match.
+const CONFUSE = {
+  a:'oecd', b:'dpqh', c:'oea', d:'bpqa', e:'oca', f:'tlj', g:'qyp', h:'nbk', i:'jlt',
+  j:'igy', k:'hxy', l:'itj', m:'nwu', n:'mhur', o:'ace', p:'qbdg', q:'pgdb', r:'nhf',
+  s:'zcx', t:'fil', u:'nvwy', v:'wyu', w:'mvu', x:'kzy', y:'gvj', z:'sxn',
+};
+// Numbers that look or sound alike.
+const NUM_LOOK = { 11:[17,1], 12:[15,2], 13:[18,3,30], 14:[4,16], 15:[12,5,16], 16:[19,6],
+  17:[11,7], 18:[13,8], 19:[16,9], 20:[12,2], 6:[9], 9:[6], 1:[7], 7:[1] };
+
+// Inside a sentence, TTS reads "A" as the word "uh", and phonetic spellings like
+// "ay" come out as "eye". Spoken as its own utterance it is read as the letter name
+// (same as Alphabet Order), so "|" marks a split point for speak(). Every other
+// letter reads fine inline, which keeps the voice smooth.
+const sayLetter = L => (L.toUpperCase() === 'A' ? '|A|' : L.toUpperCase());
+const isUpper = ch => ch === ch.toUpperCase();
+const otherCase = ch => isUpper(ch) ? ch.toLowerCase() : ch.toUpperCase();
+const letterPhrase = ch => (isUpper(ch) ? 'Big ' : 'little ') + sayLetter(ch);
+const pairPhrase = ch => `Big ${sayLetter(ch)}. Little ${sayLetter(ch)}.`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function numberPhrase(n) {
+  let s = cap(NUM_WORDS[n]) + '!';
+  if (n > 10 && n < 20) s += ` Ten and ${NUM_WORDS[n - 10]}.`;
+  if (n === 20) s += ' Two tens.';
+  return s;
+}
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ════════════════════════════════════════════
+   STORAGE (settings + per-item progress)
+════════════════════════════════════════════ */
+const KEY = 'spotit.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+const state = Object.assign({ kind: 'letters', mode: 'look', view: 'upper', focusL: 'lower', focusN: 'teen' }, saved.state || {});
+let prog = saved.prog || {};   // key → { s: correct streak, m: misses }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ state, prog })); } catch (e) { /* storage unavailable */ }
+}
+
+const keyOf = item => (typeof item === 'number' ? 'N:' : 'L:') + item;
+const isMastered = item => ((prog[keyOf(item)] || {}).s || 0) >= 3;
+function record(item, ok) {
+  const r = prog[keyOf(item)] || (prog[keyOf(item)] = { s: 0, m: 0 });
+  if (ok) r.s++; else { r.s = 0; r.m++; }
+  save();
+  updateMastered();
+}
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWrong   = () => playTone(160, 'triangle', .3, .3);
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => {
+  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const tip = document.getElementById('voiceTip');
+  if (tip) tip.hidden = !(voices.length && !niceVoice());
+};
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function getVoice() {
+  return niceVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /^Samantha/i.test(v.name))
+      || voices.find(v => /en-US/i.test(v.lang) && v.localService)
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen changed meanwhile, so a stale callback can never draw into another mode.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+
+/* ════════════════════════════════════════════
+   ITEM POOLS + ADAPTIVE PICKING
+════════════════════════════════════════════ */
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+function poolItems() {
+  if (state.kind === 'letters') {
+    const lo = LETTERS.map(l => l.toLowerCase());
+    return state.focusL === 'lower' ? lo : state.focusL === 'upper' ? LETTERS.slice() : LETTERS.concat(lo);
+  }
+  return state.focusN === 'teen' ? range(11, 20) : state.focusN === 'small' ? range(1, 10) : range(1, 20);
+}
+function weight(item) {
+  const r = prog[keyOf(item)] || { s: 0, m: 0 };
+  if (r.s >= 3) return 0.5;
+  return 2 + Math.min(r.m, 4) - r.s * 0.5;
+}
+let lastPicked = null;
+let soonQueue = [];   // Mystery "Again" cards: [{ item, wait }]
+function pickItem() {
+  for (const q of soonQueue) q.wait--;
+  const due = soonQueue.findIndex(q => q.wait <= 0 && q.item !== lastPicked);
+  if (due >= 0) { const [q] = soonQueue.splice(due, 1); lastPicked = q.item; return q.item; }
+
+  let items = poolItems();
+  // Keep 1–10 fresh while focusing on the teens.
+  if (state.kind === 'numbers' && state.focusN === 'teen' && Math.random() < 0.2) items = range(1, 10);
+  items = items.filter(it => it !== lastPicked);
+  const total = items.reduce((s, it) => s + weight(it), 0);
+  let r = Math.random() * total;
+  for (const it of items) { r -= weight(it); if (r <= 0) { lastPicked = it; return it; } }
+  lastPicked = items[items.length - 1];
+  return lastPicked;
+}
+
+/* ════════════════════════════════════════════
+   SMALL RENDER HELPERS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const stage = $('#stage');
+function tenFrame(n, light = false) {
+  const frames = n > 10 ? [10, n - 10] : [n];
+  return `<div class="tf${light ? ' light' : ''}">` + frames.map(f =>
+    `<div class="frame">${range(1, 10).map(i => `<i class="${i <= f ? 'on' : ''}"></i>`).join('')}</div>`
+  ).join('') + '</div>';
+}
+const glyph = ch => `<span class="glyph">${ch}</span>`;
+
+function updateMastered() {
+  const items = poolItems();
+  const n = items.filter(isMastered).length;
+  const label = state.kind === 'letters'
+    ? ({ lower: 'lowercase', upper: 'uppercase', both: 'letters' })[state.focusL]
+    : ({ teen: 'of 11–20', small: 'of 1–10', all: 'of 1–20' })[state.focusN];
+  $('#mastered').textContent = `⭐ ${n} / ${items.length} ${label} learned`;
+}
+
+function confetti() {
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   TOP BARS
+════════════════════════════════════════════ */
+function renderBars() {
+  document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.kind === state.kind));
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+
+  const sub = $('#subBar');
+  let chips = [];
+  if (state.mode === 'look') {
+    if (state.kind === 'letters') chips = [['view', 'upper', 'ABC'], ['view', 'lower', 'abc'], ['view', 'pair', 'Aa']];
+  } else if (state.kind === 'letters') {
+    chips = [['focusL', 'lower', 'Lowercase'], ['focusL', 'upper', 'Uppercase'], ['focusL', 'both', 'Both']];
+  } else {
+    chips = [['focusN', 'teen', '11 – 20'], ['focusN', 'small', '1 – 10'], ['focusN', 'all', '1 – 20']];
+  }
+  sub.innerHTML = (chips.length && state.mode !== 'look' ? '<span class="chip-label">Practice:</span>' : '') +
+    chips.map(([k, v, t]) => `<button class="chip${state[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${t}</button>`).join('');
+
+  $('#tag').textContent = {
+    look: 'Tap a card to hear it and flip it',
+    match: state.kind === 'letters' ? 'Find the partner letter!' : 'Find the right number!',
+    mystery: 'Say it out loud, then tap Check',
+  }[state.mode];
+  updateMastered();
+}
+
+$('#kindSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.kind = b.dataset.kind; save(); renderAll();
+});
+$('#modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.mode = b.dataset.mode; save(); renderAll();
+});
+$('#subBar').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state[b.dataset.k] = b.dataset.v; save(); renderAll();
+});
+$('#resetBtn').addEventListener('click', () => {
+  if (!confirm('Clear all stars and practice history?')) return;
+  prog = {}; save(); renderAll();
+});
+
+function renderAll() {
+  hush();
+  gen++;
+  soonQueue = []; lastPicked = null; match = null;
+  renderBars();
+  ({ look: renderLook, match: renderMatchStart, mystery: renderMystery })[state.mode]();
+}
+
+/* ════════════════════════════════════════════
+   MODE 1 — LOOK
+════════════════════════════════════════════ */
+function renderLook() {
+  let html = '<div class="grid">';
+  if (state.kind === 'letters') {
+    LETTERS.forEach((U, i) => {
+      const l = U.toLowerCase();
+      const g = gradFor(i);
+      if (state.view === 'pair') {
+        const star = isMastered(U) && isMastered(l) ? '<span class="badge">⭐</span>' : '';
+        html += `<div class="tile pair" style="--g:${g}"><div class="inner"><div class="face">
+          <span class="glyph" data-say="${U}">${U}</span><span class="glyph" data-say="${l}">${l}</span></div></div>${star}</div>`;
+      } else {
+        const front = state.view === 'upper' ? U : l;
+        const star = isMastered(front) ? '<span class="badge">⭐</span>' : '';
+        html += `<button class="tile flip" data-letter="${front}" style="--g:${g}" aria-label="${front}"><div class="inner">
+          <div class="face front">${glyph(front)}</div><div class="face back">${glyph(otherCase(front))}</div></div>${star}</button>`;
+      }
+    });
+  } else {
+    range(1, 20).forEach(n => {
+      const star = isMastered(n) ? '<span class="badge">⭐</span>' : '';
+      html += `<button class="tile flip" data-num="${n}" style="--g:${gradFor(n - 1)}" aria-label="${n}"><div class="inner">
+        <div class="face front">${glyph(n)}</div>
+        <div class="face back"><span class="word">${NUM_WORDS[n]}</span>${tenFrame(n)}</div></div>${star}</button>`;
+    });
+  }
+  stage.innerHTML = html + '</div>';
+}
+
+stage.addEventListener('click', e => {
+  if (state.mode !== 'look') return;
+  const part = e.target.closest('[data-say]');
+  if (part) {
+    const t = part.closest('.tile');
+    t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+    speak(letterPhrase(part.dataset.say) + '.');
+    return;
+  }
+  const tile = e.target.closest('.tile.flip');
+  if (!tile) return;
+  tile.classList.toggle('flipped');
+  if (tile.dataset.letter) {
+    const ch = tile.dataset.letter;
+    // Name the visible card first, then its partner.
+    const shown = tile.classList.contains('flipped') ? otherCase(ch) : ch;
+    speak(`${cap(letterPhrase(shown))}. ${cap(letterPhrase(otherCase(shown)))}.`);
+  } else {
+    speak(numberPhrase(+tile.dataset.num));
+  }
+});
+
+/* ════════════════════════════════════════════
+   MODE 2 — MATCH
+════════════════════════════════════════════ */
+const ROUND = 10;
+let match = null;
+
+function renderMatchStart() {
+  const isL = state.kind === 'letters';
+  stage.innerHTML = `<div class="panel">
+    <div class="start-emoji">${isL ? '🔤' : '🔢'}</div>
+    <p class="start-text">${isL ? 'Look at the big letter.<br>Find its partner below!' : 'Listen, or count the dots.<br>Find the right number!'}</p>
+    <button class="big-btn" id="startBtn">▶ Start</button></div>`;
+  $('#startBtn').addEventListener('click', () => {
+    match = { q: 0, results: [] };
+    nextQuestion();
+  });
+}
+
+function buildLetterQuestion(item) {
+  // Alternate direction: show the other case and pick this case, or show this case and pick the other.
+  const dir = match.q % 2;
+  const target = dir === 0 ? otherCase(item) : item;
+  const answer = otherCase(target);
+  const toChoice = c => isUpper(answer) ? c.toUpperCase() : c;
+  const lower = item.toLowerCase();
+  let opts = shuffle(CONFUSE[lower].split('')).map(toChoice);
+  const rest = shuffle(LETTERS.map(l => toChoice(l.toLowerCase())));
+  const picks = [];
+  for (const c of opts.concat(rest)) {
+    if (c !== answer && !picks.includes(c)) picks.push(c);
+    if (picks.length === 3) break;
+  }
+  return {
+    item, answer,
+    targetHTML: glyph(target),
+    choices: shuffle([answer, ...picks]),
+    prompt: `${cap(letterPhrase(target))}. Find ${letterPhrase(answer)}!`,
+    // Don't print the answer glyph — that would turn it into shape-copying.
+    promptText: isUpper(answer) ? 'Find its BIG partner!' : 'Find its little partner!',
+    win: `Yes! ${pairPhrase(item)}`,
+  };
+}
+
+function buildNumberQuestion(item) {
+  const dots = match.q % 2 === 1;
+  const cands = [...(NUM_LOOK[item] || []), item - 10, item + 10, item - 1, item + 1]
+    .filter(n => n >= 1 && n <= 20 && n !== item);
+  const picks = [];
+  for (const n of shuffle(cands.slice(0, 3)).concat(shuffle(cands.slice(3)), shuffle(range(1, 20)))) {
+    if (n !== item && !picks.includes(n)) picks.push(n);
+    if (picks.length === 3) break;
+  }
+  return {
+    item, answer: item,
+    targetHTML: dots ? tenFrame(item, true) : '<span class="ear">👂</span>',
+    choices: shuffle([item, ...picks]),
+    prompt: dots ? 'How many dots? Find the number!' : `Find ${NUM_WORDS[item]}!`,
+    promptText: dots ? 'How many dots?' : 'Listen… 🔊',
+    win: `Yes! ${numberPhrase(item)}`,
+  };
+}
+
+function nextQuestion() {
+  if (match.q >= ROUND) return finishRound();
+  const item = pickItem();
+  const Q = state.kind === 'letters' ? buildLetterQuestion(item) : buildNumberQuestion(item);
+  match.cur = Q; match.firstTry = true; match.busy = false;
+
+  const prog10 = range(0, ROUND - 1).map(i =>
+    `<i class="${match.results[i] === true ? 'gold' : match.results[i] === false ? 'silver' : ''}">⭐</i>`).join('');
+  stage.innerHTML = `<div class="panel">
+    <div class="progress">${prog10}</div>
+    <div class="target-row"><div class="target">${Q.targetHTML}</div>
+      <button class="round-btn" id="replay" aria-label="Hear again">🔊</button></div>
+    <div class="prompt">${Q.promptText}</div>
+    <div class="choices">${Q.choices.map(c => `<button class="choice" data-c="${c}">${glyph(c)}</button>`).join('')}</div>
+  </div>`;
+  $('#replay').addEventListener('click', () => { if (!match.busy) speak(Q.prompt); });
+  stage.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => choose(b)));
+  speak(Q.prompt);
+}
+
+function choose(btn) {
+  if (match.busy) return;
+  const Q = match.cur;
+  const val = state.kind === 'numbers' ? +btn.dataset.c : btn.dataset.c;
+  if (val === Q.answer) {
+    match.busy = true;
+    btn.classList.add('right');
+    stage.querySelectorAll('.choice:not(.right)').forEach(b => b.classList.add('gone'));
+    soundCorrect();
+    record(Q.item, match.firstTry);
+    match.results.push(match.firstTry);
+    match.q++;
+    let advanced = false;
+    const advance = () => { if (!advanced) { advanced = true; later(nextQuestion, 450); } };
+    later(() => speak(Q.win, undefined, advance), 250);
+    later(advance, 12000);   // backstop in case speech is cut off and onDone never comes
+  } else {
+    match.firstTry = false;
+    soundWrong();
+    btn.classList.add('wrong');
+    later(() => btn.classList.add('gone'), 380);
+    speak('Oops! Try again!', 0.95);
+  }
+}
+
+function finishRound() {
+  const gold = match.results.filter(Boolean).length;
+  stage.innerHTML = `<div class="panel">
+    <div class="start-emoji">🏆</div>
+    <h2 style="font-weight:900;font-size:1.8rem;margin-bottom:6px">Great job!</h2>
+    <p class="start-text">⭐ ${gold} of ${ROUND} on the first try</p>
+    <button class="big-btn" id="againBtn">🔁 Play again</button></div>`;
+  $('#againBtn').addEventListener('click', () => { gen++; match = { q: 0, results: [] }; nextQuestion(); });
+  soundWin(); confetti();
+  later(() => speak('Hooray! You did it!'), 400);
+}
+
+/* ════════════════════════════════════════════
+   MODE 3 — MYSTERY (random recall, no choices)
+════════════════════════════════════════════ */
+let mystery = { seen: 0, item: null, g: 0, locked: false };
+
+function renderMystery() {
+  mystery = { seen: 0, item: null, g: 0, locked: false };
+  stage.innerHTML = `<div class="panel">
+    <div class="mcard flip" id="mcard"><div class="inner">
+      <div class="face front" id="mfront"></div><div class="face back" id="mback"></div></div></div>
+    <div class="mbtns" id="mbtns"></div>
+    <div class="mcount" id="mcount"></div></div>`;
+  nextMystery();
+}
+
+function nextMystery(repeatItem = null) {
+  hush();   // don't let the last answer keep talking over the next silent card
+  const card = $('#mcard');
+  const wasFlipped = card.classList.contains('flipped');
+  card.classList.remove('flipped');
+  // Swap content once the card has turned back, so the answer never peeks.
+  later(() => {
+    const card = $('#mcard');
+    const item = mystery.item = repeatItem ?? pickItem();
+    // Random colour each time (never the same twice), so colour can't hint at the answer.
+    mystery.g = (mystery.g + 1 + Math.floor(Math.random() * (GRADS.length - 1))) % GRADS.length;
+    card.style.setProperty('--g', GRADS[mystery.g]);
+    $('#mfront').innerHTML = glyph(item);
+    $('#mback').innerHTML = typeof item === 'number'
+      ? `<span class="word">${NUM_WORDS[item]}</span>${tenFrame(item)}`
+      : `<div class="pairline">${glyph(item.toUpperCase())}${glyph(item.toLowerCase())}</div>`;
+    $('#mbtns').innerHTML = '<button class="big-btn" id="checkBtn">🔊 Check</button>';
+    $('#checkBtn').addEventListener('click', checkMystery);
+    $('#mcount').textContent = mystery.seen ? `Cards practised: ${mystery.seen}` : 'What is this? Say it out loud!';
+    mystery.locked = false;
+  }, wasFlipped ? 260 : 0);
+}
+
+function checkMystery() {
+  const item = mystery.item;
+  $('#mcard').classList.add('flipped');
+  if (typeof item === 'number') speak(numberPhrase(item));
+  else speak(`${cap(letterPhrase(item))}. ${cap(letterPhrase(otherCase(item)))}.`);
+  $('#mbtns').innerHTML = `<button class="big-btn green" id="gotBtn">👍 Got it!</button>
+    <button class="big-btn amber" id="agnBtn">🔁 Again</button>`;
+  // Ignore taps for a moment after the buttons appear (a double-tap on Check would
+  // otherwise land on Got it), and only take one answer per card.
+  const shownAt = Date.now();
+  const take = () => {
+    if (mystery.locked || Date.now() - shownAt < 400) return false;
+    mystery.locked = true;
+    return true;
+  };
+  $('#gotBtn').addEventListener('click', () => {
+    if (!take()) return;
+    soundCorrect(); record(item, true); mystery.seen++; nextMystery();
+  });
+  $('#agnBtn').addEventListener('click', () => {
+    if (!take()) return;
+    // Show the same card again right now, and also bring it back a few cards later.
+    record(item, false);
+    if (!soonQueue.some(q => q.item === item)) soonQueue.push({ item, wait: 4 });
+    nextMystery(item);
+  });
+}
+$('#stage').addEventListener('click', e => {
+  // Tapping the mystery card itself also checks / flips it.
+  if (state.mode === 'mystery' && e.target.closest('#mcard') && $('#checkBtn')) checkMystery();
+});
+
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+renderAll();
+</script>
+</body>
+</html>
