@@ -21,6 +21,7 @@ Simple learning games for young children: letters, numbers, shapes, words and mo
 | [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Fill orders as the shopkeeper, then buy toys and count the cost |
 | [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Match big and little letters (A ↔ a) and recognise numbers 11–20 out of order |
 | [🦸 Super Rescue](https://asifcreativ.github.io/kids-games/super-rescue.html) | Run and jump as a superhero, find numbers and letters, and save the animals |
+| [🏎️ Race Car](https://asifcreativ.github.io/kids-games/race-car.html) | Name the driver, pick a car color, and steer to the right letter or number |
 
 ### Spot It! modes
 

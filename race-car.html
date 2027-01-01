@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Race Car 🏎️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- Andika is designed for early readers: single-story a/g, distinct I/l. -->
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; --car: #e24b4a; --dark: #a32d2d; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#bfe6fa, #fdf0d0); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, input:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; overflow: visible; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Garage + track screens ── */
+    .screen { max-width: 720px; margin: 0 auto; padding: 68px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .garage { background: linear-gradient(#fff 72%, #c9ced8 72%); border-radius: 30px; padding: 26px 20px 20px; margin: 14px auto; max-width: 440px; box-shadow: 0 7px 0 rgba(0,0,0,.1); }
+    .garage svg { width: 100%; max-width: 330px; margin: 0 auto; }
+    #driving { font-weight: 900; font-size: 1.15rem; min-height: 1.5em; overflow-wrap: anywhere; }
+    .name-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin: 12px 0 14px; }
+    .name-row label { font-weight: 900; font-size: 1.4rem; }
+    .name-row input {
+      font: 800 1.4rem 'Nunito', sans-serif; color: var(--ink); width: min(240px, 58vw); padding: 10px 16px;
+      border: 3px solid #7f77dd; border-radius: 18px; background: #fff; text-align: center;
+      user-select: text; -webkit-user-select: text;
+    }
+    .colors { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 12px 0 18px; }
+    .color { width: 46px; height: 46px; border-radius: 50%; background: var(--c); border: 4px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .15s; }
+    .color[aria-pressed="true"] { transform: scale(1.2); box-shadow: 0 0 0 4px var(--ink); }
+    .big-btn {
+      padding: 15px 34px; border-radius: 50px; font-weight: 900; font-size: 1.35rem; color: #173404;
+      background: #97d459; box-shadow: 0 6px 0 #5d9127;
+    }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    .picks { display: flex; gap: 12px; justify-content: center; margin: 16px 0; }
+    .pick { flex: 1; max-width: 210px; min-height: 84px; padding: 10px 6px; border-radius: 24px; background: #fff; border: 4px solid #fff;
+      font-weight: 900; font-size: 1.05rem; box-shadow: 0 6px 0 rgba(0,0,0,.12); }
+    .pick b { display: block; font: 700 1.9rem/1.25 var(--glyph); }
+    .pick small { display: block; font-size: .85rem; font-weight: 800; }
+    .pick[aria-pressed="true"] { background: #534ab7; border-color: #ffd75e; color: #fff; }
+    #kinds .pick { min-height: 112px; font-size: 1.25rem; } #kinds b { font-size: 2.3rem; }
+
+    /* ── Race screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; touch-action: none;
+      background: #fff8ec; padding-bottom: env(safe-area-inset-bottom); }
+    .hud { display: flex; gap: 6px 8px; align-items: center; padding: 10px 12px 8px 150px; background: #bfe6fa; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; font-size: 1rem; white-space: nowrap; }
+    #prompt { flex: 1; text-align: center; background: #fff6d6; font-size: 1.1rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #prompt b { font: 700 1.35em/1 var(--glyph); }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+
+    #stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    #far { position: absolute; left: -5%; width: 110%; top: 0; }
+    #far svg { width: 100%; height: 100%; }
+    #road { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #objs { position: absolute; inset: 0; }
+    .ent { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; will-change: transform; animation: appear .35s ease-out; }
+    .ent svg { width: 100%; height: 100%; }
+    .ent.bye { opacity: 0; transition: opacity .25s; }
+    @keyframes appear { from { opacity: 0; } }
+    #car { position: absolute; left: 0; top: 0; z-index: 3000; transform-origin: 50% 100%; will-change: transform; }
+    #car svg { width: 100%; height: 100%; }
+    .flame { display: none; }
+    .boost .flame { display: inline; animation: flick .12s linear infinite alternate; }
+    @keyframes flick { to { opacity: .55; } }
+    .wave { transform-box: fill-box; transform-origin: 50% 100%; animation: wave .3s ease-in-out infinite alternate; }
+    @keyframes wave { from { transform: rotate(-18deg); } to { transform: rotate(28deg); } }
+
+    .board { transform-box: fill-box; transform-origin: 50% 50%; }
+    .board text { font-family: var(--glyph); font-weight: 700; }
+    .board.glow rect { stroke: #ff6a00; stroke-width: 7; fill: #fff3a8; }
+    .board.glow { animation: pulse .6s ease-in-out infinite alternate; }
+    .board.right rect { fill: #b9f09a; stroke: #3b8d1c; }
+    .board.wobble { animation: wobble .5s ease; }
+    @keyframes pulse { to { transform: scale(1.1); } }
+    @keyframes wobble { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
+
+    #light { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); z-index: 3500; display: flex; gap: 10px; background: #2c2c3a; border-radius: 24px; padding: 12px 16px; }
+    #light i { width: clamp(34px, 9vh, 62px); aspect-ratio: 1; border-radius: 50%; background: #565668; }
+    #light.n1 i:nth-child(1), #light.n2 i:nth-child(-n+2), #light.n3 i { background: #ffb020; }
+    #light.n4 i { background: #5fd35a; }
+
+    /* ── Controls ── */
+    .controls { display: flex; gap: 12px; justify-content: center; padding: 12px 12px 18px; background: #fff8ec; }
+    .ctl { flex: 1; max-width: 230px; height: 84px; border-radius: 26px; font-weight: 900; font-size: 1.35rem; touch-action: none; }
+    .ctl b { display: block; font-size: 1.9rem; line-height: 1; }
+    #btnLeft { background: #85b7eb; box-shadow: 0 6px 0 #4d86c0; color: #042c53; }
+    #btnTurbo { background: #fac775; box-shadow: 0 6px 0 #c98a2e; color: #412402; }
+    #btnRight { background: #97d459; box-shadow: 0 6px 0 #5d9127; color: #173404; }
+    .ctl.down { transform: translateY(5px); box-shadow: none !important; }
+
+    /* ── Celebration ── */
+    #win { position: absolute; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; background: rgba(38,33,92,.45); padding: 10px; overflow: auto; }
+    .win-card { background: #fff; border-radius: 30px; padding: 16px 22px 24px; text-align: center; max-width: 440px; margin: auto; }
+    .win-card .pic { font-size: 5rem; line-height: 1.1; }
+    .win-card h2 { font-size: 1.6rem; font-weight: 900; line-height: 1.2; margin: 6px 0 16px; overflow-wrap: anywhere; }
+    .win-card .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 560px) {
+      .hud { display: grid; padding-left: 12px; grid-template-columns: 1fr auto auto auto auto;
+        grid-template-areas: ". place stars say exit" "prompt prompt prompt prompt prompt"; }
+      #place { grid-area: place; } #stars { grid-area: stars; } #sayBtn { grid-area: say; } #exitBtn { grid-area: exit; }
+      #prompt { grid-area: prompt; }
+      #place, #stars { font-size: .85rem; padding: 7px 9px; }
+      .icon-btn { width: 38px; height: 38px; }
+      .back-hub { padding: 8px 12px; }
+    }
+    @media (max-height: 480px) {
+      .hud { padding-top: 8px; padding-bottom: 6px; }
+      .controls { padding: 6px 12px 11px; }
+      .ctl { height: 52px; font-size: 1.1rem; }
+      .ctl b { display: inline; font-size: 1.3rem; margin-right: 6px; }
+      .win-card { padding: 8px 18px 16px; }
+      .win-card .pic { font-size: 2.6rem; }
+      .win-card h2 { font-size: 1.25rem; margin-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave, .board.glow { animation: none; }
+      .boost .flame { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="garage">
+  <h1>Race Car</h1>
+  <form id="nameForm" autocomplete="off">
+    <div class="garage"><div id="bigCar"></div></div>
+    <p id="driving"></p>
+    <div class="name-row">
+      <label for="nameInput">Driver</label>
+      <input id="nameInput" type="text" maxlength="14" placeholder="Type your name" autocomplete="off" autocapitalize="words" spellcheck="false" />
+    </div>
+    <div class="colors" id="colors" role="group" aria-label="Car color"></div>
+    <button class="big-btn" type="submit">Next →</button>
+  </form>
+</section>
+
+<section class="screen" id="track" hidden>
+  <h1>Pick a track</h1>
+  <div class="picks" id="kinds" role="group" aria-label="Letters or numbers">
+    <button class="pick" data-set="kind" data-v="letters" data-say="Letters!"><b>A b C</b>Letters</button>
+    <button class="pick" data-set="kind" data-v="numbers" data-say="Numbers!"><b>1 2 3</b>Numbers</button>
+  </div>
+  <div class="picks" id="cases" role="group" aria-label="Kind of letters">
+    <button class="pick" data-set="letters" data-v="big" data-say="Big letters!"><b>A B</b>Big</button>
+    <button class="pick" data-set="letters" data-v="little" data-say="Little letters!"><b>a b</b>Little</button>
+    <button class="pick" data-set="letters" data-v="mix" data-say="Big and little letters!"><b>A b</b>Mix</button>
+  </div>
+  <div class="picks" role="group" aria-label="Order">
+    <button class="pick" data-set="order" data-v="inOrder" data-say="In order!">➡️ In order<small id="partName"></small></button>
+    <button class="pick" data-set="order" data-v="surprise" data-say="Surprise!">🎲 Surprise<small>All mixed up</small></button>
+  </div>
+  <div class="picks"><button class="big-btn alt" id="toGarage">← Garage</button><button class="big-btn" id="raceBtn">🏁 Race!</button></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="prompt"></span>
+    <span class="pill" id="place"></span>
+    <span class="pill" id="stars"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Choose another track">🏁</button>
+  </div>
+  <div id="stage">
+    <div id="far"></div>
+    <canvas id="road"></canvas>
+    <div id="objs"></div>
+    <div id="car"></div>
+    <div id="light" hidden><i></i><i></i><i></i></div>
+    <div id="win" hidden><div class="win-card">
+      <div class="pic">🏆</div>
+      <h2 id="winText"></h2>
+      <div class="row"><button class="big-btn" id="againBtn">Race again</button><button class="big-btn alt" id="garageBtn">Garage</button></div>
+    </div></div>
+  </div>
+  <div class="controls">
+    <button class="ctl" id="btnLeft"><b>←</b>Left</button>
+    <button class="ctl" id="btnTurbo"><b>🚀</b><span>Turbo</span></button>
+    <button class="ctl" id="btnRight"><b>→</b>Right</button>
+  </div>
+</section>
+
+<script>
+/* ════════════════════════════════════════════
+   ART — inline SVG, no image files
+════════════════════════════════════════════ */
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const COLORS = {
+  red: ['#e24b4a', '#a32d2d'], blue: ['#378add', '#185fa5'], green: ['#4bab4f', '#2b7530'],
+  yellow: ['#ffcb2e', '#c98a00'], purple: ['#8e6fe0', '#5b3fb5'], pink: ['#f27bb0', '#b83f78'],
+};
+const wheel = x => `<circle cx="${x}" cy="100" r="22" fill="#2c2c3a"/><circle cx="${x}" cy="100" r="10" fill="#e8ebf0"/><circle cx="${x}" cy="100" r="4" fill="#8a90a0"/>`;
+const SIDE_CAR = `<svg viewBox="0 0 230 124" aria-hidden="true"><path d="M12 100V66Q14 52 40 50L74 46Q94 12 130 12Q162 12 176 46L212 54Q226 60 224 78V100Z" fill="var(--car)"/>
+  <path d="M84 46Q100 24 124 24V46Z" fill="#dff1ff"/><path d="M133 24Q154 26 163 46H133Z" fill="#dff1ff"/>
+  <rect x="14" y="38" width="8" height="18" fill="var(--dark)"/><rect x="2" y="30" width="36" height="10" rx="5" fill="var(--dark)"/><path d="M12 84H224" stroke="#fff" stroke-width="6"/>
+  <circle cx="118" cy="72" r="19" fill="#fff"/><text class="first" x="118" y="80" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="23" fill="#2b2350"></text>
+  <circle cx="216" cy="70" r="6" fill="#fff3a8"/>${wheel(54)}${wheel(178)}</svg>`;
+
+// Seen from behind. `top` is drawn behind the body, for the animal drivers.
+const rearCar = (car, dark, top, plate) => `<svg viewBox="0 0 120 86" aria-hidden="true">
+  <ellipse cx="60" cy="84" rx="58" ry="5" fill="#000" opacity=".25"/>
+  <g class="flame"><path d="M30 70l7 30 7-30z" fill="#ff9d2e"/><path d="M76 70l7 30 7-30z" fill="#ff9d2e"/><path d="M33 70l4 18 4-18z" fill="#fff3a8"/><path d="M79 70l4 18 4-18z" fill="#fff3a8"/></g>
+  <rect x="5" y="50" width="22" height="35" rx="7" fill="#2c2c3a"/><rect x="93" y="50" width="22" height="35" rx="7" fill="#2c2c3a"/>${top}
+  <path d="M12 74V48Q14 35 28 33H92Q106 35 108 48V74Q108 78 102 78H18Q12 78 12 74Z" fill="${car}"/>
+  <rect x="26" y="20" width="6" height="16" fill="${dark}"/><rect x="88" y="20" width="6" height="16" fill="${dark}"/><rect x="2" y="14" width="116" height="10" rx="5" fill="${dark}"/>
+  <circle cx="23" cy="44" r="6" fill="#fff3a8"/><circle cx="97" cy="44" r="6" fill="#fff3a8"/>${plate}</svg>`;
+const MY_CAR = rearCar('var(--car)', 'var(--dark)',
+  '<path d="M30 36L40 6Q42 1 48 1H72Q78 1 80 6L90 36Z" fill="var(--car)"/><path d="M38 33L45 8H75L82 33Z" fill="#dff1ff"/>',
+  '<rect x="13" y="53" width="94" height="20" rx="5" fill="#fff"/><text class="plate" x="60" y="68" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" fill="#2b2350"></text>');
+
+const eyes = '<circle cx="51" cy="-10" r="3.2" fill="#2c2c2c"/><circle cx="69" cy="-10" r="3.2" fill="#2c2c2c"/><path d="M53 1q7 6 14 0" fill="none" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/>';
+const paw = c => `<g class="wave"><rect x="94" y="-10" width="11" height="40" rx="5.5" fill="${c}"/><circle cx="99.5" cy="-12" r="9" fill="${c}"/></g>`;
+const RACERS = [
+  { name: 'bunny', car: '#f08a3c', dark: '#b85c17', art: `${paw('#f4f1f6')}<ellipse cx="49" cy="-40" rx="7" ry="20" fill="#f4f1f6"/><ellipse cx="71" cy="-40" rx="7" ry="20" fill="#f4f1f6"/><ellipse cx="49" cy="-38" rx="3" ry="13" fill="#f4b6cb"/><ellipse cx="71" cy="-38" rx="3" ry="13" fill="#f4b6cb"/><ellipse cx="60" cy="18" rx="22" ry="20" fill="#f4f1f6"/><circle cx="60" cy="-6" r="24" fill="#f4f1f6"/>${eyes}<path d="M56-4h8l-4 4z" fill="#ed93b1"/>` },
+  { name: 'bear', car: '#1fb5a5', dark: '#0d7a6e', art: `${paw('#9c6b3f')}<circle cx="41" cy="-25" r="9" fill="#9c6b3f"/><circle cx="79" cy="-25" r="9" fill="#9c6b3f"/><ellipse cx="60" cy="18" rx="24" ry="20" fill="#9c6b3f"/><circle cx="60" cy="-6" r="25" fill="#b07d4d"/><ellipse cx="60" cy="1" rx="12" ry="9" fill="#f0d9b8"/>${eyes}<ellipse cx="60" cy="-4" rx="5" ry="3.5" fill="#2c2c2c"/>` },
+  { name: 'frog', car: '#d9dee6', dark: '#8790a0', art: `${paw('#5fb85a')}<circle cx="46" cy="-25" r="10" fill="#6cc566"/><circle cx="74" cy="-25" r="10" fill="#6cc566"/><ellipse cx="60" cy="18" rx="22" ry="20" fill="#5fb85a"/><ellipse cx="60" cy="-5" rx="28" ry="22" fill="#6cc566"/><circle cx="46" cy="-26" r="6" fill="#fff"/><circle cx="74" cy="-26" r="6" fill="#fff"/><circle cx="46" cy="-26" r="3" fill="#2c2c2c"/><circle cx="74" cy="-26" r="3" fill="#2c2c2c"/><path d="M42 0q18 13 36 0" fill="none" stroke="#27500a" stroke-width="3" stroke-linecap="round"/>` },
+];
+
+const TREE = '<svg viewBox="0 0 100 150"><rect x="43" y="90" width="14" height="60" fill="#8a5a34"/><circle cx="32" cy="72" r="28" fill="#3d9a5b"/><circle cx="68" cy="72" r="28" fill="#3d9a5b"/><circle cx="50" cy="42" r="34" fill="#49ad69"/></svg>';
+const PALM = '<svg viewBox="0 0 100 150"><path d="M46 150Q40 90 54 44" fill="none" stroke="#a87445" stroke-width="11"/><g fill="#3fa45f"><path d="M54 46Q20 20 0 52Q28 42 54 46Z"/><path d="M54 46Q84 18 100 50Q78 42 54 46Z"/><path d="M54 46Q34 2 10 14Q38 22 54 46Z"/><path d="M54 46Q70 0 94 12Q66 22 54 46Z"/></g><circle cx="50" cy="50" r="6" fill="#7d4f28"/></svg>';
+const LAMP = '<svg viewBox="0 0 100 150"><circle cx="50" cy="26" r="24" fill="#ffe58a" opacity=".35"/><rect x="46" y="34" width="8" height="116" fill="#8790a8"/><circle cx="50" cy="26" r="14" fill="#ffe58a"/></svg>';
+const clouds = '<g fill="#fff" opacity=".9"><ellipse cx="150" cy="52" rx="60" ry="17"/><circle cx="140" cy="38" r="22"/><ellipse cx="640" cy="70" rx="70" ry="18"/><circle cx="655" cy="54" r="25"/></g>';
+const scenery = body => `<svg viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice">${body}</svg>`;
+const towers = [[20,70],[90,110],[165,60],[235,130],[310,85],[390,120],[465,65],[535,140],[610,90],[690,115],[750,70]]
+  .map(([x, h], i) => `<rect x="${x}" y="${200 - h}" width="58" height="${h}" fill="${i % 2 ? '#3d3a78' : '#4c4890'}"/>` +
+    range(0, Math.floor(h / 26) - 1).map(r => `<rect x="${x + 11}" y="${210 - h + r * 26}" width="12" height="12" fill="#ffe58a"/><rect x="${x + 35}" y="${210 - h + r * 26}" width="12" height="12" fill="${(r + i) % 2 ? '#ffe58a' : '#6a66b0'}"/>`).join('')).join('');
+const SCENES = [
+  { sky: '#9fd8fb,#e6f6ff', land: ['#86c75a', '#7abb4f'], side: TREE,
+    far: scenery(`<circle cx="520" cy="56" r="32" fill="#ffd75e"/>${clouds}<path d="M0 200V150Q110 90 230 150T460 140T690 145T800 130V200Z" fill="#b5dfae"/><path d="M0 200V176Q140 130 290 176T560 170T800 168V200Z" fill="#8fcb86"/>`) },
+  { sky: '#8ed3f7,#fff1cf', land: ['#f3dca0', '#ecd08b'], side: PALM,
+    far: scenery(`<circle cx="300" cy="62" r="34" fill="#ffc94d"/>${clouds}<rect y="146" width="800" height="54" fill="#4db4e0"/><path d="M0 164h800M0 182h800" stroke="#9fdcf3" stroke-width="4" stroke-dasharray="50 34"/><path d="M470 148h80l-14 18h-52z" fill="#e8704f"/><path d="M506 146V96l34 50z" fill="#fff"/>`) },
+  { sky: '#1d1b4f,#5a4fa3', land: ['#3b4a6b', '#35425f'], side: LAMP,
+    far: scenery(`<circle cx="330" cy="40" r="24" fill="#fff6d0"/><g fill="#fff">${[40,120,200,270,420,490,570,650,740].map((x, i) => `<circle cx="${x}" cy="${20 + i * 37 % 60}" r="2.5"/>`).join('')}</g>${towers}`) },
+];
+const FINISH = `<svg viewBox="0 0 330 190"><rect x="4" y="0" width="12" height="190" fill="#8790a0"/><rect x="314" y="0" width="12" height="190" fill="#8790a0"/><rect x="4" y="4" width="322" height="60" fill="#fff"/>
+  ${range(0, 31).filter(i => (i + Math.floor(i / 16)) % 2).map(i => `<rect x="${5 + i % 16 * 20}" y="${i < 16 ? 4 : 49}" width="20" height="15" fill="#2c2c3a"/>`).join('')}<text x="165" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="28" letter-spacing="4" fill="#e24b4a">FINISH</text></svg>`;
+// Three boards over the three lanes; 100 units = one lane.
+const gantry = options => `<svg viewBox="0 0 310 152"><rect x="0" y="8" width="8" height="144" fill="#7d6a55"/><rect x="302" y="8" width="8" height="144" fill="#7d6a55"/><rect x="0" y="8" width="310" height="8" fill="#7d6a55"/>
+  ${options.map((v, i) => `<g class="board"><rect x="${i * 100 + 11}" y="2" width="88" height="78" rx="12" fill="#ffd75e" stroke="#c98a2e" stroke-width="4"/><text x="${i * 100 + 55}" y="60" text-anchor="middle" font-size="56" fill="#2b2350">${v}</text></g>`).join('')}</svg>`;
+
+/* ════════════════════════════════════════════
+   LETTERS + NUMBERS
+════════════════════════════════════════════ */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+
+// Lowercase letters that young readers mix up — used as wrong choices.
+const CONFUSE = {
+  a:'oecd', b:'dpqh', c:'oea', d:'bpqa', e:'oca', f:'tlj', g:'qyp', h:'nbk', i:'jlt',
+  j:'igy', k:'hxy', l:'itj', m:'nwu', n:'mhur', o:'ace', p:'qbdg', q:'pgdb', r:'nhf',
+  s:'zcx', t:'fil', u:'nvwy', v:'wyu', w:'mvu', x:'kzy', y:'gvj', z:'sxn',
+};
+// Numbers that look or sound alike.
+const NUM_LOOK = { 11:[17,1], 12:[15,2], 13:[18,3,30], 14:[4,16], 15:[12,5,16], 16:[19,6],
+  17:[11,7], 18:[13,8], 19:[16,9], 20:[12,2], 6:[9], 9:[6], 1:[7], 7:[1] };
+
+// Inside a sentence, TTS reads "A" as the word "uh", and phonetic spellings like
+// "ay" come out as "eye". Spoken as its own utterance it is read as the letter name
+// (same as Alphabet Order), so "|" marks a split point for speak(). Every other
+// letter reads fine inline, which keeps the voice smooth.
+const sayLetter = L => (L.toUpperCase() === 'A' ? '|A|' : L.toUpperCase());
+const isUpper = ch => ch === ch.toUpperCase();
+const letterPhrase = ch => (isUpper(ch) ? 'Big ' : 'little ') + sayLetter(ch);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ════════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════════ */
+const KEY = 'racecar.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let driver = typeof saved.name === 'string' ? saved.name : '';
+let color = COLORS[saved.color] ? saved.color : 'red';
+const opt = { kind: 'letters', letters: 'little', order: 'surprise', ...saved.opt };
+const part = { ...saved.part };      // track → which part comes next, for "In order"
+let races = saved.races || 0;        // finished races; picks the scenery
+let prog = saved.prog || {};         // item → { s: correct streak, m: misses }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ name: driver, color, opt, part, races, prog })); } catch (e) { /* storage unavailable */ }
+}
+function record(item, ok) {
+  const r = prog[item] || (prog[item] = { s: 0, m: 0 });
+  if (ok) r.s++; else { r.s = 0; r.m++; }
+  save();
+}
+const driverName = () => driver || 'Super Driver';
+// "|" is a split mark for speak(), so it must not come from a typed name.
+// Without an on-device voice the name is not spoken, because online voices
+// (e.g. Google US English) send the text to a server.
+const spokenName = () => localVoice() ? driverName().replace(/\|/g, ' ') : 'Super Driver';
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+const soundBeep  = () => playTone(440, 'sine', .25, .25);
+const soundGo    = () => playTone(880, 'sine', .5, .25);
+const soundSteer = () => playTone(300, 'sine', .08, .12);
+const soundTurbo = () => [220, 294, 392, 523].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', .16, .22), i * 60));
+const soundHorn  = () => [0, 170].forEach(ms => setTimeout(() => { playTone(392, 'triangle', .14, .2); playTone(494, 'triangle', .14, .2); }, ms));
+const soundBoing = () => { playTone(210, 'triangle', .16, .28); setTimeout(() => playTone(150, 'triangle', .2, .22), 80); };
+
+/* ════════════════════════════════════════════
+   WHAT TO ASK
+════════════════════════════════════════════ */
+function weight(item) {
+  const r = prog[item] || { s: 0, m: 0 };
+  return r.s >= 3 ? 0.5 : 2 + Math.min(r.m, 4) - r.s * 0.5;
+}
+function pickWeighted(items) {
+  let r = Math.random() * items.reduce((s, it) => s + weight(it), 0);
+  for (const it of items) { r -= weight(it); if (r <= 0) return it; }
+  return items[items.length - 1];
+}
+const LETTER_PARTS = [[0, 9], [9, 18], [18, 26]], NUMBER_PARTS = [[1, 10], [11, 20]];
+const trackKey = () => opt.kind === 'numbers' ? 'numbers' : opt.letters;
+const parts = () => opt.kind === 'numbers' ? NUMBER_PARTS : LETTER_PARTS;
+const partNow = () => (part[trackKey()] || 0) % parts().length;
+const inCase = l => (opt.letters === 'big' || (opt.letters === 'mix' && Math.random() < .5)) ? l.toUpperCase() : l.toLowerCase();
+
+function pickSome(pool, n) {
+  const out = [];
+  while (out.length < n && pool.length) { const it = pickWeighted(pool); out.push(it); pool = pool.filter(x => x !== it); }
+  return out;
+}
+function raceItems() {
+  const [a, b] = parts()[partNow()];
+  if (opt.kind === 'numbers') {
+    // Surprise is mostly 11–20, the hard ones.
+    return opt.order === 'inOrder' ? range(a, b) : shuffle([...pickSome(range(11, 20), 8), ...pickSome(range(1, 10), 2)]);
+  }
+  return opt.order === 'inOrder' ? LETTERS.slice(a, b).map(inCase) : pickSome(LETTERS.map(inCase), 10);
+}
+function wrongChoices(item) {
+  if (typeof item === 'number') {
+    const close = shuffle([...(NUM_LOOK[item] || []), item - 1, item + 1].filter(k => k >= 1 && k <= 20 && k !== item));
+    return [...new Set([...close, ...shuffle(range(1, 20).filter(k => k !== item))])].slice(0, 2);
+  }
+  // Always other letters, never the same letter in the other case: C and c look the same.
+  return shuffle(CONFUSE[item.toLowerCase()].split('')).slice(0, 2).map(inCase);
+}
+const itemPhrase = item => typeof item === 'number' ? NUM_WORDS[item] : letterPhrase(item);
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+$('#bigCar').innerHTML = SIDE_CAR;
+$('#car').innerHTML = MY_CAR;
+$('#colors').innerHTML = Object.entries(COLORS).map(([n, c]) => `<button type="button" class="color" data-c="${n}" aria-label="${n}" style="--c:${c[0]}"></button>`).join('');
+
+const ruler = document.createElement('canvas').getContext('2d');
+function paintCar() {
+  const root = document.documentElement.style;
+  root.setProperty('--car', COLORS[color][0]); root.setProperty('--dark', COLORS[color][1]);
+  document.querySelectorAll('.color').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === color));
+  $('.first').textContent = [...driverName()][0].toUpperCase();
+  $('#driving').textContent = `${driverName()} is driving the ${color} race car!`;
+  const plate = $('.plate');
+  ruler.font = '900 17px Nunito, sans-serif';
+  plate.textContent = driverName();
+  plate.setAttribute('font-size', Math.min(17, 17 * 86 / ruler.measureText(driverName()).width));
+}
+const sayDriving = () => `${spokenName()} is driving the ${color} race car!`;
+
+let G = null;   // the running race
+function show(id) {
+  hush(); G = null;
+  for (const s of ['garage', 'track', 'play']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  window.scrollTo(0, 0);
+}
+const cleanName = v => v.replace(/\s+/g, ' ').trim();
+$('#nameInput').addEventListener('input', e => { driver = cleanName(e.target.value); paintCar(); });
+$('#colors').addEventListener('click', e => {
+  const b = e.target.closest('.color');
+  if (!b) return;
+  color = b.dataset.c; paintCar(); save(); speak(sayDriving());
+});
+$('#nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  $('#nameInput').blur();
+  save(); soundCorrect(); showTrack();
+  speak(`${sayDriving()} Letters, or numbers?`);
+});
+function showTrack() { show('track'); paintTrack(); }
+function paintTrack() {
+  document.querySelectorAll('.pick').forEach(b => b.setAttribute('aria-pressed', opt[b.dataset.set] === b.dataset.v));
+  $('#cases').hidden = opt.kind !== 'letters';
+  const [a, b] = parts()[partNow()];
+  const name = i => opt.letters === 'little' ? LETTERS[i].toLowerCase() : LETTERS[i];
+  $('#partName').textContent = opt.kind === 'numbers' ? `${a} to ${b}` : `${name(a)} to ${name(b - 1)}`;
+}
+$('#track').addEventListener('click', e => {
+  const b = e.target.closest('.pick');
+  if (!b) return;
+  opt[b.dataset.set] = b.dataset.v; save(); paintTrack(); speak(b.dataset.say);
+});
+const toGarage = () => { show('garage'); paintCar(); };
+$('#toGarage').addEventListener('click', toGarage);
+$('#garageBtn').addEventListener('click', toGarage);
+$('#raceBtn').addEventListener('click', startRace);
+$('#againBtn').addEventListener('click', startRace);
+$('#exitBtn').addEventListener('click', showTrack);
+$('#sayBtn').addEventListener('click', e => { e.currentTarget.blur(); if (G && G.mode !== 'start' && G.mode !== 'won') speak(G.say); });
+
+/* ════════════════════════════════════════════
+   THE ROAD
+   z is the distance ahead of the car (0 = at the car); x is in lanes (-1, 0, 1).
+════════════════════════════════════════════ */
+const DEPTH = 300, FAR = 1500, BAND = 80;
+const SIGN_Z = 800, ASK_SPEED = 115;   // about six seconds to listen and steer
+const sizeAt = z => DEPTH / (DEPTH + z);
+let view = { w: 800, h: 400, lane: 200, top: 120, base: 380 };
+
+function resize() {
+  const W = $('#stage').clientWidth, H = $('#stage').clientHeight;
+  if (!W || !H) return;
+  view = { w: W, h: H, lane: Math.min(W * .31, H * .5, 230), top: H * .3, base: H - 16 };
+  const cv = $('#road'), d = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * d; cv.height = H * d;
+  cv.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  $('#far').style.height = view.top + 1 + 'px';
+  const c = $('#car').style;
+  c.width = view.lane * .74 + 'px'; c.height = view.lane * .74 * 86 / 120 + 'px';
+  for (const e of G.ents) fit(e);
+}
+// Watch the stage itself: it also changes when the top bar gets taller, not only with the window.
+new ResizeObserver(() => { if (G) { resize(); draw(); } }).observe($('#stage'));
+
+// w and h are in lanes. The element is full size at the car and shrinks with distance.
+function addEnt(html, x, z, w, h, more = {}) {
+  const el = document.createElement('div');
+  el.className = 'ent'; el.innerHTML = html;
+  $('#objs').appendChild(el);
+  const e = { el, x, z, w, h, ...more };
+  fit(e); G.ents.push(e);
+  return e;
+}
+function fit(e) { e.el.style.width = e.w * view.lane + 'px'; e.el.style.height = e.h * view.lane + 'px'; }
+function place(el, x, z, w, h, extra = '') {
+  const s = sizeAt(z), px = view.w / 2 + x * view.lane * s, py = view.top + (view.base - view.top) * s;
+  el.style.transform = `translate(${px - w * view.lane / 2}px, ${py - h * view.lane}px) scale(${s})${extra}`;
+}
+
+function drawRoad() {
+  const g = $('#road').getContext('2d'), { w, h, lane, top, base } = view, mid = w / 2;
+  const y = s => top + (base - top) * s;
+  const strip = (x1, x2, a, b) => {   // a piece of road between two distances; x in lanes
+    g.beginPath(); g.moveTo(mid + x1 * lane * a, y(a)); g.lineTo(mid + x2 * lane * a, y(a));
+    g.lineTo(mid + x2 * lane * b, y(b)); g.lineTo(mid + x1 * lane * b, y(b)); g.fill();
+  };
+  const near = (h - top) / (base - top);
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = G.scene.land[0]; g.fillRect(0, top, w, h - top);
+  const bands = [];
+  for (let z = FAR - G.dist % (BAND * 2); z > -BAND * 2; z -= BAND * 2) {
+    const a = sizeAt(z + BAND), b = Math.min(near, sizeAt(Math.max(z, -DEPTH * .5)));
+    if (a < b) bands.push([a, b]);
+  }
+  g.fillStyle = G.scene.land[1];
+  for (const [a, b] of bands) g.fillRect(0, y(a), w, y(b) - y(a));
+  g.fillStyle = '#fff'; strip(-1.66, 1.66, 0, near);
+  g.fillStyle = '#e24b4a';
+  for (const [a, b] of bands) strip(-1.66, 1.66, a, b);
+  g.fillStyle = '#62646f'; strip(-1.54, 1.54, 0, near);
+  g.fillStyle = '#fff';
+  for (const [a, b] of bands) { strip(-.525, -.475, a, b); strip(.475, .525, a, b); }
+}
+
+/* ════════════════════════════════════════════
+   RACE
+   mode: start → drive ⇄ ask → drive → flag → won
+════════════════════════════════════════════ */
+const PLACES = ['', '1st', '2nd', '3rd', '4th'];
+function startRace() {
+  show('play');
+  const scene = SCENES[races % SCENES.length], items = raceItems(), n = items.length;
+  G = { mode: 'start', scene, items, at: 0, wrongs: 0, rightLane: null, stars: 0, place: 4, passAt: [Math.ceil(n * .3), Math.ceil(n * .6), n - 1],
+        lane: 0, x: 0, v: 0, dist: 0, sideAt: 0, t: 0, count: 0, wait: 0, turbo: 0, sign: null, flag: null, ents: [], say: '' };
+  $('#objs').innerHTML = ''; $('#win').hidden = true; $('#light').hidden = false; $('#light').className = '';
+  $('#stage').style.background = `linear-gradient(${scene.sky}) 0 0 / 100% 31% no-repeat ${scene.land[0]}`;
+  $('#far').innerHTML = scene.far;
+  showScore(); setPrompt('Ready?'); turboFace();   // before resize(), because they set the height of the top bar
+  paintCar(); resize();
+  for (let z = 0; z < FAR; z += 150) addSide(z);
+  RACERS.forEach((r, i) => addRacer(r, i - 1, 150, -330 - i * 40));
+  const mine = G;
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    if (G !== mine) return;
+    let dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    // Small equal steps keep the race the same on slow and fast devices.
+    while (dt > 0 && G === mine) { const s = Math.min(dt, 1 / 60); step(s); dt -= s; }
+    if (G === mine) { draw(); requestAnimationFrame(frame); }
+  });
+}
+function addSide(z) { for (const side of [-1, 1]) addEnt(G.scene.side, side * (2.25 + Math.random() * .7), z, .8, 1.2); }
+// `closing` is how fast we catch up with the racer; negative = it drives away.
+function addRacer(r, x, z, closing, side = 0) {
+  return addEnt(rearCar(r.car, r.dark, r.art, ''), x, z, .7, .7 * 86 / 120, { closing, side });
+}
+function setPrompt(text, glyph = '') {
+  $('#prompt').textContent = text;
+  if (glyph !== '') { const b = document.createElement('b'); b.textContent = glyph; $('#prompt').append(' ', b); }
+}
+function showScore() { $('#stars').textContent = `⭐ ${G.stars} / ${G.items.length}`; $('#place').textContent = `🏎️ ${PLACES[G.place]}`; }
+// While the signs are near, Turbo becomes a horn, so the child is never rushed.
+function turboFace() {
+  const horn = G.mode === 'ask';
+  $('#btnTurbo b').textContent = horn ? '📣' : '🚀'; $('#btnTurbo span').textContent = horn ? 'Horn' : 'Turbo';
+}
+function drive(seconds) { G.mode = 'drive'; G.wait = seconds; turboFace(); }
+
+function step(dt) {
+  G.t += dt;
+  if (G.mode === 'start') {
+    const n = Math.floor(G.t / .9) + 1;
+    if (n > G.count && n <= 4) {
+      G.count = n; $('#light').className = 'n' + n;
+      if (n < 4) { soundBeep(); speak(['Three', 'Two', 'One'][n - 1] + '!'); }
+      else { soundGo(); speak('Go!'); G.t0 = G.t; G.say = `Go, ${spokenName()}!`; setPrompt('Go!'); drive(2.4); }
+    }
+  } else if (!$('#light').hidden && G.t - G.t0 > 1) $('#light').hidden = true;
+
+  G.turbo = Math.max(0, G.turbo - dt);
+  const fast = calm.matches ? 190 : 340, turbo = calm.matches ? 250 : 680;
+  const want = { start: 0, drive: G.turbo ? turbo : fast, ask: ASK_SPEED, flag: fast, won: 0 }[G.mode];
+  G.v += (want - G.v) * Math.min(1, dt * (G.mode === 'ask' ? 5 : G.mode === 'won' ? 1.2 : 3));
+  const move = G.v * dt;
+  G.dist += move;
+  G.x += (G.lane - G.x) * Math.min(1, dt * 9);
+
+  for (const e of G.ents) {
+    e.z -= e.closing === undefined ? move : e.closing * (G.mode === 'start' ? 0 : dt);
+    // A racer that we pass always stays in the lane beside us, so the cars never touch.
+    if (e.side) e.x += (G.lane + e.side - e.x) * Math.min(1, dt * 9);
+  }
+  G.ents = G.ents.filter(e => (e.z > -150 && e.z < 2600) || (e.el.remove(), false));
+  if (G.dist - G.sideAt >= 150) { G.sideAt += 150; addSide(FAR - (G.dist - G.sideAt)); }
+
+  if (G.mode === 'drive') {
+    G.wait -= dt * (G.turbo ? 1.25 : 1);
+    if (G.wait <= 0) { if (G.at < G.items.length) ask(); else flag(); }
+  } else if (G.mode === 'ask' && G.sign.z <= 0) answer();
+  else if (G.mode === 'flag' && G.flag.z <= 0) win();
+  else if (G.mode === 'won' && $('#win').hidden && G.t - G.t0 > 1.6) $('#win').hidden = false;
+}
+
+function draw() {
+  drawRoad();
+  for (const e of G.ents) { place(e.el, e.x, e.z, e.w, e.h); e.el.style.zIndex = Math.round(3000 - e.z); }
+  place($('#car'), G.x, 0, .74, .74 * 86 / 120, ` rotate(${(G.lane - G.x) * 9}deg)`);
+  $('#car').classList.toggle('boost', G.turbo > 0);
+  $('#far').style.transform = `translateX(${-G.x * 10}px)`;
+}
+
+function ask() {
+  const item = G.items[G.at];
+  // After a wrong try, the right answer moves to another lane.
+  const lanes = [0, 1, 2].filter(i => i !== G.rightLane);
+  G.rightLane = lanes[Math.floor(Math.random() * lanes.length)];
+  const options = wrongChoices(item);
+  options.splice(G.rightLane, 0, item);
+  G.mode = 'ask'; G.turbo = 0; turboFace();
+  G.sign = addEnt(gantry(options), 0, SIGN_Z, 3.1, 1.52, { options });
+  G.sign.boards = G.sign.el.querySelectorAll('.board');
+  if (G.wrongs >= 2) G.sign.boards[G.rightLane].classList.add('glow');
+  // Hide the answer until the first wrong try, so the child listens and does not only
+  // match shapes. With no English voice, it is the only clue, so it stays visible.
+  if (G.wrongs || !getVoice()) setPrompt('Find', item); else setPrompt('👂 Listen and find!');
+  G.say = `Find ${itemPhrase(item)}!`;
+  speak(G.say);
+}
+
+function answer() {
+  const item = G.items[G.at], i = G.lane + 1, board = G.sign.boards[i], sign = G.sign;
+  G.sign = null;
+  sign.boards.forEach(b => b.classList.remove('glow'));
+  if (sign.options[i] !== item) {
+    G.wrongs++;
+    board.classList.add('wobble'); soundBoing();
+    setPrompt('Find', item);
+    speak('Try again!');
+    drive(1.9);
+    return;
+  }
+  board.classList.add('right'); soundCorrect();
+  record(item, G.wrongs === 0);
+  G.stars++; G.at++; G.wrongs = 0; G.rightLane = null;
+  if (!calm.matches) G.v = 560;
+  let say = `Yes! ${cap(itemPhrase(item))}!`, wait = 2.3;
+  if (G.passAt.includes(G.at)) {
+    const r = RACERS[4 - G.place], side = G.lane > 0 ? -1 : G.lane < 0 ? 1 : Math.random() < .5 ? -1 : 1;
+    addRacer(r, G.lane + side, 460, 190, side);
+    G.place--; say += ` You passed the ${r.name}!`; wait = 3.9;
+  }
+  setPrompt('Great!'); showScore();
+  G.say = `Keep going, ${spokenName()}!`;
+  speak(say);
+  drive(wait);
+}
+
+function flag() {
+  G.mode = 'flag'; G.turbo = 0;
+  G.flag = addEnt(FINISH, 0, 1000, 3.3, 1.9);
+  setPrompt('🏁 Finish!'); G.say = 'Here comes the finish line!'; speak(G.say);
+}
+function win() {
+  G.mode = 'won'; G.t0 = G.t;
+  if (opt.order === 'inOrder') part[trackKey()] = (partNow() + 1) % parts().length;
+  races++; save();
+  setPrompt('🏆 You win!');
+  $('#winText').textContent = `${driverName()} wins the race!`;
+  soundWin(); confetti();
+  speak(`Hooray! ${spokenName()} wins the race!`);
+}
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS — one tap moves one lane, plus the keyboard
+════════════════════════════════════════════ */
+function steer(d) {
+  if (!G || G.mode === 'won') return;
+  const lane = Math.max(-1, Math.min(1, G.lane + d));
+  if (lane !== G.lane) { G.lane = lane; soundSteer(); }
+}
+function turbo() {
+  if (!G) return;
+  if (G.mode === 'drive') { G.turbo = 1.3; soundTurbo(); } else soundHorn();
+}
+for (const [id, act] of [['#btnLeft', () => steer(-1)], ['#btnRight', () => steer(1)], ['#btnTurbo', turbo]]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { if (e.button <= 0) { act(); b.classList.add('down'); } });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('down'));
+  // Enter or Space on a focused button, and screen readers, send a click with no pointer.
+  b.addEventListener('click', e => { if (e.detail === 0) act(); });
+}
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (!G || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); steer(e.key === 'ArrowLeft' ? -1 : 1); }
+  else if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); turbo(); }
+});
+// The race stops by itself while the page is hidden, because animation frames stop.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hush(); else if (G && G.mode === 'ask') speak(G.say);
+});
+
+$('#nameInput').value = driver;
+paintCar();
+document.fonts?.ready.then(paintCar);
+</script>
+</body>
+</html>
