@@ -725,7 +725,9 @@ function draw() {
 function begin(t) {
   G.active = t;
   if (t.kind === 'stars') {
-    setPrompt(`Find number ${t.n}!`, `Find ${NUM_WORDS[t.n]}! Jump up to the star!`);
+    // Hide the number until the first wrong try, so the child listens and does not only
+    // match shapes. With no English voice, the number is the only clue, so it stays visible.
+    setPrompt(getVoice() ? '👂 Listen and find!' : `Find number ${t.n}!`, `Find ${NUM_WORDS[t.n]}! Jump up to the star!`);
   } else {
     setPrompt('Find the little partner!', `Wake the dinosaur! ${cap(letterPhrase(t.item.toUpperCase()))}. Find ${letterPhrase(t.item)}!`);
     $('#bigLetter').textContent = t.item.toUpperCase();
@@ -755,6 +757,7 @@ function touchStars() {
 function wrongStar(it) {
   const t = G.active;
   if (!t || t.done || t.kind !== 'stars') return;
+  $('#prompt').textContent = `Find number ${t.n}!`;
   miss(t, it.el, t.items.find(i => i.v === t.n).el, `Try again! Find ${NUM_WORDS[t.n]}!`);
 }
 function miss(t, el, rightEl, say) {
