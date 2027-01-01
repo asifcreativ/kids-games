@@ -1,347 +1,709 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>My Body — Kids Games</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Me and My Home 🏠</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#a9dcf9, #e9f7ff 60%, #cdeab8); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-body{
-  background:linear-gradient(150deg,#b3f0e8 0%,#fcd5e8 55%,#fff3b0 100%);
-  min-height:100svh;
-  display:flex;flex-direction:column;align-items:center;
-  overflow:hidden;
-  font-family:'Segoe UI',Tahoma,sans-serif;
-  user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
 
-a#back{
-  position:fixed;top:14px;left:14px;
-  background:#fff;border:1.5px solid rgba(0,0,0,.1);
-  box-shadow:0 2px 12px rgba(0,0,0,.12);
-  border-radius:50px;padding:8px 18px;
-  color:#475569;font-weight:800;font-size:.82rem;
-  text-decoration:none;z-index:200;
-}
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .places { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 460px; margin: 18px auto 0; }
+    .place { height: clamp(124px, 21vh, 180px); border-radius: 28px; padding: 8px; background: var(--c); font-weight: 900; font-size: clamp(1.05rem, 4.8vw, 1.35rem); box-shadow: 0 7px 0 rgba(0,0,0,.14); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .place svg { overflow: hidden; border-radius: 18px; }
+    .place:active { transform: translateY(4px); }
+    .place i { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; font-style: normal; font-size: min(18vw, 11vh, 5rem); line-height: 1; }
+    .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+    .big-btn { padding: 14px 30px; border-radius: 50px; font-weight: 900; font-size: 1.3rem; color: #173404; background: #97d459; box-shadow: 0 6px 0 #5d9127; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    #endPic { font-size: min(8rem, 24vh); line-height: 1.15; height: 1.15em; display: grid; place-items: center; animation: pop .5s ease; }
+    #endPic svg { width: 1em; height: 1em; }
+    /* The child's own room: a wall, and a floor under it. */
+    .room { border-radius: 26px; padding: 12px 14px 14px; margin: 18px auto 0; max-width: 460px; font-weight: 900; background: linear-gradient(#ffe9cf 62%, #d9a673 62% 64%, #e9bd8c 64%); box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .room div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .room div > * { height: 48px; border-radius: 14px; background: rgba(255,255,255,.6); font-size: 1.9rem; line-height: 48px; position: relative; }
+    .room div > button { background: #fff; } .room svg { padding: 5px; }
+    .room div > span { color: #b08a63; font-size: 1.3rem; }
+    .room small { position: absolute; right: 3px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
 
-h1{
-  margin-top:12px;
-  font-size:1.3rem;font-weight:900;
-  color:#4a2e7a;letter-spacing:-.5px;
-}
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: linear-gradient(var(--s1, #a9dcf9), var(--s2, #e9f7ff)); padding-bottom: env(safe-area-inset-bottom); }
+    .hud { flex: none; display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 6px; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 14px; max-width: 900px; width: 100%; margin: 0 auto; }
+    #tell { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 62px; }
+    #bubble { flex: 0 1 auto; min-width: 0; background: #fff; border-radius: 22px; padding: 8px 16px; text-align: center; font-weight: 900; font-size: clamp(1.1rem, min(5vw, 3.4vh), 1.8rem); line-height: 1.2; box-shadow: 0 5px 16px rgba(0,0,0,.13); }
+    #playBtn { flex: none; padding: 12px 20px; font-size: 1.2rem; }
+    #stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; }
 
-#progress{
-  font-size:.84rem;font-weight:700;color:#7c5fb5;margin-top:3px;min-height:1.2em;
-}
+    /* Body */
+    #child { height: 100%; width: 100%; min-width: 0; touch-action: manipulation; }
+    #child.face, #child.body { cursor: pointer; }
+    #child .ring { fill: none; stroke: #ff5d8f; stroke-width: 5; pointer-events: none; }
+    #child .ring.hint { stroke: #ffb300; animation: blink .6s ease-in-out infinite alternate; }
+    #child .key { fill: transparent; pointer-events: none; } #child .key:focus-visible { outline: none; stroke: #534ab7; stroke-width: 4; }
+    @keyframes blink { to { opacity: .25; } }
+    #child.jump { animation: jump .7s ease-in-out infinite; }
+    @keyframes jump { 50% { transform: translateY(-6%); } }
+    .zoom { position: absolute; right: 0; bottom: 0; width: 76px; height: 76px; border-radius: 24px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.14); font-size: 2.3rem; line-height: 1; padding: 6px; }
+    .doit { flex: 1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .doit > div { flex: 1; min-height: 0; width: 100%; display: grid; grid-template: 100% / 100%; place-items: center; font-size: min(50vw, 32vh, 15rem); line-height: 1; }
+    .doit .big-btn { flex: none; font-size: 1.6rem; padding: 16px 38px; }
 
-#wrap{
-  position:relative;
-  height:min(470px,calc(100svh - 115px));
-  aspect-ratio:300/520;
-  margin-top:6px;
-  flex-shrink:0;
-}
+    /* Clothes */
+    .dress { flex: 1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .doll { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; border-radius: 26px; }
+    .doll > svg { position: relative; z-index: 1; }
+    .sky i { position: absolute; font-style: normal; font-size: 1.5rem; animation: drop 2.6s linear infinite; }
+    .sky.sun i { font-size: 4.4rem; animation: none; }
+    @keyframes drop { from { transform: translateY(-60px); } to { transform: translateY(75vh); } }
+    .rack { flex: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; width: 100%; max-width: 560px; }
+    .tile { background: #fff; border-radius: 18px; padding: 5px 3px; height: clamp(58px, 10.5vh, 112px); font-weight: 900; font-size: clamp(.68rem, 2.9vw, 1rem); line-height: 1.05; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: 0 4px 0 rgba(0,0,0,.14); min-width: 0; }
+    .tile svg { flex: 1; min-height: 0; overflow: hidden; }
+    .rack.game .tile { height: clamp(74px, 14vh, 140px); font-size: clamp(.8rem, 3.6vw, 1.15rem); }
+    .tile.on { background: #d9f7dc; outline: 4px solid #4bab4f; }
+    .rack.game .tile.on { visibility: hidden; }
 
-svg{width:100%;height:100%;display:block;overflow:visible;}
+    /* Home */
+    .rooms { flex: 1; align-self: stretch; min-height: 0; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 10px; }
+    .panel { min-width: 0; min-height: 0; border-radius: 22px; background: var(--c); padding: 5px 6px 7px; display: flex; flex-direction: column; text-align: center; font-weight: 900; font-size: clamp(.95rem, 4vw, 1.25rem); }
+    .panel div { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, 1fr) / 1fr 1fr; gap: 5px; margin-top: 3px; }
+    .panel button { min-width: 0; min-height: 0; overflow: hidden; background: rgba(255,255,255,.75); border-radius: 14px; font-size: min(12vw, 6.2vh, 3.6rem); line-height: 1; display: grid; place-items: center; }
+    .panel button svg, #thing svg { width: 1.1em; height: 1.1em; }
+    .sort { flex: 1; align-self: stretch; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    #thing { flex: none; font-size: min(24vw, 13vh, 7rem); line-height: 1.15; touch-action: none; position: relative; z-index: 2; padding: 0 12px; cursor: grab; }
+    #thing.in { animation: pop .4s ease; } #thing.wrong { animation: shake .45s ease; }
+    .sort .rooms { width: 100%; }
+    .bin { min-width: 0; min-height: 0; border-radius: 24px; background: var(--c); padding: 6px; font-weight: 900; font-size: clamp(1rem, 4.4vw, 1.4rem); display: flex; flex-direction: column; align-items: center; box-shadow: 0 5px 0 rgba(0,0,0,.14); }
+    .bin svg { flex: 1; min-height: 0; }
+    .bin.over, .hint:not(.ring) { outline: 6px solid #ffc53d; outline-offset: 2px; }
 
-/* ─── Hotspots ───────────────────────────────── */
-.hs{
-  position:absolute;
-  transform:translate(-50%,-50%);
-  width:20px;height:20px;
-  cursor:pointer;
-  touch-action:manipulation;
-}
+    /* Feelings */
+    .faces { flex: 1; align-self: stretch; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 12px; }
+    .mood { min-width: 0; min-height: 0; max-height: 340px; align-self: center; height: 100%; border-radius: 28px; background: var(--c, #fff); font-weight: 900; font-size: clamp(1rem, 4.4vw, 1.5rem); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 0 rgba(0,0,0,.14); }
+    .mood span { font-size: min(22vw, 14vh, 8rem); line-height: 1.1; }
+    .who .mood span { font-size: min(34vw, 17vh, 9rem); }
+    .wrong { animation: shake .45s ease; } .yes { background: #d9f7dc; outline: 6px solid #4bab4f; }
 
-.hs-dot{
-  position:absolute;inset:0;
-  border-radius:50%;
-  border:3px solid white;
-  box-shadow:0 2px 10px rgba(0,0,0,.3);
-  z-index:3;
-  transition:transform .12s,opacity .25s;
-}
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
-.hs:active .hs-dot{transform:scale(.72);}
-
-.hs-ring{
-  position:absolute;inset:0;
-  border-radius:50%;
-  border:2.5px solid;
-  animation:sonar 2.5s ease-out infinite;
-  pointer-events:none;z-index:2;
-}
-
-@keyframes sonar{
-  0%  {transform:scale(1);  opacity:.8;}
-  100%{transform:scale(3.6);opacity:0;}
-}
-
-/* after first tap: ring fades out, dot dims */
-.hs.seen .hs-ring{animation:none;opacity:0;}
-.hs.seen .hs-dot {opacity:.42;transform:scale(.82);}
-
-/* ─── Banner ─────────────────────────────────── */
-#banner{
-  position:fixed;
-  bottom:-130px;left:50%;
-  transform:translateX(-50%);
-  background:#fff;
-  border-radius:28px;
-  padding:12px 42px 14px;
-  text-align:center;
-  box-shadow:0 8px 32px rgba(0,0,0,.18);
-  transition:bottom .38s cubic-bezier(.34,1.56,.64,1);
-  z-index:100;
-  white-space:nowrap;
-}
-#banner.show{bottom:16px;}
-#b-em  {font-size:1.9rem;line-height:1.1;}
-#b-name{font-size:1.8rem;font-weight:900;color:#1e293b;margin-top:2px;}
-
-/* ─── Sparkles ───────────────────────────────── */
-.spark{
-  position:fixed;pointer-events:none;
-  font-size:1.4rem;z-index:999;
-  animation:fly .65s ease-out forwards;
-}
-@keyframes fly{
-  from{opacity:1;transform:translate(0,0) scale(1.2);}
-  to  {opacity:0;transform:translate(calc(var(--tx)*1px),calc(var(--ty)*1px)) scale(.1);}
-}
-</style>
+    @media (max-height: 480px) {
+      .hud { padding: 6px 12px 2px; } .back-hub { top: 8px; } .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      #main { flex-direction: row; max-width: none; padding: 4px 14px 10px; }
+      #tell { width: 27%; flex-direction: column; } #bubble { font-size: 1.15rem; }
+      .dress { flex-direction: row; } .doll { height: 100%; } .rack { width: 56%; } .rack .tile { height: clamp(58px, 24vh, 90px); font-size: .8rem; }
+      .rack.game .tile { height: 36vh; }
+      .sort { flex-direction: row; } #thing { font-size: 26vh; } .sort .rooms { width: auto; }
+      .panel div { grid-template: 1fr 1fr / repeat(3, 1fr); } .panel button { font-size: 10.5vh; } .panel { font-size: .95rem; padding: 2px 6px 5px; } .bin { font-size: 1rem; }
+      .doit { flex-direction: row; } .mood span, .who .mood span { font-size: min(14vw, 24vh); }
+      .screen { padding-top: 48px; } .places { grid-template-columns: repeat(4, 1fr); max-width: none; } .place i { font-size: 15vh; }
+    }
+    @media (max-width: 400px) { .back-hub { padding: 8px 11px; } .pill { padding: 7px 10px; } .icon-btn { width: 38px; height: 38px; } #playBtn { padding: 12px 15px; font-size: 1.1rem; } }
+    @media (prefers-reduced-motion: reduce) {
+      #child.jump, .ring.hint, .sky i, #thing, .wrong, #endPic { animation: none !important; }
+      .sky.rain i, .sky.snow i { top: calc(var(--y) * 1%) !important; }
+    }
+  </style>
 </head>
 <body>
 
-<a id="back" href="index.html">← All Games</a>
-<h1>My Body 🩺</h1>
-<div id="progress">Tap a body part to learn its name!</div>
+<a href="index.html" class="back-hub">← All Games</a>
 
-<div id="wrap">
+<section class="screen" id="welcome">
+  <h1>Me and My Home</h1>
+  <div class="places" id="places"></div>
+  <div class="room" id="roomHome"></div>
+</section>
 
-<!-- ════════════════════════════════════════════
-     CARTOON BODY  —  viewBox 0 0 300 520
-════════════════════════════════════════════ -->
-<svg viewBox="0 0 300 520" xmlns="http://www.w3.org/2000/svg">
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the first screen">🏠</button>
+  </div>
+  <div id="main">
+    <div id="tell"><div id="bubble"></div><button class="big-btn" id="playBtn">▶ Play</button></div>
+    <div id="stage"></div>
+  </div>
+</section>
 
-  <!-- ── HAIR ── -->
-  <ellipse cx="150" cy="62"  rx="68" ry="50" fill="#C06ED4"/>
-  <circle  cx="83"  cy="72"  r="26"  fill="#C06ED4"/>
-  <circle  cx="217" cy="72"  r="26"  fill="#C06ED4"/>
-  <ellipse cx="150" cy="24"  rx="22" ry="24" fill="#C06ED4"/>
-
-  <!-- ── HEAD ── -->
-  <circle cx="150" cy="92" r="64" fill="#FFD93D"/>
-
-  <!-- Ears -->
-  <ellipse cx="84"  cy="96" rx="13" ry="17" fill="#FFB347"/>
-  <ellipse cx="216" cy="96" rx="13" ry="17" fill="#FFB347"/>
-
-  <!-- Eye whites -->
-  <ellipse cx="126" cy="86" rx="17" ry="18" fill="white"/>
-  <ellipse cx="174" cy="86" rx="17" ry="18" fill="white"/>
-  <!-- Irises -->
-  <circle  cx="126" cy="88" r="10"  fill="#4ECDC4"/>
-  <circle  cx="174" cy="88" r="10"  fill="#4ECDC4"/>
-  <!-- Pupils -->
-  <circle  cx="128" cy="89" r="5.5" fill="#111"/>
-  <circle  cx="176" cy="89" r="5.5" fill="#111"/>
-  <!-- Eye shine -->
-  <circle  cx="130" cy="86" r="2.5" fill="white"/>
-  <circle  cx="178" cy="86" r="2.5" fill="white"/>
-
-  <!-- Eyebrows -->
-  <path d="M 112 70 Q 126 64 140 70" stroke="#7B4A2B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-  <path d="M 160 70 Q 174 64 188 70" stroke="#7B4A2B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-
-  <!-- Nose -->
-  <ellipse cx="150" cy="105" rx="9"  ry="7"  fill="#FFB347"/>
-  <circle  cx="145" cy="108" r="3"   fill="#e8922a" opacity=".5"/>
-  <circle  cx="155" cy="108" r="3"   fill="#e8922a" opacity=".5"/>
-
-  <!-- Smile -->
-  <path d="M 128 123 Q 150 148 172 123" stroke="#cc6600" stroke-width="3.5" fill="#ff9eae" stroke-linecap="round"/>
-
-  <!-- Cheeks -->
-  <ellipse cx="108" cy="117" rx="17" ry="11" fill="#FFB3C1" opacity=".45"/>
-  <ellipse cx="192" cy="117" rx="17" ry="11" fill="#FFB3C1" opacity=".45"/>
-
-  <!-- ── NECK ── -->
-  <rect x="135" y="154" width="30" height="34" rx="7" fill="#FFD93D"/>
-
-  <!-- ── SHIRT ── -->
-  <rect x="84"  y="185" width="132" height="148" rx="24" fill="#6BCB77"/>
-  <!-- Collar V -->
-  <polygon points="130,185 150,212 170,185" fill="#58b564"/>
-  <!-- Buttons -->
-  <circle cx="150" cy="232" r="4.5" fill="#4aaa55"/>
-  <circle cx="150" cy="254" r="4.5" fill="#4aaa55"/>
-  <circle cx="150" cy="276" r="4.5" fill="#4aaa55"/>
-  <!-- Sleeve cuffs -->
-  <ellipse cx="84"  cy="203" rx="22" ry="13" fill="#58b564"/>
-  <ellipse cx="216" cy="203" rx="22" ry="13" fill="#58b564"/>
-
-  <!-- ── ARMS ── -->
-  <rect x="44"  y="198" width="38" height="116" rx="19" fill="#FFD93D"/>
-  <rect x="218" y="198" width="38" height="116" rx="19" fill="#FFD93D"/>
-
-  <!-- ── HANDS ── -->
-  <!-- Left palm + fingers -->
-  <circle  cx="63"  cy="323" r="22" fill="#FFD93D"/>
-  <ellipse cx="47"  cy="311" rx="7" ry="12" fill="#FFB347" transform="rotate(-15 47 311)"/>
-  <ellipse cx="41"  cy="326" rx="7" ry="12" fill="#FFB347"/>
-  <ellipse cx="46"  cy="340" rx="7" ry="12" fill="#FFB347" transform="rotate(14 46 340)"/>
-  <!-- Right palm + fingers -->
-  <circle  cx="237" cy="323" r="22" fill="#FFD93D"/>
-  <ellipse cx="253" cy="311" rx="7" ry="12" fill="#FFB347" transform="rotate(15 253 311)"/>
-  <ellipse cx="259" cy="326" rx="7" ry="12" fill="#FFB347"/>
-  <ellipse cx="254" cy="340" rx="7" ry="12" fill="#FFB347" transform="rotate(-14 254 340)"/>
-
-  <!-- ── PANTS WAISTBAND ── -->
-  <rect x="90"  y="328" width="120" height="22" rx="5" fill="#3a7dca"/>
-
-  <!-- ── LEGS ── -->
-  <rect x="96"  y="345" width="46" height="128" rx="23" fill="#4D96FF"/>
-  <rect x="158" y="345" width="46" height="128" rx="23" fill="#4D96FF"/>
-  <!-- Knee bumps -->
-  <ellipse cx="119" cy="418" rx="19" ry="11" fill="#3a88e8"/>
-  <ellipse cx="181" cy="418" rx="19" ry="11" fill="#3a88e8"/>
-
-  <!-- ── SHOES ── -->
-  <ellipse cx="119" cy="473" rx="33" ry="18" fill="#FF6B6B"/>
-  <ellipse cx="106" cy="463" rx="17" ry="13" fill="#ff4f4f"/>
-  <ellipse cx="181" cy="473" rx="33" ry="18" fill="#FF6B6B"/>
-  <ellipse cx="194" cy="463" rx="17" ry="13" fill="#ff4f4f"/>
-
-</svg>
-
-</div><!-- /#wrap -->
-
-<div id="banner">
-  <div id="b-em"></div>
-  <div id="b-name"></div>
-</div>
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <div class="row"><button class="big-btn" id="againBtn">▶ Play again</button><button class="big-btn alt" id="homeBtn">🏠 Home</button></div>
+  <div class="room" id="roomEnd"></div>
+</section>
 
 <script>
-// [name, speak-text, emoji, cx (SVG 0-300), cy (SVG 0-520), dot-color, ring-color]
-const PARTS = [
-  ['Hair',      'Hair',      '💜', 150,  10, '#C06ED4'],
-  ['Head',      'Head',      '🧠', 178,  56, '#FF6B6B'],
-  ['Eyes',      'Eyes',      '👀', 126,  86, '#4ECDC4'],
-  ['Ears',      'Ears',      '👂',  84,  96, '#9B59B6'],
-  ['Nose',      'Nose',      '👃', 150, 105, '#FFB347'],
-  ['Mouth',     'Mouth',     '😄', 150, 136, '#EF4444'],
-  ['Neck',      'Neck',      '📿', 150, 171, '#45B7D1'],
-  ['Shoulders', 'Shoulders', '💪',  90, 200, '#6BCB77'],
-  ['Arms',      'Arms',      '💪',  51, 252, '#4D96FF'],
-  ['Hands',     'Hands',     '🤚',  48, 323, '#B5179E'],
-  ['Tummy',     'Tummy',     '🌟', 150, 259, '#FF8C42'],
-  ['Legs',      'Legs',      '🦵', 110, 390, '#4D96FF'],
-  ['Knees',     'Knees',     '💠', 132, 420, '#06D6A0'],
-  ['Feet',      'Feet',      '🦶', 116, 470, '#FFB703'],
+/* ════════════════════════════════════════════
+   THE CHILD — drawn in layers, so clothes can go on
+════════════════════════════════════════════ */
+const SKIN = '#FFD93D', SKIN2 = '#FFB347';
+const both = f => f + `<g transform="translate(300 0) scale(-1 1)">${f}</g>`;   // the left side, and its mirror
+const CHILD = `
+  <ellipse cx="150" cy="62" rx="68" ry="50" fill="#C06ED4"/><circle cx="83" cy="72" r="26" fill="#C06ED4"/><circle cx="217" cy="72" r="26" fill="#C06ED4"/><ellipse cx="150" cy="24" rx="22" ry="24" fill="#C06ED4"/>
+  ${both(`<rect x="97" y="345" width="44" height="122" rx="20" fill="${SKIN}"/><path d="M107 412q12 9 24 0" fill="none" stroke="${SKIN2}" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="116" cy="474" rx="29" ry="21" fill="${SKIN}"/>${[92, 104, 116, 128, 139].map((x, i) => `<circle cx="${x}" cy="${[489, 494, 496, 494, 489][i]}" r="7.5" fill="${SKIN2}"/>`).join('')}`)}
+  <rect x="135" y="150" width="30" height="42" rx="7" fill="${SKIN}"/>
+  ${both(`<rect x="44" y="198" width="38" height="116" rx="19" fill="${SKIN}"/><path d="M52 258q9 8 20 2" fill="none" stroke="${SKIN2}" stroke-width="4" stroke-linecap="round"/>
+    ${[46, 57, 68, 79].map((x, i) => `<rect x="${x - 5.5}" y="330" width="11" height="${[36, 43, 42, 33][i]}" rx="5.5" fill="${SKIN2}"/>`).join('')}<circle cx="63" cy="322" r="23" fill="${SKIN}"/>`)}
+  <path d="M90 326h120v62q0 8-8 8h-38q-8 0-9-8l-5-26-5 26q-1 8-9 8H98q-8 0-8-8z" fill="#3a7dca"/>
+  <rect x="84" y="185" width="132" height="148" rx="24" fill="#6BCB77"/><path d="M128 185q22 26 44 0z" fill="${SKIN}"/>${both('<rect x="40" y="190" width="56" height="46" rx="19" fill="#58b564"/>')}
+  <path d="M150 238l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#ffe27a"/>
+  <circle cx="150" cy="92" r="64" fill="${SKIN}"/>
+  ${both(`<ellipse cx="84" cy="96" rx="13" ry="17" fill="${SKIN2}"/><ellipse cx="126" cy="89" rx="16" ry="17" fill="#fff"/><path d="M112 65Q126 57 140 65" stroke="#7B4A2B" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="105" cy="121" rx="15" ry="10" fill="#FF9DB0" opacity=".6"/>`)}
+  <circle cx="126" cy="90" r="10" fill="#4ECDC4"/><circle cx="174" cy="90" r="10" fill="#4ECDC4"/><circle cx="127" cy="91" r="5.5" fill="#111"/><circle cx="175" cy="91" r="5.5" fill="#111"/><circle cx="130" cy="87" r="2.5" fill="#fff"/><circle cx="178" cy="87" r="2.5" fill="#fff"/>
+  <ellipse cx="150" cy="107" rx="9" ry="7" fill="${SKIN2}"/><path d="M130 123Q150 148 170 123z" stroke="#cc6600" stroke-width="3.5" fill="#ff9eae" stroke-linejoin="round"/>`;
+
+/* ════════════════════════════════════════════
+   MY BODY — 20 parts
+   ring: [x, y, radius]; hits: extra places that count as the part.
+   A tap goes to the nearest part, so there are no small targets and nothing covers the face.
+════════════════════════════════════════════ */
+const pair = (x, y, r) => [[x, y, r], [300 - x, y, r]];
+const PARTS = {
+  hair:      { v: 'face', n: 'hair', ring: [[150, 16, 24]], hits: [[110, 24], [190, 24], [74, 58], [226, 58]] },
+  eyebrows:  { v: 'face', n: 'eyebrows', many: 1, ring: pair(126, 60, 15) },
+  eyes:      { v: 'face', n: 'eyes', many: 1, ring: pair(126, 90, 19) },
+  ears:      { v: 'face', n: 'ears', many: 1, ring: pair(82, 97, 18) },
+  nose:      { v: 'face', n: 'nose', ring: [[150, 105, 13]] },
+  cheeks:    { v: 'face', n: 'cheeks', many: 1, ring: pair(104, 123, 14) },
+  mouth:     { v: 'face', n: 'mouth', ring: [[150, 130, 20]] },
+  chin:      { v: 'face', n: 'chin', ring: [[150, 153, 12]] },
+  head:      { v: 'body', n: 'head', ring: [[150, 80, 78]], hits: [[150, 30], [150, 120], [95, 80], [205, 80]] },
+  neck:      { v: 'body', n: 'neck', ring: [[150, 172, 17]] },
+  shoulders: { v: 'body', n: 'shoulders', many: 1, ring: pair(74, 203, 22) },
+  arms:      { v: 'body', n: 'arms', many: 1, ring: pair(62, 290, 20), hits: [[62, 234], [238, 234]], also: ['elbows'] },
+  elbows:    { v: 'body', n: 'elbows', many: 1, ring: pair(62, 262, 19) },
+  hands:     { v: 'body', n: 'hands', many: 1, ring: pair(62, 322, 25), also: ['fingers'] },
+  fingers:   { v: 'body', n: 'fingers', many: 1, ring: pair(62, 362, 23) },
+  tummy:     { v: 'body', n: 'tummy', ring: [[150, 280, 38]], hits: [[150, 250], [150, 320]] },
+  legs:      { v: 'body', n: 'legs', many: 1, ring: pair(118, 372, 24), hits: [[118, 440], [182, 440]], also: ['knees'] },
+  knees:     { v: 'body', n: 'knees', many: 1, ring: pair(118, 411, 20) },
+  feet:      { v: 'body', n: 'feet', many: 1, ring: pair(116, 469, 25), also: ['toes'] },
+  toes:      { v: 'body', n: 'toes', many: 1, ring: pair(116, 498, 22) },
+};
+const NOTHING = { face: [[150, 42], [150, 180], [80, 150], [220, 150]], body: [[150, 212]] };   // forehead, neck, chest
+const VIEWS = { face: '60 -8 180 180', body: '-4 -8 308 520', dress: '-20 -32 366 540' };
+const MOVES = [
+  ['Jump three times!', 'jump'], ['Clap your hands!', '👏'], ['Touch your toes!', ''], ['Turn all the way around!', '🔄'], ['Stomp your feet!', 'jump'], ['Wave your hands up high!', '🙌'],
 ];
 
-const SPARKS  = ['✨','⭐','🌟','💫','🎉','💥'];
-const wrap    = document.getElementById('wrap');
-const banner  = document.getElementById('banner');
-const bEm     = document.getElementById('b-em');
-const bName   = document.getElementById('b-name');
-const prog    = document.getElementById('progress');
-let   found   = 0;
-let   hideTimer;
+/* ════════════════════════════════════════════
+   MY CLOTHES — [name, where it goes, drawing, crop for the button]
+════════════════════════════════════════════ */
+const coat = (c, d, extra) => `<rect x="78" y="182" width="144" height="186" rx="26" fill="${c}"/>${both(`<rect x="38" y="190" width="50" height="124" rx="22" fill="${c}"/><rect x="40" y="294" width="46" height="18" rx="8" fill="${d}"/><path d="M88 222v86" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`)}${extra}`;
+const sandal = '<ellipse cx="116" cy="484" rx="33" ry="22" fill="none" stroke="#8a5a34" stroke-width="7"/><path d="M88 480q28-26 56 0M92 462h48" fill="none" stroke="#c97a3c" stroke-width="10" stroke-linecap="round"/>';
+const mitten = '<ellipse cx="62" cy="340" rx="27" ry="37" fill="#e24b4a"/><ellipse cx="89" cy="330" rx="10" ry="18" transform="rotate(-24 89 330)" fill="#e24b4a"/><rect x="38" y="298" width="48" height="17" rx="8" fill="#fff"/>';
+const CLOTHES = {
+  raincoat:   ['Raincoat', 'body', coat('#ffcb2e', '#e09a10', '<path d="M104 190q46 40 92 0l-8-16q-38 22-76 0z" fill="#f0b21c"/><path d="M150 216v150" stroke="#e09a10" stroke-width="4"/><circle cx="162" cy="240" r="6" fill="#fff"/><circle cx="162" cy="276" r="6" fill="#fff"/><circle cx="162" cy="312" r="6" fill="#fff"/>'), '32 172 236 202'],
+  boots:      ['Rain boots', 'feet', both('<path d="M92 418h54v52q6 32-26 32H94q-22 0-18-22 4-16 16-22z" fill="#2fa36b"/><rect x="88" y="412" width="62" height="14" rx="7" fill="#1d7a4d"/><path d="M78 494h66" stroke="#1d7a4d" stroke-width="9" stroke-linecap="round"/>'), '68 406 164 100'],
+  umbrella:   ['Umbrella', 'held', '<g transform="translate(-16 0)"><path d="M264 30V334q0 14-13 14t-13-13" fill="none" stroke="#7B4A2B" stroke-width="7" stroke-linecap="round"/><path d="M186 62Q194-22 264-22T342 62q-13-13-26 0-13-13-26 0-13-13-26 0-13-13-26 0-13-13-26 0-13-13-26 0z" fill="#8e6fe0"/><path d="M238 62Q240-4 264-22 288-4 290 62q-13-13-26 0-13-13-26 0z" fill="#b9a4f2"/></g>', '160 -32 176 390'],
+  coat:       ['Winter coat', 'body', coat('#378add', '#1f5f9e', '<path d="M82 226h136M82 268h136M82 310h136" stroke="#1f5f9e" stroke-width="5"/><path d="M150 200v166" stroke="#fff" stroke-width="5"/><path d="M100 190q50 34 100 0" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>'), '32 172 236 202'],
+  woolly:     ['Woolly hat', 'head', '<path d="M82 52Q84-14 150-14T218 52z" fill="#e24b4a"/><path d="M100 24l14 14 14-14 14 14 14-14 14 14 14-14 14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><rect x="74" y="38" width="152" height="24" rx="12" fill="#fff"/><circle cx="150" cy="-14" r="15" fill="#fff" stroke="#e8e2f2" stroke-width="2"/>', '66 -32 168 98'],
+  mittens:    ['Mittens', 'hands', both(mitten), '28 292 148 90', mitten + `<g transform="translate(204 0) scale(-1 1)">${mitten}</g>`],
+  sunhat:     ['Sun hat', 'head', '<path d="M98 44Q98-16 150-16T202 44z" fill="#ffe08a"/><path d="M97 30q53 14 106 0v14H97z" fill="#f27bb0"/><ellipse cx="150" cy="46" rx="98" ry="15" fill="#ffd257"/>', '48 -24 204 90'],
+  glasses:    ['Sunglasses', 'eyes', '<path d="M84 84h132" stroke="#2c2c2c" stroke-width="6"/><rect x="102" y="74" width="45" height="34" rx="14" fill="#2c2c2c"/><rect x="153" y="74" width="45" height="34" rx="14" fill="#2c2c2c"/><path d="M112 84l10-4M163 84l10-4" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>', '78 62 144 58'],
+  sandals:    ['Sandals', 'feet', both(sandal), '76 442 148 70'],
+  scarf:      ['Scarf', 'neck', '<path d="M170 176l26 76h-32l-14-66z" fill="#d9622b"/><path d="M168 240h27" stroke="#ffd9a8" stroke-width="7"/><path d="M110 168q40 26 80 0" fill="none" stroke="#f08a3c" stroke-width="25" stroke-linecap="round"/><path d="M128 166v20M150 172v20M172 166v20" stroke="#ffd9a8" stroke-width="6"/>', '88 146 124 112'],
+  socks:      ['Socks', 'feet', both('<path d="M95 424h48v42q4 34-28 34-32 0-30-22 2-14 10-18z" fill="#8fc7f5"/><path d="M95 432h48M95 448h48" stroke="#fff" stroke-width="8"/>'), '76 416 148 90'],
+  shoes:      ['Shoes', 'feet', both('<path d="M94 450h48v24q6 30-28 30-38 0-36-22 2-12 16-16z" fill="#ff5b5b"/><path d="M80 496h62" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M104 462h30M102 474h32" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'), '68 442 164 66'],
+};
+const LAYERS = ['feet', 'body', 'neck', 'hands', 'eyes', 'head'];   // drawn over the child; the umbrella is behind
+const WEATHER = {
+  rain: { icon: '🌧️', say: 'It is raining! What keeps us dry?', wear: ['raincoat', 'boots', 'umbrella'], not: ['glasses', 'sandals', 'sunhat'], done: 'Splash, splash! Ready for the rain!', sky: ['#9fb6cf', '#dfe9f2'], bits: '💧', oops: 'That is for a sunny day!' },
+  snow: { icon: '❄️', say: 'It is snowing! What keeps us warm?', wear: ['coat', 'woolly', 'mittens'], not: ['glasses', 'sandals', 'sunhat'], done: 'So warm! Ready for the snow!', sky: ['#a9c8ea', '#f4faff'], bits: '❄️', oops: 'That is for a sunny day!' },
+  sun:  { icon: '☀️', say: 'It is hot and sunny! What do we wear?', wear: ['sunhat', 'glasses', 'sandals'], not: ['coat', 'mittens', 'woolly'], done: 'So cool! Ready for the sun!', sky: ['#8fd3fb', '#fff3c0'], bits: '☀️', oops: 'That is for a cold day!' },
+};
 
-PARTS.forEach(([name, speakText, emoji, cx, cy, color], i) => {
-  const d1 = ((i * 0.22) % 2.5).toFixed(2);
-  const d2 = ((i * 0.22) % 2.5 + 1.25).toFixed(2);
+/* ════════════════════════════════════════════
+   MY HOME — 4 rooms, 6 items each: [name, picture, 1 if plural]
+════════════════════════════════════════════ */
+const pic = s => `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+const ROOMS = {
+  kitchen: { n: 'Kitchen', c: '#ffe08a', pic: '<rect x="8" y="26" width="84" height="66" rx="8" fill="#fff"/><rect x="8" y="26" width="84" height="15" rx="7" fill="#5f6b7a"/><rect x="20" y="52" width="60" height="32" rx="6" fill="#39424e"/><path d="M30 76q6-16 10-4 6-16 10 0 6-14 10 4z" fill="#f08a3c"/><path d="M26 24V10h30v14z" fill="#e24b4a"/><path d="M56 15h22" stroke="#39424e" stroke-width="6" stroke-linecap="round"/>',
+    items: [['frying pan', '🍳'], ['spoon', '🥄'], ['bowl', '🥣'], ['plate', '🍽️'], ['salt', '🧂'], ['soup pot', pic('<path d="M14 38h72v34q0 18-18 18H32q-18 0-18-18z" fill="#e24b4a"/><path d="M14 50H4M86 50h10" stroke="#39424e" stroke-width="9" stroke-linecap="round"/><rect x="10" y="28" width="80" height="13" rx="6" fill="#b93433"/><circle cx="50" cy="20" r="8" fill="#39424e"/>')]] },
+  bathroom: { n: 'Bathroom', c: '#bfe6fb', pic: '<path d="M8 52h84v10q0 24-26 24H34Q8 86 8 62z" fill="#fff"/><path d="M26 86l-5 9M74 86l5 9" stroke="#8a93a5" stroke-width="6" stroke-linecap="round"/><path d="M80 52V20q0-11-11-11T58 20" fill="none" stroke="#8a93a5" stroke-width="6" stroke-linecap="round"/><g fill="#eaf7ff" stroke="#7fbfe6" stroke-width="2.5"><circle cx="24" cy="46" r="10"/><circle cx="40" cy="40" r="12"/><circle cx="56" cy="47" r="9"/></g>',
+    items: [['bathtub', '🛁'], ['toilet', '🚽'], ['toothbrush', '🪥'], ['toilet paper', '🧻'], ['shampoo', '🧴'], ['shower', '🚿']] },
+  bedroom: { n: 'Bedroom', c: '#ddd3ff', pic: '<path d="M10 22v68M90 46v44" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/><rect x="12" y="56" width="78" height="22" rx="6" fill="#fff"/><rect x="18" y="42" width="26" height="18" rx="8" fill="#fff" stroke="#d3cdea" stroke-width="3"/><path d="M42 78V56q0-9 9-9h31q8 0 8 9v22z" fill="#8e6fe0"/><path d="M76 8a13 13 0 1 0 12 18A11 11 0 0 1 76 8z" fill="#ffcb2e"/>',
+    items: [['bed', '🛏️'],
+      ['pillow', pic('<path d="M14 26q36 8 72 0 8 0 6 10-6 16 0 32 2 9-7 8-35-7-70 0-9 1-7-8 6-16 0-32-2-10 6-10z" fill="#fff" stroke="#9b8fd0" stroke-width="5" stroke-linejoin="round"/><path d="M34 42h10M58 42h10M44 56h12" stroke="#c9c0ee" stroke-width="5" stroke-linecap="round"/>')],
+      ['pajamas', pic('<path d="M34 10l16 7 16-7 22 14-9 17-9-5v22H30V36l-9 5-9-17z" fill="#6f8fe8"/><path d="M31 61h38l3 32H55l-5-19-5 19H28z" fill="#5575d3"/><g fill="#ffe27a"><circle cx="40" cy="36" r="4"/><circle cx="60" cy="44" r="4"/><circle cx="40" cy="74" r="3.5"/><circle cx="63" cy="80" r="3.5"/></g>'), 1],
+      ['night light', pic('<rect x="34" y="76" width="32" height="14" rx="6" fill="#8a5a34"/><circle cx="50" cy="44" r="36" fill="#fff0a8" opacity=".8"/><path d="M58 14a31 31 0 1 0 22 46A27 27 0 0 1 58 14z" fill="#ffc53d"/>')],
+      ['alarm clock', '⏰'],
+      ['dresser', pic('<rect x="12" y="14" width="76" height="72" rx="6" fill="#b97b45"/><path d="M22 86v8M78 86v8" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/><g fill="#e2ab74"><rect x="19" y="21" width="62" height="16" rx="4"/><rect x="19" y="42" width="62" height="16" rx="4"/><rect x="19" y="63" width="62" height="16" rx="4"/></g><g fill="#6b4423"><circle cx="50" cy="29" r="3.5"/><circle cx="50" cy="50" r="3.5"/><circle cx="50" cy="71" r="3.5"/></g>')]] },
+  living: { n: 'Living room', c: '#c5ecc9', pic: '<rect x="10" y="36" width="80" height="34" rx="12" fill="#e2703c"/><rect x="4" y="50" width="18" height="34" rx="9" fill="#c9582a"/><rect x="78" y="50" width="18" height="34" rx="9" fill="#c9582a"/><rect x="18" y="62" width="64" height="20" rx="6" fill="#f08a58"/><path d="M50 62v20" stroke="#c9582a" stroke-width="3"/><path d="M18 84v8M82 84v8" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><rect x="34" y="6" width="32" height="22" rx="4" fill="#fff" stroke="#8a5a34" stroke-width="4"/><path d="M38 24l8-9 6 6 4-3 6 6z" fill="#4bab4f"/>',
+    items: [['sofa', '🛋️'], ['TV', '📺'],
+      ['remote control', pic('<rect x="32" y="6" width="36" height="88" rx="12" fill="#39424e"/><circle cx="50" cy="20" r="6" fill="#e24b4a"/><circle cx="50" cy="42" r="11" fill="#8a93a5"/><g fill="#dfe5ee"><circle cx="42" cy="64" r="4"/><circle cx="58" cy="64" r="4"/><circle cx="42" cy="78" r="4"/><circle cx="58" cy="78" r="4"/></g>')],
+      ['piano', '🎹'],
+      ['fireplace', pic('<rect x="6" y="10" width="88" height="14" rx="5" fill="#8a5a34"/><path d="M14 24h72v66H14z" fill="#c9583f"/><path d="M14 40h72M14 56h72M14 72h72M34 24v16M66 24v16M24 40v16M76 40v16M24 72v18M76 72v18" stroke="#e9b5a4" stroke-width="3"/><path d="M30 90V58q0-16 20-16t20 16v32z" fill="#39282a"/><path d="M50 50q16 18 11 29-4 9-11 9t-11-9q-3-9 5-15 1 6 4 6 4-8 2-20z" fill="#ff9d2e"/><path d="M50 70q7 7 4 13-4 5-8 0-3-6 4-13z" fill="#ffe27a"/>')],
+      ['armchair', pic('<rect x="22" y="12" width="56" height="56" rx="18" fill="#378add"/><rect x="28" y="52" width="44" height="22" rx="8" fill="#6db3f2"/><rect x="8" y="42" width="22" height="42" rx="11" fill="#2a6fb5"/><rect x="70" y="42" width="22" height="42" rx="11" fill="#2a6fb5"/><path d="M28 74h44v10H28z" fill="#2a6fb5"/><path d="M20 84v8M80 84v8" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/>')]] },
+};
 
-  const el = document.createElement('div');
-  el.className = 'hs';
-  el.style.left = (cx / 300 * 100) + '%';
-  el.style.top  = (cy / 520 * 100) + '%';
-  el.innerHTML  = `
-    <div class="hs-ring" style="border-color:${color};animation-delay:${d1}s"></div>
-    <div class="hs-ring" style="border-color:${color};animation-delay:${d2}s"></div>
-    <div class="hs-dot"  style="background:${color}"></div>
-  `;
+/* ════════════════════════════════════════════
+   MY FEELINGS — every feeling is okay. far: faces that look different enough
+════════════════════════════════════════════ */
+const FEELINGS = {
+  happy:     { e: '😀', c: '#fff0a8', why: 'We smile and laugh!', far: ['sad', 'angry', 'scared', 'tired'] },
+  sad:       { e: '😢', c: '#cfe4fb', why: 'It is okay to cry. A hug can help.', far: ['happy', 'angry', 'surprised'] },
+  angry:     { e: '😠', c: '#ffd0c4', why: 'It is okay to feel angry. Take a big, slow breath.', far: ['happy', 'sad', 'surprised', 'tired'] },
+  scared:    { e: '😱', c: '#e0d5ff', why: 'It is okay to feel scared. Tell a grown-up.', far: ['happy', 'angry', 'tired'] },
+  tired:     { e: '🥱', c: '#d5dcf0', why: 'We yawn. It is time to rest.', far: ['happy', 'angry', 'sad'] },
+  surprised: { e: '😲', c: '#ffdcea', why: 'Oh! We did not know that was coming!', far: ['happy', 'sad', 'angry'] },
+};
 
-  el.addEventListener('pointerdown', ev => {
-    ev.preventDefault();
-    const r = el.getBoundingClientRect();
-    onTap(name, speakText, emoji, color, el, r.left + r.width / 2, r.top + r.height / 2);
-  });
+const LAMP = pic('<path d="M32 12h36l16 38H16z" fill="#ffcb2e"/><path d="M50 50v32" stroke="#8a5a34" stroke-width="7"/><path d="M30 88q20-14 40 0z" fill="#8a5a34"/>');
+// Room things are saved by position, so only add new ones at the end.
+const THINGS = [[LAMP, 'a lamp'], ['🧸', 'a teddy bear'], ['🐠', 'a pet fish'], ['🖼️', 'a picture'], ['⚽', 'a ball'], ['📚', 'some books'], ['🚂', 'a toy train'], ['🎸', 'a guitar'], ['🪁', 'a kite'], ['🦖', 'a toy dinosaur'], ['🚀', 'a toy rocket'], ['🌻', 'a sunflower']];
+const PLACES = {
+  body:    { n: 'My Body', c: '#ffdcea', sky: ['#ffdcea', '#fff6e0'], icon: `<svg viewBox="62 -4 176 166" aria-hidden="true">${CHILD}</svg>`, say: 'Tap the body!' },
+  clothes: { n: 'My Clothes', c: '#bfe0fb', sky: ['#bfe0fb', '#eef7ff'], icon: '👕', say: 'Tap the clothes!' },
+  home:    { n: 'My Home', c: '#ffe3b8', sky: ['#ffe3b8', '#fff8ec'], icon: '🏠', say: 'Look at my home! Tap the things!' },
+  feel:    { n: 'My Feelings', c: '#d8f3df', sky: ['#c9ecd3', '#f2fbf0'], icon: '😀', say: 'Tap the faces!' },
+};
 
-  wrap.appendChild(el);
-});
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ITEMS = Object.entries(ROOMS).flatMap(([room, r]) => r.items.map(([n, p, many]) => ({ room, n, p, many })));
 
-function onTap(name, speakText, emoji, color, el, px, py) {
-  const isNew = !el.classList.contains('seen');
-  el.classList.add('seen');
-
-  if (isNew) {
-    found++;
-    prog.textContent = found < PARTS.length
-      ? `Found ${found} of ${PARTS.length}! Keep going!`
-      : `You found all ${PARTS.length}! Amazing! 🎉`;
-  }
-
-  burst(px, py, color);
-  showBanner(name, emoji, color);
-  speak(speakText);
+const KEY = 'myhome.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let room = Array.isArray(saved.room) ? saved.room.filter(i => THINGS[i]) : [];
+const seen = {};   // 'nose', 'rain', 'pillow'… → how many times it was asked
+for (const id of [...Object.keys(PARTS), ...Object.keys(WEATHER), ...Object.keys(FEELINGS), ...ITEMS.map(i => i.n)]) { const n = saved.seen && saved.seen[id]; seen[id] = n > 0 ? +n : 0; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ room, seen })); } catch (e) { /* storage unavailable */ }
 }
+// The ones asked least come first.
+const least = (ids, n) => shuffle([...ids]).sort((a, b) => seen[a] - seen[b]).slice(0, n);
 
-function showBanner(name, emoji, color) {
-  bEm.textContent   = emoji;
-  bName.textContent = name;
-  bName.style.color = color;
-  banner.classList.add('show');
-  clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => banner.classList.remove('show'), 2400);
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
 }
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
 
-function burst(x, y, color) {
-  for (let i = 0; i < 10; i++) {
-    const el = document.createElement('div');
-    el.className   = 'spark';
-    el.textContent = SPARKS[i % SPARKS.length];
-    const angle = (i / 10) * Math.PI * 2;
-    const dist  = 55 + Math.random() * 65;
-    el.style.left = x + 'px';
-    el.style.top  = y + 'px';
-    el.style.setProperty('--tx', Math.round(Math.cos(angle) * dist));
-    el.style.setProperty('--ty', Math.round(Math.sin(angle) * dist));
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 700);
-  }
-}
-
-// Speech
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
 let voices = [];
-const loadVoices = () => { voices = speechSynthesis.getVoices(); };
-speechSynthesis.addEventListener('voiceschanged', loadVoices);
-loadVoices();
-
-function bestVoice() {
-  return voices.find(v => /^en[-_]US/i.test(v.lang) && /premium/i.test(v.name + ' ' + v.voiceURI))
-      || voices.find(v => /^en[-_]US/i.test(v.lang) && /enhanced/i.test(v.name + ' ' + v.voiceURI))
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
       || voices.find(v => v.name === 'Google US English')
-      || voices.find(v => /^Samantha/i.test(v.name))
-      || voices.find(v => /en-US/i.test(v.lang) && v.localService)
       || voices.find(v => /en-US/i.test(v.lang))
       || voices.find(v => /en/i.test(v.lang))
       || null;
 }
-
-function speak(text) {
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
   speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  const v   = bestVoice();
-  if (v) utt.voice = v;
-  utt.rate  = 0.88;
-  utt.pitch = 1.0;
-  speechSynthesis.speak(utt);
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
 }
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundSoft = () => { playTone(330, 'sine', .22, .22); setTimeout(() => playTone(262, 'sine', .3, .2), 150); };
+const soundPlop = () => playTone(520, 'sine', .12, .22);
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;      // the open place
+let drag = null;   // { id, x, y }: the thing under the finger
+let lastPlace = 'body';
+function show(id) {
+  hush(); gen++; G = null; drag = null;
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') paintRoom($('#roomHome'));
+  window.scrollTo(0, 0);
+}
+function paintRoom(el) {
+  const got = THINGS.map((_, i) => room.filter(r => r === i).length);
+  el.innerHTML = `🛏️ My room: ${got.filter(Boolean).length} / ${THINGS.length}<div>${THINGS.map(([p, name], i) => got[i]
+    ? `<button data-say="${cap(name)}!" aria-label="${name}">${p}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not here yet">?</span>').join('')}</div>`;
+}
+for (const id of ['#roomHome', '#roomEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say);
+});
+function bubble(text) { $('#bubble').textContent = text; }
+function sky([a, b]) { $('#play').style.setProperty('--s1', a); $('#play').style.setProperty('--s2', b); }
+
+// Explore: tap things and hear their names. Nothing to win or lose here.
+function explore(place) {
+  lastPlace = place;
+  show('play');
+  const p = PLACES[place];
+  G = { place, game: false, busy: false, say: p.say, wear: {} };
+  sky(p.sky); $('#score').hidden = true; $('#playBtn').hidden = false;
+  bubble(p.say);
+  ({ body: () => paintChild('body', true), clothes: paintWardrobe, home: paintHome, feel: () => paintFaces(Object.keys(FEELINGS), 2, true) })[place]();
+  speak(p.say);
+}
+// A game: a list of turns. Each turn sets G.say and waits for turnDone().
+function startGame(place) {
+  lastPlace = place;
+  show('play');
+  G = { place, game: true, busy: false, at: 0, tries: 0, say: '', wear: {} };
+  G.list = { body: bodyTurns, clothes: clothesTurns, home: homeTurns, feel: feelTurns }[place]();
+  $('#score').hidden = false; $('#playBtn').hidden = true;
+  sky(PLACES[place].sky);
+  turn("Let's play! ");
+}
+function turn(intro = '') {
+  G.busy = false; G.tries = 0; drag = null;
+  $('#score').textContent = `⭐ ${G.at} / ${G.list.length}`;
+  G.list[G.at]();
+  bubble(G.say);
+  speak(intro + G.say);
+}
+function turnDone(text) {
+  if (G.busy) return;
+  G.busy = true; G.at++; save();
+  $('#score').textContent = `⭐ ${G.at} / ${G.list.length}`;
+  bubble(text); soundCorrect();
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    later(() => { if (G.at < G.list.length) turn(); else finish(); }, 700);
+  };
+  later(() => speak(text, 0.9, go), 300);
+  later(go, 13000);   // backstop in case the voice stalls
+}
+function finish() {
+  const fresh = THINGS.map((_, i) => i).filter(i => !room.includes(i));
+  const t = pickOne(fresh.length ? fresh : THINGS.map((_, i) => i)), [p, name] = THINGS[t];
+  room.push(t); save();
+  show('end');
+  $('#endPic').innerHTML = p;
+  $('#endTitle').textContent = `${cap(name)} for your room!`;
+  paintRoom($('#roomEnd'));
+  soundWin(); confetti();
+  later(() => speak(`Hooray! You won ${name} for your room!`), 500);
+}
+function shake(el) { el.classList.remove('wrong'); void el.getBoundingClientRect(); el.classList.add('wrong'); }
+// "Jump!", "Make a sad face!": the child does it for real, and then taps the big button.
+function doIt(say, picture, cls = '') {
+  G.say = say; G.kind = 'do';
+  $('#stage').innerHTML = `<div class="doit"><div>${picture ? picture : `<svg id="child" class="${cls}" viewBox="${VIEWS.body}" aria-hidden="true">${CHILD}</svg>`}</div><button class="big-btn" id="didBtn">👍 I did it!</button></div>`;
+}
+$('#stage').addEventListener('click', e => { if (e.target.closest('#didBtn') && G && !G.busy) turnDone(G.yes || 'Great job!'); });
+
+/* ════════════════════════════════════════════
+   MY BODY
+════════════════════════════════════════════ */
+const the = p => `the ${PARTS[p].n}`;
+function paintChild(view, zoom) {
+  G.kind = 'body'; G.view = view;
+  const keys = Object.entries(PARTS).filter(([, p]) => p.v === view).map(([id, p]) => `<circle class="key" role="button" tabindex="0" data-p="${id}" aria-label="${p.n}" cx="${p.ring[0][0]}" cy="${p.ring[0][1]}" r="${p.ring[0][2]}"/>`).join('');
+  $('#stage').innerHTML = `<svg id="child" class="${view}" viewBox="${VIEWS[view]}">${CHILD}<g id="rings"></g>${keys}</svg>${zoom ? `<button class="zoom" id="zoomBtn" aria-label="${view === 'body' ? 'Look at the face' : 'Look at the body'}">${view === 'body' ? '😀' : '🧍'}</button>` : ''}`;
+}
+function rings(part, cls = '') { $('#rings').innerHTML = PARTS[part].ring.map(([x, y, r]) => `<circle class="ring ${cls}" cx="${x}" cy="${y}" r="${r}"/>`).join(''); }
+// The nearest part to a tap, or null for a place with no name here.
+function partAt(e) {
+  const svg = $('#child'), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, d = G.view === 'face' ? 34 : 48;
+  const near = (id, [x, y]) => { const k = Math.hypot(p.x - x, p.y - y); if (k < d) { d = k; best = id; } };
+  for (const id in PARTS) if (PARTS[id].v === G.view) [...PARTS[id].ring, ...(PARTS[id].hits || [])].forEach(h => near(id, h));
+  NOTHING[G.view].forEach(h => near(null, h));
+  return best;
+}
+function tapPart(id) {
+  if (!id || !G || G.busy || G.kind !== 'body') return;
+  const p = PARTS[id];
+  if (!G.game) { rings(id); soundPlop(); bubble(cap(p.n)); speak(`${cap(p.n)}!`); G.say = `${cap(p.n)}!`; return; }
+  const want = PARTS[G.part];
+  if (id === G.part || (want.also || []).includes(id)) { rings(G.part); seen[G.part]++; turnDone(`Yes! ${want.many ? 'Those are' : 'That is'} ${the(G.part)}!`); return; }
+  soundSoft();
+  if (++G.tries >= 2) rings(G.part, 'hint');
+  speak(`${p.many ? 'Those are' : 'That is'} ${the(id)}. Try again! ${G.say}`);
+}
+$('#stage').addEventListener('click', e => {
+  if (e.target.closest('#zoomBtn')) { if (G && !G.busy) { paintChild(G.view === 'body' ? 'face' : 'body', true); G.say = PLACES.body.say; bubble(G.say); soundPlop(); } return; }
+  if (G && G.kind === 'body' && e.target.closest('#child')) tapPart(partAt(e));
+});
+$('#stage').addEventListener('keydown', e => {
+  const k = e.target.closest('.key');
+  if (k && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapPart(k.dataset.p); }
+});
+function bodyTurns() {
+  const ids = Object.keys(PARTS), face = least(ids.filter(i => PARTS[i].v === 'face'), 2), body = least(ids.filter(i => PARTS[i].v === 'body'), 2);
+  const [a, b, c, d] = shuffle([...face, ...body]), [move, how] = pickOne(MOVES);
+  const find = id => () => { G.part = id; G.yes = ''; paintChild(PARTS[id].v, false); G.say = `Touch ${the(id)}!`; };
+  const own = id => () => {
+    doIt(`Now touch your ${PARTS[id].n}!`, `<svg id="child" viewBox="${VIEWS[PARTS[id].v]}" aria-hidden="true">${CHILD}<g id="rings"></g></svg>`);
+    rings(id); G.yes = `Great! You found your ${PARTS[id].n}!`;
+  };
+  return [find(a), own(a), find(b), () => { doIt(move, /^jump$|^$/.test(how) ? '' : how, how === 'jump' ? 'jump' : ''); G.yes = 'Wow! Great moving!'; }, find(c), find(d), own(d)];
+}
+
+/* ════════════════════════════════════════════
+   MY CLOTHES
+════════════════════════════════════════════ */
+const dressed = () => `<svg id="child" viewBox="${VIEWS.dress}" aria-hidden="true">${G.wear.held ? CLOTHES[G.wear.held][2] : ''}${CHILD}${LAYERS.map(l => (G.wear[l] ? CLOTHES[G.wear[l]][2] : '')).join('')}</svg>`;
+const tile = id => `<button class="tile" data-c="${id}"><svg viewBox="${CLOTHES[id][3]}" aria-hidden="true">${CLOTHES[id][4] || CLOTHES[id][2]}</svg>${CLOTHES[id][0]}</button>`;
+function paintDoll() { $('.doll').innerHTML = `${G.sky || ''}${dressed()}`; }
+function paintWardrobe() {
+  G.kind = 'clothes';
+  $('#stage').innerHTML = `<div class="dress"><div class="doll"></div><div class="rack" style="--n:4">${Object.keys(CLOTHES).map(tile).join('')}</div></div>`;
+  paintDoll();
+}
+function clothesTurns() {
+  return least(Object.keys(WEATHER), 2).flatMap(w => [0, 1, 2].map(i => () => {
+    const W = WEATHER[w];
+    G.kind = 'clothes'; G.w = w; G.last = i === 2; G.say = i ? 'What else?' : W.say;
+    if (i) return;
+    G.wear = {}; seen[w]++; sky(W.sky);
+    const spots = w === 'sun' ? [[4, 2]] : [[4, 10], [16, 55], [27, 30], [38, 75], [60, 15], [71, 60], [82, 35], [93, 80]];
+    G.sky = `<div class="sky ${w}">${spots.map(([x, y]) => `<i style="left:${x}%;top:${w === 'sun' ? y : 0}%;--y:${y};animation-delay:-${y / 30}s">${W.bits}</i>`).join('')}</div>`;
+    $('#stage').innerHTML = `<div class="dress"><div class="doll"></div><div class="rack game" style="--n:3">${shuffle([...W.wear, ...W.not]).map(tile).join('')}</div></div>`;
+    paintDoll();
+  }));
+}
+$('#stage').addEventListener('click', e => {
+  const b = e.target.closest('.tile');
+  if (!b || !G || G.busy || G.kind !== 'clothes') return;
+  const id = b.dataset.c, [name, slot] = CLOTHES[id];
+  if (!G.game) {   // put it on, or take it off
+    const off = G.wear[slot] === id;
+    if (off) delete G.wear[slot]; else G.wear[slot] = id;
+    document.querySelectorAll('.tile').forEach(t => t.classList.toggle('on', G.wear[CLOTHES[t.dataset.c][1]] === t.dataset.c));
+    paintDoll(); soundPlop(); G.say = `${name}!`; bubble(name); speak(G.say);
+    return;
+  }
+  const W = WEATHER[G.w];
+  if (b.classList.contains('on')) return;
+  if (!W.wear.includes(id)) {
+    shake(b); soundSoft();
+    if (++G.tries >= 2) document.querySelectorAll('.tile:not(.on)').forEach(t => t.classList.toggle('hint', W.wear.includes(t.dataset.c)));
+    speak(`${W.oops} Try again!`);
+    return;
+  }
+  G.wear[slot] = id; b.classList.add('on'); b.disabled = true;
+  document.querySelectorAll('.tile.hint').forEach(t => t.classList.remove('hint'));
+  paintDoll();
+  turnDone(G.last ? `${name}! ${W.done}` : `Yes! ${name}!`);
+});
+
+/* ════════════════════════════════════════════
+   MY HOME
+════════════════════════════════════════════ */
+function paintHome() {
+  G.kind = 'home';
+  $('#stage').innerHTML = `<div class="rooms">${Object.entries(ROOMS).map(([id, r]) => `<div class="panel" style="--c:${r.c}">${r.n}<div>${r.items.map(([n, p]) => `<button data-item="${n}" data-room="${id}" aria-label="${n}">${p}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+function homeTurns() {
+  // One thing from each room, and two more.
+  const first = Object.keys(ROOMS).flatMap(r => least(ITEMS.filter(i => i.room === r).map(i => i.n), 1));
+  const more = least(ITEMS.map(i => i.n).filter(n => !first.includes(n)), 2);
+  return shuffle([...first, ...more]).map(n => () => {
+    const it = ITEMS.find(i => i.n === n);
+    G.kind = 'sort'; G.item = it;
+    G.say = `Where ${it.many ? 'do' : 'does'} the ${n} go?`;
+    if (!$('.sort')) $('#stage').innerHTML = `<div class="sort"><div id="thing"></div><div class="rooms">${Object.entries(ROOMS).map(([id, r]) => `<button class="bin" data-room="${id}" style="--c:${r.c}"><svg viewBox="0 0 100 100" aria-hidden="true">${r.pic}</svg>${r.n}</button>`).join('')}</div></div>`;
+    const el = $('#thing');
+    el.innerHTML = it.p; el.style.transform = ''; el.style.visibility = ''; el.className = ''; void el.offsetWidth; el.className = 'in';
+    document.querySelectorAll('.bin').forEach(b => b.classList.remove('hint', 'yes'));
+  });
+}
+const inRoom = r => `in the ${ROOMS[r].n.toLowerCase()}`;
+function drop(bin) {
+  if (!G || G.busy || G.kind !== 'sort') return;
+  const it = G.item;
+  if (bin.dataset.room !== it.room) {
+    soundSoft(); shake($('#thing'));
+    if (++G.tries >= 2) $(`.bin[data-room="${it.room}"]`).classList.add('hint');
+    speak(`Not ${inRoom(bin.dataset.room)}. Try again! ${G.say}`);
+    return;
+  }
+  seen[it.n]++; bin.classList.remove('hint'); bin.classList.add('yes'); $('#thing').style.visibility = 'hidden';
+  turnDone(`Yes! The ${it.n} ${it.many ? 'go' : 'goes'} ${inRoom(it.room)}!`);
+}
+$('#stage').addEventListener('click', e => {
+  const i = e.target.closest('[data-item]'), b = e.target.closest('.bin');
+  if (i && G && !G.game) {
+    const it = ITEMS.find(x => x.n === i.dataset.item);
+    soundPlop(); bubble(cap(it.n)); G.say = `${cap(it.n)}! ${it.many ? 'They are' : 'It is'} ${inRoom(it.room)}.`; speak(G.say);
+  }
+  if (b) drop(b);
+});
+// Tap a room, or drag the thing to it. One pointer at a time.
+const binAt = e => [...document.querySelectorAll('.bin')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+$('#stage').addEventListener('pointerdown', e => {
+  if (!e.target.closest('#thing') || !G || G.busy || drag || e.button > 0) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+function endDrag() { drag = null; document.querySelectorAll('.bin.over').forEach(b => b.classList.remove('over')); const t = $('#thing'); if (t) t.style.transform = ''; }
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  $('#thing').style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`;
+  const at = binAt(e);
+  document.querySelectorAll('.bin').forEach(b => b.classList.toggle('over', b === at));
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const at = binAt(e);
+  endDrag();
+  if (at) drop(at);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(); });
+window.addEventListener('blur', () => { if (drag) endDrag(); });
+
+/* ════════════════════════════════════════════
+   MY FEELINGS
+════════════════════════════════════════════ */
+function paintFaces(ids, cols, names) {
+  G.kind = 'faces';
+  const wide = innerWidth > innerHeight;
+  $('#stage').innerHTML = `<div class="faces ${names ? '' : 'who'}" style="--n:${wide ? Math.min(3, ids.length) : cols}">${ids.map(f => `<button class="mood" data-f="${f}" aria-label="${f}" ${names ? `style="--c:${FEELINGS[f].c}"` : ''}><span>${FEELINGS[f].e}</span>${names ? cap(f) : ''}</button>`).join('')}</div>`;
+}
+function feelTurns() {
+  const four = least(Object.keys(FEELINGS), 4);
+  const who = f => () => {
+    G.face = f; G.say = `Who feels ${f}?`;
+    paintFaces(shuffle([f, ...shuffle([...FEELINGS[f].far]).slice(0, 2)]), 1, false);
+  };
+  const make = f => () => { doIt(`Make ${/^[aeiou]/.test(f) ? 'an' : 'a'} ${f} face!`, FEELINGS[f].e); G.yes = `Great ${f} face!`; };
+  return [who(four[0]), make(four[0]), who(four[1]), who(four[2]), make(four[2]), who(four[3])];
+}
+$('#stage').addEventListener('click', e => {
+  const b = e.target.closest('.mood');
+  if (!b || !G || G.busy || G.kind !== 'faces') return;
+  const f = b.dataset.f;
+  if (!G.game) { soundPlop(); bubble(FEELINGS[f].why); G.say = `${cap(f)}! ${FEELINGS[f].why}`; speak(G.say); return; }
+  if (f !== G.face) {
+    shake(b); soundSoft();
+    if (++G.tries >= 2) $(`.mood[data-f="${G.face}"]`).classList.add('hint');
+    speak(`This face is ${f}. Try again! ${G.say}`);
+    return;
+  }
+  seen[f]++; b.classList.remove('hint'); b.classList.add('yes');
+  turnDone(`Yes! ${cap(f)}! ${FEELINGS[f].why}`);
+});
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS
+════════════════════════════════════════════ */
+$('#places').innerHTML = Object.entries(PLACES).map(([id, p]) => `<button class="place" data-p="${id}" style="--c:${p.c}"><i>${p.icon}</i>${p.n}</button>`).join('');
+$('#places').addEventListener('click', e => { const b = e.target.closest('.place'); if (b) explore(b.dataset.p); });
+$('#playBtn').addEventListener('click', () => { if (G) startGame(G.place); });
+$('#againBtn').addEventListener('click', () => startGame(lastPlace));
+for (const id of ['#exitBtn', '#homeBtn']) $(id).addEventListener('click', () => show('welcome'));
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy) speak(G.say); });
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+paintRoom($('#roomHome'));
 </script>
 </body>
 </html>

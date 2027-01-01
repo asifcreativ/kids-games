@@ -13,7 +13,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count the zoo animals and find which home has more |
 | [🗣️ Phonemic Chart](https://asifcreativ.github.io/kids-games/phonemic-chart.html) | Tap English sound symbols and practise pronunciation |
 | [🐛 Letter Caterpillar](https://asifcreativ.github.io/kids-games/letter-caterpillar.html) | Feed a caterpillar letters in ABC order, spell short words or your own name, and collect butterflies |
-| [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
+| [🧒 Me and My Home](https://asifcreativ.github.io/kids-games/body-parts.html) | Learn body parts, clothes for the weather, things in each room, and feelings |
 | [🐵 Momo's Good Day](https://asifcreativ.github.io/kids-games/good-day.html) | Help a little monkey with good manners, clean hands and teeth, healthy food, and staying safe |
 | [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to an owl's 100 riddles clue by clue, and win stickers |
 | [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys with a limited wallet and save the rest in a piggy bank |
