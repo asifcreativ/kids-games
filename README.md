@@ -1,6 +1,6 @@
 # 🎮 Kids Games
 
-Simple learning games for young children: letters, numbers, shapes, words and more. They run in any browser on a phone, tablet or computer. There's nothing to install and no ads.
+Simple learning games for young children: letters, numbers, words and more. They run in any browser on a phone, tablet or computer. There's nothing to install and no ads.
 
 **▶ Play: https://asifcreativ.github.io/kids-games/**
 
@@ -13,7 +13,6 @@ Simple learning games for young children: letters, numbers, shapes, words and mo
 | [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count animals into their homes |
 | [🔊 Number Voice](https://asifcreativ.github.io/kids-games/number-voice.html) | Tap a number to hear it spoken |
 | [🗣️ Phonemic Chart](https://asifcreativ.github.io/kids-games/phonemic-chart.html) | Tap English sound symbols and practise pronunciation |
-| [🐾 Shape Safari](https://asifcreativ.github.io/kids-games/shape-safari.html) | Tap bouncing shapes to find hidden animals |
 | [🔤 Alphabet Order](https://asifcreativ.github.io/kids-games/alphabet-order.html) | Drag A to Z into order and hear each letter |
 | [✨ Spell My Name](https://asifcreativ.github.io/kids-games/my-name.html) | Type a name, then drag its letters into order |
 | [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
