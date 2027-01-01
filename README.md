@@ -14,7 +14,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [🗣️ Phonemic Chart](https://asifcreativ.github.io/kids-games/phonemic-chart.html) | Tap English sound symbols and practise pronunciation |
 | [🐛 Letter Caterpillar](https://asifcreativ.github.io/kids-games/letter-caterpillar.html) | Feed a caterpillar letters in ABC order, spell short words or your own name, and collect butterflies |
 | [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
-| [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to an owl's riddles clue by clue, and win stickers |
+| [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to an owl's 100 riddles clue by clue, and win stickers |
 | [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys with a limited wallet and save the rest in a piggy bank |
 | [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Pop the right letter balloons and match big and little letters (A ↔ a) |
 | [🦸 Super Rescue](https://asifcreativ.github.io/kids-games/super-rescue.html) | Run and jump as a superhero, find numbers and letters, and save the animals |

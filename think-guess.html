@@ -85,7 +85,6 @@
     }
     .topic:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(43,35,80,.16); }
     .topic b { display: block; font-size: clamp(2.5rem, 10vw, 3.6rem); line-height: 1.2; }
-    .topic.all { grid-column: span 2; }
 
     /* ── Show ── */
     #show { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 10px;
@@ -160,7 +159,6 @@
       .topics { grid-template-columns: repeat(2, 1fr); }
       .topic { display: flex; align-items: center; gap: 8px; padding: 5px 12px; text-align: left; }
       .topic b { font-size: 2.3rem; }
-      .topic.all { justify-content: center; }
       #home .stage { height: clamp(130px, 22vh, 190px); }
       .hud { padding-left: 112px; gap: 6px; }
       .back-hub { padding: 8px 11px; }
@@ -272,7 +270,7 @@ const OWL = `<svg viewBox="0 0 160 176" aria-hidden="true"><g class="owl-all">
    { q, cat, catName, win, ans (index into ch), ch [[emoji, label], ...] }
 ════════════════════════════════════════════ */
 const RIDDLES = [
-  // ── ANIMALS (16) ──────────────────────────────────────────────────────────
+  // ── ANIMALS (24) ──────────────────────────────────────────────────────────
   { cat:'🐾', catName:'Animal',
     q:   'I look like a horse, but I have black and white stripes. What am I?',
     win: 'Yes! A zebra has beautiful black and white stripes!',
@@ -353,7 +351,47 @@ const RIDDLES = [
     win: 'Purrrr! Cats love to cuddle and are one of the most popular pets in the world!',
     ans: 1, ch:[['🐶','Dog'],['🐱','Cat'],['🐭','Mouse'],['🐰','Rabbit']] },
 
-  // ── FOOD (9) ──────────────────────────────────────────────────────────────
+  { cat:'🐾', catName:'Animal',
+    q:   'I have a long tail and clever little hands. I swing from branch to branch in the trees. I say ooh ooh ah ah! What am I?',
+    win: 'Ooh ooh! Monkeys are great climbers and love to play!',
+    ans: 0, ch:[['🐵','Monkey'],['🐨','Koala'],['🐿️','Squirrel'],['🐼','Panda']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I am a bird. I have flat feet that help me swim. I say quack quack! What am I?',
+    win: 'Quack quack! Ducks paddle in the water with their flat feet!',
+    ans: 3, ch:[['🐔','Chicken'],['🐧','Penguin'],['🦉','Owl'],['🦆','Duck']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I live on a farm. I eat green grass all day. I give milk and I say moo! What am I?',
+    win: 'Moo! Cows eat lots of grass and give us milk!',
+    ans: 2, ch:[['🐴','Horse'],['🐷','Pig'],['🐮','Cow'],['🐑','Sheep']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I walk very slowly on my four short legs. I have a hard shell on my back. I can hide my head inside my shell! What am I?',
+    win: 'Slow and steady! A turtle carries its shell everywhere it goes!',
+    ans: 1, ch:[['🐌','Snail'],['🐢','Turtle'],['🦀','Crab'],['🐸','Frog']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I am a tiny insect with wings. I have yellow and black stripes. I make sweet honey and I say buzz buzz! What am I?',
+    win: 'Buzz buzz! Bees visit flowers to help them make honey!',
+    ans: 1, ch:[['🐞','Ladybug'],['🐝','Bee'],['🦋','Butterfly'],['🐜','Ant']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I live on a farm. I love to roll in the mud. I have a curly tail and I say oink oink! What am I?',
+    win: 'Oink oink! Pigs roll in mud to keep cool!',
+    ans: 0, ch:[['🐷','Pig'],['🐮','Cow'],['🐑','Sheep'],['🐐','Goat']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I have a long, strong tail. I jump very far on my big back legs. I carry my baby in a pouch on my tummy! What am I?',
+    win: 'Boing! A baby kangaroo is called a joey!',
+    ans: 3, ch:[['🐰','Rabbit'],['🐵','Monkey'],['🦌','Deer'],['🦘','Kangaroo']] },
+
+  { cat:'🐾', catName:'Animal',
+    q:   'I live in the sea. My body is soft and has no bones. I have eight long arms! What am I?',
+    win: 'Wow! An octopus has eight arms and three hearts!',
+    ans: 2, ch:[['🐟','Fish'],['🦀','Crab'],['🐙','Octopus'],['🐬','Dolphin']] },
+
+  // ── FOOD (17) ─────────────────────────────────────────────────────────────
   { cat:'🍽️', catName:'Food',
     q:   'I am round and red. I grow on a tree. I taste sweet and crunchy. They say I keep the doctor away! What am I?',
     win: 'Crunch! An apple a day keeps the doctor away!',
@@ -399,7 +437,47 @@ const RIDDLES = [
     win: 'Yum yum! Ice cream is the perfect treat on a hot sunny day!',
     ans: 0, ch:[['🍦','Ice Cream'],['🍰','Cake Slice'],['🍭','Lollipop'],['🍫','Chocolate']] },
 
-  // ── NATURE (7) ────────────────────────────────────────────────────────────
+  { cat:'🍽️', catName:'Food',
+    q:   'I am a round fruit. You peel my skin before you eat me. My name is also a colour! What am I?',
+    win: 'Juicy! An orange is a fruit and a colour too!',
+    ans: 2, ch:[['🍎','Apple'],['🍌','Banana'],['🍊','Orange'],['🍐','Pear']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I am small and round. I grow in a bunch with my friends. I can be purple or green! What am I?',
+    win: 'Yum! Grapes grow in bunches on a plant called a vine!',
+    ans: 1, ch:[['🍓','Strawberry'],['🍇','Grapes'],['🍋','Lemon'],['🍐','Pear']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I am baked in a hot oven. I am soft inside with a brown crust. You can use me to make toast or a sandwich! What am I?',
+    win: 'Mmm! Bread is made from flour and baked in the oven!',
+    ans: 0, ch:[['🍞','Bread'],['🍪','Cookie'],['🧀','Cheese'],['🍎','Apple']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I grow on a very tall plant. I have rows of little yellow seeds. You can make popcorn from me! What am I?',
+    win: 'Pop pop pop! Popcorn is made from corn!',
+    ans: 3, ch:[['🍌','Banana'],['🥕','Carrot'],['🍋','Lemon'],['🌽','Corn']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I am a small red fruit. I have a little green hat of leaves. I have tiny seeds on my outside! What am I?',
+    win: 'Sweet! A strawberry has its little seeds on the outside!',
+    ans: 3, ch:[['🍎','Apple'],['🍒','Cherry'],['🍉','Watermelon'],['🍓','Strawberry']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I am made from milk. I am often yellow. You can find me melted on top of a pizza! What am I?',
+    win: 'Say cheese! Cheese is made from milk!',
+    ans: 2, ch:[['🍦','Ice Cream'],['🥚','Egg'],['🧀','Cheese'],['🍌','Banana']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I grow under the ground. I am brown on the outside. You can mash me or make me into fries! What am I?',
+    win: 'Great! Potatoes can be mashed, baked, or made into fries!',
+    ans: 1, ch:[['🥕','Carrot'],['🥔','Potato'],['🍅','Tomato'],['🥦','Broccoli']] },
+
+  { cat:'🍽️', catName:'Food',
+    q:   'I am a big sweet fruit. My skin is rough and spiky. I wear a crown of green leaves on my head! What am I?',
+    win: 'Super! A pineapple is spiky outside and sweet inside!',
+    ans: 0, ch:[['🍍','Pineapple'],['🍉','Watermelon'],['🥭','Mango'],['🍋','Lemon']] },
+
+  // ── NATURE (12) ───────────────────────────────────────────────────────────
   { cat:'🌍', catName:'Nature',
     q:   'I shine bright in the sky during the day. I give warmth and light to the whole world. Without me, nothing could grow. What am I?',
     win: 'Brilliant! The sun gives us warmth and helps all plants grow!',
@@ -435,7 +513,32 @@ const RIDDLES = [
     win: 'The ocean covers more than half of our entire planet — it is enormous!',
     ans: 2, ch:[['🏞️','Lake'],['🏔️','Mountain'],['🌊','Ocean'],['🏜️','Desert']] },
 
-  // ── VEHICLES (6) ──────────────────────────────────────────────────────────
+  { cat:'🌍', catName:'Nature',
+    q:   'You often see me in the sky at night. Sometimes I look like a big round ball. Sometimes I look thin and curved like a banana! What am I?',
+    win: 'Good night, moon! The moon seems to change its shape every night!',
+    ans: 0, ch:[['🌙','Moon'],['☀️','Sun'],['⭐','Star'],['🌈','Rainbow']] },
+
+  { cat:'🌍', catName:'Nature',
+    q:   'I float high up in the sky. I can look like soft white cotton. Rain falls down from me! What am I?',
+    win: 'Fluffy! Clouds are made of lots of tiny drops of water!',
+    ans: 3, ch:[['☀️','Sun'],['🌙','Moon'],['🌈','Rainbow'],['☁️','Cloud']] },
+
+  { cat:'🌍', catName:'Nature',
+    q:   'I grow on a tree. I am thin and flat and often green. In autumn I can turn yellow and fall down! What am I?',
+    win: 'Lovely! Leaves use sunlight to help the tree grow!',
+    ans: 2, ch:[['🌸','Flower'],['🍄','Mushroom'],['🍃','Leaf'],['🍎','Apple']] },
+
+  { cat:'🌍', catName:'Nature',
+    q:   'I am made of rock. People like to climb me. I am so tall that I can have snow on my top! What am I?',
+    win: 'Up, up, up! Mountains are the tallest places on land!',
+    ans: 1, ch:[['🌳','Tree'],['🏔️','Mountain'],['🌊','Ocean'],['🏜️','Desert']] },
+
+  { cat:'🌍', catName:'Nature',
+    q:   'I am a plant. I live in the hot dry desert. I am covered in sharp prickles, so do not touch me! What am I?',
+    win: 'Ouch! A cactus saves water inside its thick stem!',
+    ans: 1, ch:[['🌳','Tree'],['🌵','Cactus'],['🌸','Flower'],['🍄','Mushroom']] },
+
+  // ── VEHICLES (12) ─────────────────────────────────────────────────────────
   { cat:'🚗', catName:'Vehicle',
     q:   'I am big and red. When there is a fire somewhere, I come racing very fast with my loud siren. What am I?',
     win: 'Wee woo wee woo! Fire trucks race to put out fires and keep us safe!',
@@ -466,7 +569,37 @@ const RIDDLES = [
     win: 'Whirr whirr! Helicopters can hover in one spot — airplanes cannot do that!',
     ans: 1, ch:[['✈️','Airplane'],['🚁','Helicopter'],['🚀','Rocket'],['🛸','UFO']] },
 
-  // ── KNOWLEDGE (8) ─────────────────────────────────────────────────────────
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I am long and I drive on the road. I have lots of seats and big windows. I stop to let many people get on and off! What am I?',
+    win: 'All aboard! A bus can carry lots of people at the same time!',
+    ans: 0, ch:[['🚌','Bus'],['🚗','Car'],['🚂','Train'],['🚲','Bicycle']] },
+
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I work on a farm. I have very big back wheels. I pull heavy things across the field! What am I?',
+    win: 'Brum brum! Tractors help farmers with their heavy work!',
+    ans: 3, ch:[['🚌','Bus'],['🚲','Bicycle'],['🚗','Car'],['🚜','Tractor']] },
+
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I stand up tall before I go. Somebody counts five, four, three, two, one. Then I fly all the way up to space! What am I?',
+    win: 'Blast off! Rockets carry astronauts up into space!',
+    ans: 2, ch:[['✈️','Airplane'],['🚁','Helicopter'],['🚀','Rocket'],['🚂','Train']] },
+
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I have flashing lights and a loud siren. I carry people who are sick or hurt. I take them to the hospital! What am I?',
+    win: 'Nee naw! An ambulance gets people to the hospital quickly!',
+    ans: 2, ch:[['🚒','Fire Truck'],['🚓','Police Car'],['🚑','Ambulance'],['🚌','Bus']] },
+
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I have flashing lights and a loud siren. I can drive very fast on the road. Police officers ride inside me! What am I?',
+    win: 'Woo woo! Police cars help officers get to people who need help!',
+    ans: 1, ch:[['🚑','Ambulance'],['🚓','Police Car'],['🚒','Fire Truck'],['🚕','Taxi']] },
+
+  { cat:'🚗', catName:'Vehicle',
+    q:   'I have small wheels and a handlebar. You stand on me with one foot. You push the ground with your other foot! What am I?',
+    win: 'Whee! Always wear a helmet when you ride a scooter!',
+    ans: 0, ch:[['🛴','Scooter'],['🚲','Bicycle'],['🏍️','Motorbike'],['🚗','Car']] },
+
+  // ── KNOWLEDGE (15) ────────────────────────────────────────────────────────
   { cat:'💡', catName:'Knowledge',
     q:   'You use me every morning and every night to keep your teeth clean and healthy. I have a long handle and soft bristles. What am I?',
     win: 'Great habit! Brushing your teeth keeps them clean and strong!',
@@ -507,7 +640,42 @@ const RIDDLES = [
     win: 'Great! We wear shoes to protect our feet and keep them cozy and safe!',
     ans: 1, ch:[['🧦','Socks'],['👟','Shoes'],['🧤','Gloves'],['🎩','Hat']] },
 
-  // ── COLOURS (4) ───────────────────────────────────────────────────────────
+  { cat:'💡', catName:'Knowledge',
+    q:   'I am soft and cosy. I have a pillow and a blanket. You sleep on me all night long! What am I?',
+    win: 'Sweet dreams! A good sleep in bed helps you grow!',
+    ans: 3, ch:[['🛁','Bathtub'],['🚪','Door'],['🪑','Chair'],['🛏️','Bed']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I have legs, but I cannot walk. I have a back, but I cannot lie down. You sit on me to eat your dinner! What am I?',
+    win: 'Take a seat! Most chairs have four legs!',
+    ans: 3, ch:[['🛏️','Bed'],['🚪','Door'],['🛁','Bathtub'],['🪑','Chair']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I am small and made of metal. I fit inside a tiny hole. I can open a locked door! What am I?',
+    win: 'Click! A key opens the lock that it fits!',
+    ans: 2, ch:[['🥄','Spoon'],['🔔','Bell'],['🔑','Key'],['✂️','Scissors']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I can be very slippery. I make lots of bubbles with water. You wash your hands with me! What am I?',
+    win: 'Bubbles! Soap washes the dirt and germs away!',
+    ans: 1, ch:[['🥄','Spoon'],['🧼','Soap'],['🧦','Socks'],['📖','Book']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I open and close, but I am not a door. I have two sharp blades. You cut paper with me! What am I?',
+    win: 'Snip snip! Always ask a grown-up before you use scissors!',
+    ans: 0, ch:[['✂️','Scissors'],['✏️','Pencil'],['🔑','Key'],['🖌️','Paintbrush']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I rest on your nose and your ears. You can look through me. I help people see better! What am I?',
+    win: 'I see you! Glasses help people see things clearly!',
+    ans: 0, ch:[['👓','Glasses'],['🎩','Hat'],['🧣','Scarf'],['🧤','Gloves']] },
+
+  { cat:'💡', catName:'Knowledge',
+    q:   'I can be any colour. I get bigger when you blow air into me. Be careful, because I can go pop! What am I?',
+    win: 'Pop! Balloons make a birthday party look bright and fun!',
+    ans: 3, ch:[['🎁','Present'],['📖','Book'],['🌂','Umbrella'],['🎈','Balloon']] },
+
+  // ── COLOURS (10) ──────────────────────────────────────────────────────────
   { cat:'🎨', catName:'Colour',
     q:   'I am the colour of fire engines, strawberries, and apples. I am bright and bold and very easy to notice! What colour am I?',
     win: 'Red is a bold, beautiful colour — the colour of love and fire and apples!',
@@ -527,6 +695,87 @@ const RIDDLES = [
     q:   'I am the colour of grass, frogs, and the leaves on trees. I am the colour of nature and the outdoors. What colour am I?',
     win: 'Green is the colour of nature — trees, plants, and so many beautiful animals!',
     ans: 3, ch:[['🔴','Red'],['🔵','Blue'],['🟡','Yellow'],['🟢','Green']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am the colour of carrots and pumpkins. You can mix red and yellow paint to make me! What colour am I?',
+    win: 'Orange is a warm colour, just like a pretty sunset!',
+    ans: 2, ch:[['🔵','Blue'],['🟢','Green'],['🟠','Orange'],['⚫','Black']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am the colour of some grapes and some pretty flowers. You can mix red and blue paint to make me! What colour am I?',
+    win: 'Purple! Red and blue paint mix together to make purple!',
+    ans: 1, ch:[['🟡','Yellow'],['🟣','Purple'],['🟢','Green'],['🟠','Orange']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am a soft and pretty colour. Flamingos and piglets wear me. You can mix red and white paint to make me! What colour am I?',
+    win: 'Pink! Flamingos turn pink because of the food they eat!',
+    ans: 1, ch:[['💙','Blue'],['💗','Pink'],['💚','Green'],['💛','Yellow']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am the colour of chocolate and mud. Many teddy bears and tree trunks are my colour too! What colour am I?',
+    win: 'Brown! It is the colour of yummy chocolate and cuddly teddy bears!',
+    ans: 0, ch:[['🟤','Brown'],['🔵','Blue'],['🟡','Yellow'],['🟣','Purple']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am a very dark colour. I am the colour of the sky late at night. A panda has me around its eyes! What colour am I?',
+    win: 'Black! The night sky looks black, so the stars can shine!',
+    ans: 3, ch:[['🟡','Yellow'],['🟢','Green'],['🟠','Orange'],['⚫','Black']] },
+
+  { cat:'🎨', catName:'Colour',
+    q:   'I am a very light colour. I am the colour of snow and milk. Polar bears look like me too! What colour am I?',
+    win: 'White! A white polar bear is hard to see in the snow!',
+    ans: 2, ch:[['🟤','Brown'],['🔴','Red'],['⚪','White'],['🔵','Blue']] },
+
+  // ── HELPERS (10) ──────────────────────────────────────────────────────────
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I work in a hospital. I listen to your heart. I help you feel better when you are sick! Who am I?',
+    win: 'Yes! Doctors help our bodies get well and stay healthy!',
+    ans: 2, ch:[['🧑‍🏫','Teacher'],['🧑‍🍳','Cook'],['🧑‍⚕️','Doctor'],['🧑‍✈️','Pilot']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I work with lots of children. You can find me at school. I help you learn to read and count! Who am I?',
+    win: 'Hooray for teachers! They help us learn new things every day!',
+    ans: 1, ch:[['🧑‍🌾','Farmer'],['🧑‍🏫','Teacher'],['🧑‍⚕️','Doctor'],['👷','Builder']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I wake up very early. I take care of cows and chickens. I grow food for everyone to eat! Who am I?',
+    win: 'Thank you, farmers! They grow the food that we eat!',
+    ans: 0, ch:[['🧑‍🌾','Farmer'],['🧑‍✈️','Pilot'],['🧑‍🏫','Teacher'],['🧑‍🚀','Astronaut']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I wear a helmet and big boots. I ride in a red truck with a loud siren. I put out fires with water! Who am I?',
+    win: 'So brave! Firefighters put out fires and keep us safe!',
+    ans: 3, ch:[['👷','Builder'],['🧑‍🍳','Cook'],['🧑‍🌾','Farmer'],['🧑‍🚒','Firefighter']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I wear a uniform and a badge. I help to keep everyone safe. You can ask me for help if you are lost! Who am I?',
+    win: 'Good job! Police officers help people who are lost or in danger!',
+    ans: 3, ch:[['🧑‍🍳','Cook'],['🧑‍🌾','Farmer'],['🧑‍🔧','Mechanic'],['👮','Police Officer']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I work in a hot kitchen. I chop, stir, and bake. I make yummy food for people to eat! Who am I?',
+    win: 'Delicious! Cooks make tasty meals for lots of people!',
+    ans: 2, ch:[['🧑‍⚕️','Doctor'],['👮','Police Officer'],['🧑‍🍳','Cook'],['🧑‍🚀','Astronaut']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I sit at the front, and I have lots of buttons to press. I can see the clouds below me. I fly an airplane! Who am I?',
+    win: 'Up we go! Pilots fly people safely all around the world!',
+    ans: 1, ch:[['🧑‍🔧','Mechanic'],['🧑‍✈️','Pilot'],['🧑‍🏫','Teacher'],['🧑‍🚒','Firefighter']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I wear a hard hat on my head. I use bricks, wood, and tools. I make new houses for people to live in! Who am I?',
+    win: 'Bang bang! Builders make our houses, schools, and shops!',
+    ans: 0, ch:[['👷','Builder'],['🧑‍⚕️','Doctor'],['🧑‍🍳','Cook'],['🧑‍✈️','Pilot']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I wear a big white suit and a helmet. I ride in a rocket. I float around in space! Who am I?',
+    win: 'Three, two, one! Astronauts travel to space to learn new things!',
+    ans: 0, ch:[['🧑‍🚀','Astronaut'],['🧑‍🚒','Firefighter'],['🧑‍🌾','Farmer'],['🧑‍🏫','Teacher']] },
+
+  { cat:'🧑‍🚒', catName:'Helper',
+    q:   'I use lots of tools. My hands can get very oily. I fix cars when they are broken! Who am I?',
+    win: 'Vroom! Mechanics fix cars so that they are safe to drive!',
+    ans: 3, ch:[['🧑‍⚕️','Doctor'],['🧑‍🌾','Farmer'],['🧑‍🏫','Teacher'],['🧑‍🔧','Mechanic']] },
 ];
 
 const SHOW = 8;   // riddles in one show
@@ -538,6 +787,7 @@ const TOPICS = [
   { id: 'Vehicle', name: 'Vehicles', icon: '🚂', c: '#bfe0fb', say: 'The vehicle show!' },
   { id: 'Knowledge', name: 'Things', icon: '⏰', c: '#ddd3ff', say: 'The things show!' },
   { id: 'Colour', name: 'Colours', icon: '🎨', c: '#ffcfe5', say: 'The colour show!' },
+  { id: 'Helper', name: 'Helpers', icon: '🧑‍🚒', c: '#bdebe4', say: 'The helpers show!' },
 ];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const answerOf = r => r.ch[r.ans];
@@ -683,7 +933,7 @@ function goHome() {
   st.classList.remove('open');
   later(() => st.classList.add('open'), 350);
 }
-$('#topics').innerHTML = TOPICS.map(t => `<button class="topic ${t.id === 'all' ? 'all' : ''}" data-id="${t.id}" style="--c:${t.c}"><b>${t.icon}</b>${t.name}</button>`).join('');
+$('#topics').innerHTML = TOPICS.map(t => `<button class="topic" data-id="${t.id}" style="--c:${t.c}"><b>${t.icon}</b>${t.name}</button>`).join('');
 $('#topics').addEventListener('click', e => {
   const b = e.target.closest('.topic');
   if (b) startShow(TOPICS.find(t => t.id === b.dataset.id));
