@@ -17,7 +17,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [✨ Spell My Name](https://asifcreativ.github.io/kids-games/my-name.html) | Type a name, then drag its letters into order |
 | [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
 | [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to an owl's riddles clue by clue, and win stickers |
-| [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys and pay with coins |
+| [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys with a limited wallet and save the rest in a piggy bank |
 | [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Match big and little letters (A ↔ a), recognise numbers 1–20, and pop the right balloons |
 | [🦸 Super Rescue](https://asifcreativ.github.io/kids-games/super-rescue.html) | Run and jump as a superhero, find numbers and letters, and save the animals |
 | [🏎️ Race Car](https://asifcreativ.github.io/kids-games/race-car.html) | Name the driver, pick a car color, and steer to the right letter or number |

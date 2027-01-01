@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
-    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; --slot: clamp(26px, min(12vw, 5.3vh), 68px); }
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; --slot: clamp(26px, min(12vw, 5.3vh), 68px); --coin: clamp(20px, min(7vw, 4vh), 40px); --pick: clamp(42px, min(14vw, 7vh), 76px); }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-tap-highlight-color: transparent; }
     body {
@@ -96,6 +96,31 @@
     #pile .coin { width: var(--slot); height: var(--slot); padding: 0; }
     #gift { width: calc(var(--slot) * 3.2); height: calc(var(--slot) * 3.2); margin: 0 auto; animation: pop .5s ease; }
 
+    /* ── Wallet: rows of ten $1 coins, and one place for each toy in the wish ── */
+    #wallet { display: grid; grid-template-columns: repeat(10, var(--coin)); gap: 3px; justify-content: center; }
+    #wallet .coin { width: var(--coin); height: var(--coin); font-size: calc(var(--coin) * .6); border-width: 2px; }
+    #wallet .coin.spent { background: none; border: 2px dashed #d5b98a; color: transparent; }
+    #wallet .coin.keep { background: #f9bdd2; border-color: #d4537e; color: #72243e; }
+    #picks { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+    #picks > * { width: var(--pick); height: var(--pick); border-radius: 12px; padding: 3px; background: #fffdf5; border: 3px solid #f3c552; }
+    #picks > span { border: 3px dashed #d5b98a; background: none; }
+    .good.dear { animation: shake .5s ease; }
+
+    /* ── Piggy bank and prize shelf ── */
+    .bank { background: #fff; border-radius: 26px; padding: 12px 14px 14px; margin: 14px auto 0; max-width: 460px; font-weight: 900; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .bank-top { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.15rem; }
+    .bank-top i { width: 74px; height: 60px; flex: none; }
+    .bank-top b { font: 700 1.9rem/1 var(--glyph); }
+    .saved { display: grid; grid-template-columns: repeat(10, minmax(0, 30px)); gap: 4px; justify-content: center; margin: 8px 0; }
+    .saved span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #c9c3d6; }
+    .saved .on { background: #ffd75e; border: 2px solid #cf9420; }
+    .prizes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .prizes > * { height: 52px; border-radius: 14px; background: #fdf0d0; font-size: 1.9rem; line-height: 52px; position: relative; }
+    .prizes > span { color: #b9a77f; font-size: 1.4rem; }
+    .prizes small { position: absolute; right: 4px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
+    .won { font-size: 1.3rem; animation: pop .5s ease; }
+    .won span { display: block; font-size: 4.5rem; line-height: 1.2; }
+
     /* ── Bottom tray ── */
     .tray { flex: none; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 10px 10px 16px; }
     #goods { display: flex; gap: 10px; justify-content: center; width: 100%; max-width: 640px; }
@@ -118,7 +143,7 @@
 
     /* Wide screens: customer on the left, box on the right. */
     @media (min-aspect-ratio: 1/1) {
-      :root { --slot: clamp(24px, min(4.3vw, 9vh), 58px); }
+      :root { --slot: clamp(24px, min(4.3vw, 9vh), 58px); --coin: clamp(18px, min(3.2vw, 6vh), 36px); --pick: clamp(42px, min(7vw, 12vh), 76px); }
       .floor { flex-direction: row; }
       .visitor { flex: 1 1 36%; flex-direction: column; align-items: center; justify-content: flex-end; }
       .visitor #bubble { margin-bottom: 0; order: -1; align-self: center; font-size: clamp(1rem, 2.2vw, 1.6rem); margin-top: auto; }
@@ -162,7 +187,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #who, #who.start, #who.away { transition: none; }
-      #who svg, .new, #gift, #giveBtn.ready { animation: none !important; }
+      #who svg, .new, #gift, #giveBtn.ready, .good.dear, .won { animation: none !important; }
     }
   </style>
 </head>
@@ -181,6 +206,7 @@
     <button class="mode" id="goShop"><i id="picShop"></i>Shopkeeper</button>
     <button class="mode" id="goBuy"><i id="picBuy"></i>Buyer</button>
   </div>
+  <div class="bank" id="bankHome"></div>
 </section>
 
 <section id="play" hidden>
@@ -204,6 +230,7 @@
   <h1 id="endTitle"></h1>
   <p id="endText"></p>
   <div id="endToys"></div>
+  <div class="bank" id="bankEnd" hidden></div>
   <div class="row"><button class="big-btn" id="againBtn">Play again</button><button class="big-btn alt" id="switchBtn"></button><button class="big-btn alt" id="doorBtn">🏪 Shop door</button></div>
 </section>
 
@@ -255,6 +282,10 @@ const TOYS = [
   { one: 'bunny', many: 'bunnies', art: toySVG('<g fill="#f5c6da"><ellipse cx="23" cy="12" rx="5" ry="12"/><ellipse cx="37" cy="12" rx="5" ry="12"/><ellipse cx="30" cy="46" rx="16" ry="12"/><circle cx="30" cy="28" r="13"/><ellipse cx="18" cy="56" rx="7" ry="4"/><ellipse cx="42" cy="56" rx="7" ry="4"/></g><ellipse cx="30" cy="48" rx="8" ry="7" fill="#fff"/><circle cx="25" cy="26" r="2.2" fill="#2c2c2c"/><circle cx="35" cy="26" r="2.2" fill="#2c2c2c"/><path d="M28 31h4l-2 3z" fill="#d4537e"/>') },
 ];
 const GIFT = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="38" width="76" height="56" rx="6" fill="#7f77dd"/><rect x="6" y="28" width="88" height="18" rx="5" fill="#958ef0"/><rect x="43" y="28" width="14" height="66" fill="#ffd75e"/><path d="M50 28Q20 30 24 12Q34 2 50 28ZM50 28Q80 30 76 12Q66 2 50 28Z" fill="#ffd75e" stroke="#dca72a" stroke-width="2.5"/></svg>';
+const PIGGY = '<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M86 40q12-2 9-13" fill="none" stroke="#e58aab" stroke-width="5" stroke-linecap="round"/><rect x="26" y="58" width="13" height="19" rx="5" fill="#e58aab"/><rect x="62" y="58" width="13" height="19" rx="5" fill="#e58aab"/><ellipse cx="52" cy="43" rx="37" ry="27" fill="#f7b3ca"/><path d="M27 24L24 6L44 17Z" fill="#e58aab"/><rect x="48" y="19" width="22" height="5" rx="2.5" fill="#9c3d60"/><ellipse cx="17" cy="45" rx="9" ry="11" fill="#e58aab"/><circle cx="14" cy="45" r="2.2" fill="#9c3d60"/><circle cx="20" cy="45" r="2.2" fill="#9c3d60"/><circle cx="33" cy="36" r="4" fill="#2c2c2c"/><path d="M30 53q7 6 13 0" fill="none" stroke="#9c3d60" stroke-width="2.6" stroke-linecap="round"/></svg>';
+// Surprise toys from the piggy bank. Saved by position, so only add new ones at the end.
+const PRIZES = [['🦄', 'unicorn'], ['🚂', 'train'], ['🎸', 'guitar'], ['👑', 'crown'], ['🚁', 'helicopter'],
+  ['🎠', 'merry-go-round'], ['🐉', 'dragon'], ['🛸', 'spaceship'], ['🎨', 'paint set'], ['🥁', 'drum']];
 const SHOPFRONT = `<svg viewBox="0 0 240 170" aria-hidden="true"><rect x="20" y="40" width="200" height="126" rx="6" fill="#fff3da"/><rect x="70" y="4" width="100" height="32" rx="10" fill="#534ab7"/><text x="120" y="27" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="19" fill="#fff">TOYS</text>
   ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${12 + i * 36} 36h36v20a18 13 0 0 1-36 0z" fill="${i % 2 ? '#fff' : '#e24b4a'}"/>`).join('')}
   <rect x="34" y="82" width="104" height="56" rx="6" fill="#bfe6fa"/><svg x="40" y="92" width="44" height="44">${TOYS[2].art}</svg><svg x="88" y="96" width="42" height="42">${TOYS[0].art}</svg>
@@ -268,7 +299,7 @@ const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const dollars = n => `${NUM_WORDS[n]} dollar${n === 1 ? '' : 's'}`;
+const dollars = n => `${NUM_WORDS[n] || 'no'} dollar${n === 1 ? '' : 's'}`;
 const toyCount = (n, toy) => `${NUM_WORDS[n]} ${n === 1 ? toy.one : toy.many}`;
 
 const KEY = 'toyshop.v1';
@@ -276,8 +307,10 @@ let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
 let size = saved.size === 'big' ? 'big' : 'easy';
 let stars = Number.isInteger(saved.stars) ? saved.stars : 0;
+let bank = Number.isInteger(saved.bank) && saved.bank > 0 ? saved.bank : 0;   // dollars in the piggy bank
+let prizes = Array.isArray(saved.prizes) ? saved.prizes.filter(i => PRIZES[i]) : [];
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ size, stars })); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ size, stars, bank, prizes })); } catch (e) { /* storage unavailable */ }
 }
 
 /* ════════════════════════════════════════════
@@ -381,6 +414,7 @@ function show(id) {
   document.querySelectorAll('.confetti').forEach(c => c.remove());
   for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
   document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') paintBank($('#bankHome'));
   window.scrollTo(0, 0);
 }
 function paintSize() { document.querySelectorAll('.size').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === size)); }
@@ -491,45 +525,82 @@ function give() {
 }
 
 /* ════════════════════════════════════════════
-   BUYER — pick toys, then pay with coins
+   BUYER — a wallet with a limit, a wish to fill, then pay with coins
 ════════════════════════════════════════════ */
+// A wish is { n: how many toys, must: a toy it has to include (or null), keep: dollars not to spend }.
+// Every round can be done with different toys, and can also be overspent, so the choice matters.
+function makeRound() {
+  for (;;) {
+    const big = size === 'big', prices = shuffle(big ? range(2, 8) : range(1, 5)).slice(0, 4);
+    const budget = big ? 11 + Math.floor(Math.random() * 10) : 5 + Math.floor(Math.random() * 6);
+    const kind = big ? ['count', 'must', 'keep'][Math.floor(Math.random() * 3)] : 'count';
+    const n = kind === 'must' ? 2 : (big ? 3 : 2) + Math.floor(Math.random() * 2);
+    const must = kind === 'must' ? Math.floor(Math.random() * 4) : null;
+    const keep = kind === 'keep' ? 1 + Math.floor(Math.random() * 3) : 0;
+    const first = must === null ? 0 : prices[must], rest = prices.filter((_, i) => i !== must).sort((a, b) => a - b);
+    const more = must === null ? n : n - 1;
+    const least = first + rest.slice(0, more).reduce((a, b) => a + b, 0), most = first + more * Math.max(...prices);
+    if (least <= budget - keep && most > budget - keep) return { prices, budget, wish: { n, must, keep } };
+  }
+}
 function startBuy() {
   show('play');
-  const toys = shuffle([...TOYS]).slice(0, 4), prices = shuffle(size === 'big' ? range(2, 5) : range(1, 5));
-  G = { mode: 'buy', phase: 'pick', goods: toys.map((toy, i) => ({ toy, price: prices[i] })), items: [], paid: [], busy: false, say: 'Pick some toys!' };
+  const toys = shuffle([...TOYS]).slice(0, 4), { prices, budget, wish } = makeRound();
+  G = { mode: 'buy', phase: 'pick', goods: toys.map((toy, i) => ({ toy, price: prices[i] })), budget, wish, items: [], paid: [], busy: false, say: '' };
   visitor('bear');
-  bubble('Pick some toys!');
+  const must = wish.must === null ? null : toys[wish.must];
+  bubble(must ? `<span class="num"><i>${must.art}</i><b>+1</b></span><br>${must.one} and 1 more`
+    : `<span class="num"><b>${wish.n}</b><i>${GIFT}</i></span><br>Buy ${wish.n} toys!${wish.keep ? `<br>Keep $${wish.keep} 🐷` : ''}`);
+  G.wishSay = must ? `Buy a ${must.one}, and one more toy!` : `Buy ${NUM_WORDS[wish.n]} toys!${wish.keep ? ` Keep ${dollars(wish.keep)}!` : ''}`;
   $('#goods').innerHTML = G.goods.map((g, i) => `<button class="good" data-buy="${i}" aria-label="${g.toy.one}, ${g.price} dollars"><i>${g.toy.art}</i>${cap(g.toy.one)}<span class="price">$${g.price}</span></button>`).join('');
   $('#giveBtn').textContent = '💰 Pay'; $('#giveBtn').hidden = false;
   paintBasket();
-  speak('Welcome to the toy shop! Pick some toys!');
+  speak(G.say);
 }
 const total = () => G.items.reduce((s, i) => s + G.goods[i].price, 0);
+const left = () => G.budget - total();
+const leftSay = () => left() ? `You have ${dollars(left())} left.` : 'No money left.';
 const paid = () => G.paid.reduce((s, c) => s + c, 0);
 function paintBasket(fresh) {
-  $('#score').textContent = `💰 $${total()}`;
+  $('#score').textContent = `👛 $${left()}`;
   if (G.phase === 'pick') {
-    $('#box').innerHTML = `<div class="box-top">My toys: <b>$${total()}</b></div><div id="pile">${G.items.map((g, i) =>
-      `<button class="slot${fresh && i === G.items.length - 1 ? ' new' : ''}" data-rm="${i}" aria-label="Put the ${G.goods[g].toy.one} back">${G.goods[g].toy.art}</button>`).join('')}</div>`;
+    const { n, keep } = G.wish, full = G.items.length === n;
+    G.say = full ? `${leftSay()} Time to pay!` : G.items.length ? `${G.wishSay} ${leftSay()}` : `You have ${dollars(G.budget)}! ${G.wishSay}`;
+    $('#giveBtn').classList.toggle('ready', full);
+    // The first coins are the ones to keep, in pink. Spent coins empty from the end.
+    $('#box').innerHTML = `<div class="box-top">👛 My money: <b>$${left()}</b></div>
+      <div id="wallet" aria-hidden="true">${range(1, G.budget).map(i => `<span class="coin c1${i > left() ? ' spent' : i <= keep ? ' keep' : ''}">1</span>`).join('')}</div>
+      <div id="picks">${range(0, n - 1).map(i => i < G.items.length
+        ? `<button class="${fresh && i === G.items.length - 1 ? 'new' : ''}" data-rm="${i}" aria-label="Put the ${G.goods[G.items[i]].toy.one} back">${G.goods[G.items[i]].toy.art}</button>` : '<span></span>').join('')}</div>`;
   } else {
     $('#box').innerHTML = `<div class="box-top"><b>$${paid()}</b> of <b>$${total()}</b></div><div id="pile" class="pay">${G.paid.map((c, i) =>
       `<button class="coin c${c}${fresh && i === G.paid.length - 1 ? ' new' : ''}" data-rm="${i}" aria-label="Take the ${c} dollar coin back">${c}</button>`).join('')}</div>`;
   }
 }
+function refuse(i, say) {
+  const b = document.querySelector(`[data-buy="${i}"]`);
+  b.classList.remove('dear'); void b.offsetWidth; b.classList.add('dear');
+  mood('no'); soundOut(); speak(say);
+}
 function pick(i) {
   if (G.busy || G.phase !== 'pick') return;
-  const g = G.goods[i];
-  if (total() + g.price > capacity()) { soundOut(); G.say = 'Your basket is full. Time to pay!'; speak(G.say); $('#giveBtn').classList.add('ready'); return; }
+  const g = G.goods[i], { n, must, keep } = G.wish, room = left() - keep;
+  if (G.items.length >= n) { soundOut(); speak(`You have ${NUM_WORDS[n]} toys! Time to pay!`); return; }
+  if (must !== null && i !== must && !G.items.includes(must) && G.items.length === n - 1) { refuse(i, `Now we need the ${G.goods[must].toy.one}!`); return; }
+  if (g.price > room) {
+    // Is there any toy that still fits? If not, one has to go back.
+    const stuck = !G.goods.some((o, k) => o.price <= room && (must === null || G.items.includes(must) || k === must));
+    refuse(i, `Oops! That costs ${NUM_WORDS[g.price]}. ${keep && g.price <= left() ? `We must keep ${dollars(keep)}.` : leftSay()} ${stuck ? 'Tap a toy to put it back.' : 'Pick a cheaper toy!'}`);
+    return;
+  }
   G.items.push(i);
   soundPlop(); paintBasket(true);
-  speak(`${cap(g.toy.one)}, ${dollars(g.price)}.` + (G.items.length > 1 ? ` ${cap(dollars(total()))} in all!` : ''));
+  speak(`${cap(g.toy.one)}, ${dollars(g.price)}. ${leftSay()}${G.items.length === n ? ' Time to pay!' : ''}`);
 }
 function goPay() {
   if (G.busy) return;
-  const t = total();
-  if (!t) { speak('Pick a toy first!'); return; }
-  // Big numbers: keep shopping until the price is above ten.
-  if (size === 'big' && t < 11) { speak('Pick one more toy!'); return; }
+  const t = total(), more = G.wish.n - G.items.length;
+  if (more) { soundOut(); speak(`Pick ${NUM_WORDS[more]} more ${more === 1 ? 'toy' : 'toys'}!`); return; }
   G.phase = 'pay';
   $('#giveBtn').hidden = true; $('#giveBtn').classList.remove('ready');
   $('#goods').innerHTML = (t < 10 ? [1, 5] : [1, 5, 10]).map(c => `<button class="good cash" data-coin="${c}" aria-label="${c} dollar coin"><span class="coin c${c}">$${c}</span></button>`).join('');
@@ -550,19 +621,20 @@ function checkPaid() {
   if (p > t) { mood('no'); speak(`${cap(dollars(p))}. Oops, too much! Tap a coin to take it back.`); return; }
   if (p < t) { speak(p ? cap(dollars(p)) + '.' : 'Tap the coins to pay.'); return; }
   G.busy = true;
-  stars++; save();
+  const extra = left();
+  stars++; bank += extra; save();
   soundCorrect(); mood('happy'); bubble('Thank you!');
   speak(`${cap(dollars(t))}! Thank you!`);
   later(() => { $('#box').innerHTML = `<div id="gift">${GIFT}</div>`; }, 900);
   const toys = G.items.map(i => G.goods[i].toy), n = toys.length;
-  later(() => finish(GIFT, 'Your toys!', `${n} ${n === 1 ? 'toy' : 'toys'} for $${t}`, toys,
-    `Here is your gift! ${cap(NUM_WORDS[n])} ${n === 1 ? 'toy' : 'toys'} for ${dollars(t)}!`), 3200);
+  const bankSay = (extra ? `${cap(dollars(extra))} for the piggy bank! ` : 'You spent it all! ') + (bank >= PRIZE_COST ? 'Your piggy bank is full! Open your surprise!' : bank ? `You saved ${dollars(bank)}!` : '');
+  later(() => finish(GIFT, 'Your toys!', `${n} ${n === 1 ? 'toy' : 'toys'} for $${t}`, toys, `${cap(NUM_WORDS[n])} toys for ${dollars(t)}! ${bankSay}`, extra), 3200);
 }
 function putBack(i) {
   if (G.busy) return;
   if (G.phase === 'pick') {
-    G.items.splice(i, 1); $('#giveBtn').classList.remove('ready'); G.say = 'Pick some toys!';
-    soundOut(); paintBasket(); speak(total() ? cap(dollars(total())) + '.' : 'Pick some toys!');
+    G.items.splice(i, 1);
+    soundOut(); paintBasket(); speak(leftSay());
   } else { G.paid.splice(i, 1); soundOut(); paintBasket(); checkPaid(); }
 }
 
@@ -570,7 +642,31 @@ function putBack(i) {
    END
 ════════════════════════════════════════════ */
 let lastMode = 'shop';
-function finish(pic, title, text, toys, say) {
+const PRIZE_COST = 10;
+// The piggy bank is on the shop door and on the buyer's end screen. `extra` is the money just saved.
+function paintBank(el, extra = 0, won = null) {
+  const got = PRIZES.map((_, i) => prizes.filter(p => p === i).length);
+  el.innerHTML = (won === null ? '' : `<div class="won"><span>${PRIZES[won][0]}</span>You got a ${PRIZES[won][1]}!</div>`) +
+    `<div class="bank-top"><i>${PIGGY}</i><span>${extra ? `+$${extra}<br>` : ''}Saved: <b>$${bank}</b></span></div>
+    <div class="saved" aria-hidden="true">${range(1, PRIZE_COST).map(i => `<span class="${i <= bank ? 'on' : ''}"></span>`).join('')}</div>` +
+    (bank >= PRIZE_COST ? '<button class="big-btn" data-open="1">🎁 Open!</button>' : '') +
+    (prizes.length || el.id === 'bankHome' ? `<div class="prizes">${PRIZES.map(([icon, name], i) => got[i]
+      ? `<button data-prize="${i}" aria-label="${name}">${icon}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not found yet">?</span>').join('')}</div>` : '');
+}
+function openPrize(el) {
+  if (bank < PRIZE_COST) return;
+  const all = PRIZES.map((_, i) => i), fresh = all.filter(i => !prizes.includes(i));
+  const won = shuffle(fresh.length ? fresh : all)[0];
+  bank -= PRIZE_COST; prizes.push(won); save();
+  paintBank(el, 0, won);
+  soundWin(); confetti(); speak(`Surprise! You got a ${PRIZES[won][1]}!`);
+}
+for (const id of ['#bankHome', '#bankEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) b.dataset.open ? openPrize($(id)) : speak(cap(PRIZES[b.dataset.prize][1]) + '!');
+});
+
+function finish(pic, title, text, toys, say, extra = 0) {
   lastMode = G.mode;
   show('end');
   $('#endPic').innerHTML = pic;
@@ -578,6 +674,8 @@ function finish(pic, title, text, toys, say) {
   $('#endTitle').textContent = title;
   $('#endText').textContent = `${text}  ⭐ ${stars}`;
   $('#endToys').innerHTML = toys.map(t => `<i>${t.art}</i>`).join('');
+  $('#bankEnd').hidden = lastMode !== 'buy';
+  if (lastMode === 'buy') paintBank($('#bankEnd'), extra);
   $('#switchBtn').textContent = lastMode === 'shop' ? 'Be the buyer' : 'Be the shopkeeper';
   soundWin(); confetti(); speak(say);
 }
@@ -653,7 +751,7 @@ $('#front').innerHTML = SHOPFRONT;
 $('#picShop').innerHTML = ANIMALS.bear;
 $('#wall').innerHTML = TOYS.slice(1, 7).map(t => `<i>${t.art}</i>`).join('');
 $('#picBuy').innerHTML = GIFT;
-paintSize();
+paintSize(); paintBank($('#bankHome'));
 </script>
 </body>
 </html>
