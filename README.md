@@ -18,13 +18,14 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
 | [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to a riddle and tap the answer |
 | [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys and pay with coins |
-| [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Match big and little letters (A ↔ a) and recognise numbers 11–20 out of order |
+| [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Match big and little letters (A ↔ a), recognise numbers 1–20, and pop the right balloons |
 | [🦸 Super Rescue](https://asifcreativ.github.io/kids-games/super-rescue.html) | Run and jump as a superhero, find numbers and letters, and save the animals |
 | [🏎️ Race Car](https://asifcreativ.github.io/kids-games/race-car.html) | Name the driver, pick a car color, and steer to the right letter or number |
 
 ### Spot It! modes
 
 - **👀 Look:** tap a letter to flip it to its partner ("Big B. Little b."). Tap a number to see its word and a ten-frame ("Thirteen! Ten and three.").
+- **🎈 Pop:** pop every balloon with the letter or number you hear. The target appears on the screen only after the first wrong pop.
 - **🧩 Match:** find the partner letter or the right number among 4 choices. The wrong choices are things that are easy to mix up, like b/d/p/q and 12/15.
 - **🎲 Mystery:** a random card appears with no sound. Your child says it out loud, then taps **Check**. Tap **👍 Got it** or **🔁 Again** (which shows the same card again).
 

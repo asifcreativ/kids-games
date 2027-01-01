@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fff8ec;
+      --bg: #c9ebfb;
       --ink: #2b2350;
-      --muted: #7a7299;
+      --muted: #574f78;
       --panel: #ffffff;
       --line: rgba(43,35,80,.12);
       --accent: #7c5cbf;
@@ -26,16 +26,20 @@
       font-family: 'Nunito', sans-serif;
       color: var(--ink);
       background: var(--bg);
-      background-image:
-        radial-gradient(ellipse at 10% 0%, rgba(251,191,36,.22) 0%, transparent 45%),
-        radial-gradient(ellipse at 95% 30%, rgba(124,92,191,.16) 0%, transparent 45%),
-        radial-gradient(ellipse at 40% 100%, rgba(45,212,191,.14) 0%, transparent 50%);
+      background-image: linear-gradient(#a9dff8, #e6f7ff 55%, #fff3d6);
+      background-attachment: fixed;
       min-height: 100vh;
       padding: 64px 16px 40px;
       overflow-x: hidden;
       user-select: none;
       -webkit-user-select: none;
     }
+    /* Green hills along the bottom of every screen */
+    body::before, body::after {
+      content: ''; position: fixed; z-index: -1; bottom: -130px; height: 220px; width: 90vw; border-radius: 50%; pointer-events: none;
+    }
+    body::before { left: -20vw; background: #a9db8f; }
+    body::after { right: -25vw; bottom: -150px; background: #8fcb78; }
     button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
     button, .tile, .mcard { touch-action: manipulation; }   /* no double-tap zoom */
 
@@ -46,9 +50,23 @@
       padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
     }
 
-    header { text-align: center; margin-bottom: 18px; }
+    header { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
+
+    /* ── Magnifying-glass friend ── */
+    .buddy { display: block; width: 74px; flex: none; }
+    .buddy svg { display: block; width: 100%; overflow: visible; }
+    .buddy .lids { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4s infinite; }
+    .buddy .open, .buddy .oh { display: none; }
+    .buddy.happy .open, .buddy.oops .oh { display: inline; }
+    .buddy.happy .smile, .buddy.oops .smile { display: none; }
+    .buddy.happy svg { animation: cheer .45s ease-in-out 2; }
+    .buddy.oops svg { animation: tilt .8s ease-in-out; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @keyframes cheer { 50% { transform: translateY(-12px) rotate(10deg); } }
+    @keyframes tilt { 30%, 70% { transform: rotate(-16deg); } }
+
     h1 { font-size: clamp(2rem, 7vw, 3rem); font-weight: 900; line-height: 1.1; }
-    .tag { color: var(--muted); font-weight: 800; font-size: 1rem; margin-top: 4px; }
+    .tag { color: var(--muted); font-weight: 800; font-size: 1rem; margin-top: 2px; }
 
     /* ── Segmented controls ── */
     .bars { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
@@ -61,6 +79,16 @@
       transition: background .15s, color .15s;
     }
     .seg button.on { background: var(--accent); color: #fff; }
+
+    .modes { display: flex; gap: 10px; justify-content: center; width: 100%; }
+    .modes button {
+      flex: 1; max-width: 128px; min-width: 0; padding: 8px 2px 10px; border-radius: 22px; background: var(--c);
+      font-weight: 900; font-size: 1.02rem; box-shadow: 0 5px 0 rgba(43,35,80,.16); border: 4px solid transparent;
+      transition: transform .15s;
+    }
+    .modes button b { display: block; font-size: 2rem; line-height: 1.15; }
+    .modes button:active { transform: translateY(3px); }
+    .modes button.on { background: #fff; border-color: var(--accent); transform: scale(1.05); }
 
     .sub-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; min-height: 38px; }
     .chip {
@@ -184,6 +212,38 @@
     .mbtns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; min-height: 64px; }
     .mcount { margin-top: 16px; font-weight: 800; color: var(--muted); }
 
+    /* ── Pop ── */
+    .pop-hud { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pop-prompt {
+      flex: 1; min-width: 0; background: #fff6d6; border-radius: 50px; padding: 8px 12px; text-align: center;
+      font-weight: 900; font-size: 1.2rem; white-space: nowrap;
+    }
+    .pop-prompt .glyph { font-size: 1.35em; text-shadow: none; }
+    .pop-count { background: #fff; border-radius: 50px; padding: 10px 12px; font-weight: 900; white-space: nowrap; }
+    .pop-hud .round-btn { width: 46px; height: 46px; font-size: 1.3rem; }
+    .sky {
+      position: relative; overflow: hidden; border-radius: 26px; touch-action: none;
+      background: linear-gradient(#6fc6f5, #c8ecff 70%, #e9f9ff); box-shadow: inset 0 0 0 4px rgba(255,255,255,.7);
+    }
+    .sky .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sky .buddy { position: absolute; right: 10px; bottom: 4px; width: 64px; }
+    .balloon { position: absolute; left: 0; top: 0; padding: 0; touch-action: none; will-change: transform; }
+    .balloon svg { display: block; width: 100%; height: 100%; overflow: visible; animation: arrive .4s ease-out; }
+    .balloon text { font-family: var(--glyph); font-weight: 700; fill: #fff; }
+    .balloon.wrong svg { animation: wobble .5s ease; }
+    .balloon.hint ellipse.skin { stroke: #fff3a8; stroke-width: 8; }
+    .balloon.popped { pointer-events: none; }
+    .balloon.popped svg { animation: burst .18s ease-out forwards; }
+    .balloon.away { opacity: 0; transition: opacity .5s; pointer-events: none; }
+    @keyframes arrive { from { transform: scale(.2); opacity: 0; } }
+    @keyframes wobble { 20%, 60% { transform: rotate(-13deg); } 40%, 80% { transform: rotate(13deg); } }
+    @keyframes burst { to { transform: scale(1.45); opacity: 0; } }
+    .shard { position: absolute; width: 16px; height: 12px; border-radius: 60% 20% 60% 20%; pointer-events: none; animation: shard .6s ease-out forwards; }
+    @keyframes shard { to { transform: translate(var(--tx), var(--ty)) rotate(260deg); opacity: 0; } }
+    /* While the balloons fly, they get as much of the screen as possible. */
+    body.popping { padding-bottom: 12px; }
+    body.popping .sub-bar, body.popping footer, body.popping header { display: none; }
+
     footer {
       max-width: 860px; margin: 26px auto 0; display: flex; justify-content: space-between; align-items: center;
       gap: 12px; flex-wrap: wrap; font-weight: 800; color: var(--muted);
@@ -200,6 +260,24 @@
     }
     @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
+    @media (prefers-reduced-motion: reduce) {
+      .buddy .lids, .buddy svg, .balloon svg, .balloon.popped svg { animation: none !important; }
+      .balloon.popped { opacity: 0; }
+    }
+    @media (max-height: 480px) and (min-width: 560px) {
+      body { padding-top: 10px; }
+      header h1, header .tag { display: none; }
+      header { margin: 0; }
+      header .buddy { position: fixed; top: 6px; right: 8px; width: 44px; z-index: 5; }
+      .bars { flex-wrap: nowrap; gap: 8px; padding: 0 50px 0 128px; margin-bottom: 8px; }
+      .modes { width: auto; gap: 6px; }
+      .modes button { flex: none; padding: 5px 8px; font-size: .82rem; border-width: 3px; white-space: nowrap; }
+      .modes button b { display: inline; font-size: 1.05rem; margin-right: 3px; }
+      .seg button { padding: 7px 9px; font-size: .85rem; }
+    }
+    @media (max-height: 480px) and (min-width: 560px) and (max-width: 740px) {
+      .modes button b { display: none; }
+    }
     @media (max-width: 420px) {
       body { padding-top: 58px; }
       header { margin-bottom: 10px; }
@@ -213,7 +291,13 @@
       .target-row { margin-bottom: 12px; }
       .prompt { font-size: 1.05rem; margin-bottom: 10px; }
       .choice { aspect-ratio: 1 / .72; }
-      .seg button { padding: 8px 11px; font-size: .92rem; }
+      .seg button { padding: 8px 16px; font-size: .95rem; }
+      .buddy { width: 56px; }
+      .modes { gap: 7px; }
+      .modes button { font-size: .88rem; border-width: 3px; border-radius: 18px; }
+      .modes button b { font-size: 1.7rem; }
+      .pop-prompt { font-size: 1.05rem; padding: 9px 8px; }
+      .pop-count { font-size: .9rem; padding: 10px; }
       .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
       .target { width: 118px; height: 118px; }
       .target .glyph { font-size: 5rem; }
@@ -228,8 +312,9 @@
 <a href="index.html" class="back-hub">← All Games</a>
 
 <header>
-  <h1>🔍 Spot It!</h1>
-  <p class="tag" id="tag">Tap a card to hear it</p>
+  <span class="buddy"></span>
+  <div><h1>Spot It!</h1>
+  <p class="tag" id="tag">Tap a card to hear it</p></div>
 </header>
 
 <div class="bars">
@@ -237,10 +322,11 @@
     <button data-kind="letters">🔤 Letters</button>
     <button data-kind="numbers">🔢 Numbers</button>
   </div>
-  <div class="seg" id="modeSeg">
-    <button data-mode="look">👀 Look</button>
-    <button data-mode="match">🧩 Match</button>
-    <button data-mode="mystery">🎲 Mystery</button>
+  <div class="modes" id="modeSeg">
+    <button data-mode="look" style="--c:#ffe08a"><b>👀</b>Look</button>
+    <button data-mode="pop" style="--c:#ffc2b3"><b>🎈</b>Pop</button>
+    <button data-mode="match" style="--c:#b9efc6"><b>🧩</b>Match</button>
+    <button data-mode="mystery" style="--c:#dccfff"><b>🎲</b>Mystery</button>
   </div>
 </div>
 <div class="sub-bar" id="subBar"></div>
@@ -276,7 +362,7 @@ const GRADS = [
 ];
 const gradFor = i => GRADS[i % GRADS.length];
 
-// Lowercase letters that young readers mix up — used as wrong choices in Match.
+// Lowercase letters that young readers mix up — used as wrong choices in Match and Pop.
 const CONFUSE = {
   a:'oecd', b:'dpqh', c:'oea', d:'bpqa', e:'oca', f:'tlj', g:'qyp', h:'nbk', i:'jlt',
   j:'igy', k:'hxy', l:'itj', m:'nwu', n:'mhur', o:'ace', p:'qbdg', q:'pgdb', r:'nhf',
@@ -311,7 +397,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const KEY = 'spotit.v1';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
-const state = Object.assign({ kind: 'letters', mode: 'look', view: 'upper', focusL: 'lower', focusN: 'teen' }, saved.state || {});
+const state = Object.assign({ kind: 'letters', mode: 'look', view: 'lower', focusL: 'lower', focusN: 'teen' }, saved.state || {});
 let prog = saved.prog || {};   // key → { s: correct streak, m: misses }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({ state, prog })); } catch (e) { /* storage unavailable */ }
@@ -407,6 +493,8 @@ function speak(text, rate = 0.9, onDone = null) {
 }
 function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
 
+const soundPop = () => { playTone(620, 'triangle', .07, .4); setTimeout(() => playTone(240, 'sine', .12, .3), 35); };
+
 // Every screen change bumps `gen`; timers made with later() are dropped if the
 // screen changed meanwhile, so a stale callback can never draw into another mode.
 let gen = 0;
@@ -468,6 +556,22 @@ function updateMastered() {
   $('#mastered').textContent = `⭐ ${n} / ${items.length} ${label} learned`;
 }
 
+/* The magnifying-glass friend: react('happy') or react('oops') */
+const BUDDY = `<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M66 70L88 98" stroke="#e0782a" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="44" cy="44" r="37" fill="#eaf7ff" stroke="#7c5cbf" stroke-width="9"/><path d="M20 36Q25 20 40 17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <g class="lids"><circle cx="32" cy="42" r="6" fill="#2b2350"/><circle cx="56" cy="42" r="6" fill="#2b2350"/><circle cx="34" cy="40" r="2" fill="#fff"/><circle cx="58" cy="40" r="2" fill="#fff"/></g>
+  <circle cx="24" cy="54" r="5" fill="#f9b8cf"/><circle cx="64" cy="54" r="5" fill="#f9b8cf"/>
+  <path class="smile" d="M35 55q9 9 18 0" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <path class="open" d="M33 54h22q-2 15-11 15T33 54z" fill="#c0392b"/><ellipse class="oh" cx="44" cy="60" rx="5" ry="6" fill="#2b2350"/></svg>`;
+$('.buddy').innerHTML = BUDDY;
+let buddyTimer = 0;
+function react(mood) {
+  const all = document.querySelectorAll('.buddy');
+  clearTimeout(buddyTimer);
+  all.forEach(b => { b.classList.remove('happy', 'oops'); void b.offsetWidth; b.classList.add(mood); });
+  buddyTimer = setTimeout(() => all.forEach(b => b.classList.remove(mood)), 1100);
+}
+
 function confetti() {
   const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
   for (let i = 0; i < 60; i++) {
@@ -500,6 +604,7 @@ function renderBars() {
 
   $('#tag').textContent = {
     look: 'Tap a card to hear it and flip it',
+    pop: 'Listen, then pop the balloons!',
     match: state.kind === 'letters' ? 'Find the partner letter!' : 'Find the right number!',
     mystery: 'Say it out loud, then tap Check',
   }[state.mode];
@@ -526,9 +631,10 @@ $('#resetBtn').addEventListener('click', () => {
 function renderAll() {
   hush();
   gen++;
-  soonQueue = []; lastPicked = null; match = null;
+  soonQueue = []; lastPicked = null; match = null; pop = null;
+  document.body.classList.remove('popping');
   renderBars();
-  ({ look: renderLook, match: renderMatchStart, mystery: renderMystery })[state.mode]();
+  ({ look: renderLook, pop: renderPopStart, match: renderMatchStart, mystery: renderMystery })[state.mode]();
 }
 
 /* ════════════════════════════════════════════
@@ -566,6 +672,7 @@ stage.addEventListener('click', e => {
   if (state.mode !== 'look') return;
   const part = e.target.closest('[data-say]');
   if (part) {
+    react('happy');
     const t = part.closest('.tile');
     t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
     speak(letterPhrase(part.dataset.say) + '.');
@@ -574,6 +681,7 @@ stage.addEventListener('click', e => {
   const tile = e.target.closest('.tile.flip');
   if (!tile) return;
   tile.classList.toggle('flipped');
+  react('happy');
   if (tile.dataset.letter) {
     const ch = tile.dataset.letter;
     // Name the visible card first, then its partner.
@@ -674,7 +782,7 @@ function choose(btn) {
     match.busy = true;
     btn.classList.add('right');
     stage.querySelectorAll('.choice:not(.right)').forEach(b => b.classList.add('gone'));
-    soundCorrect();
+    soundCorrect(); react('happy');
     record(Q.item, match.firstTry);
     match.results.push(match.firstTry);
     match.q++;
@@ -684,7 +792,7 @@ function choose(btn) {
     later(advance, 12000);   // backstop in case speech is cut off and onDone never comes
   } else {
     match.firstTry = false;
-    soundWrong();
+    soundWrong(); react('oops');
     btn.classList.add('wrong');
     later(() => btn.classList.add('gone'), 380);
     speak('Oops! Try again!', 0.95);
@@ -704,7 +812,173 @@ function finishRound() {
 }
 
 /* ════════════════════════════════════════════
-   MODE 3 — MYSTERY (random recall, no choices)
+   MODE 3 — POP
+   Balloons rise in columns. All balloons of a column have the same speed and a fixed
+   distance, so they never cover each other. One that leaves at the top comes back
+   from the bottom, so nothing is lost.
+════════════════════════════════════════════ */
+const POP_ROUNDS = 5;
+const SKINS = ['#e24b4a', '#2f7fd0', '#36893b', '#7c5cd0', '#cf6a1c', '#c94389', '#12837e'];
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let pop = null;
+
+const SKY = `<svg class="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="560" cy="70" r="40" fill="#ffd75e"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="250" cy="110" rx="70" ry="20"/><circle cx="235" cy="92" r="26"/><ellipse cx="510" cy="210" rx="60" ry="17"/><circle cx="525" cy="194" r="22"/></g>
+  <path d="M0 500V430Q200 370 420 430T800 415V500Z" fill="#a9db8f"/><path d="M0 500V462Q260 420 500 462T800 455V500Z" fill="#8fcb78"/></svg>`;
+const balloonSVG = (ch, skin) => `<svg viewBox="0 0 100 140" aria-hidden="true"><path d="M50 114q-9 9 0 15t0 11" fill="none" stroke="#6b6590" stroke-width="2.5"/><path d="M42 117l8-10 8 10z" fill="${skin}"/>
+  <ellipse class="skin" cx="50" cy="56" rx="47" ry="54" fill="${skin}"/><path d="M18 42Q22 20 40 13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <text x="50" y="${typeof ch === 'number' ? 73 : 74}" text-anchor="middle" font-size="${typeof ch === 'number' ? 48 : 60}">${ch}</text></svg>`;
+
+const popPhrase = item => typeof item === 'number' ? NUM_WORDS[item] : letterPhrase(item);
+const popName = item => typeof item === 'number' ? NUM_WORDS[item] : sayLetter(item);
+
+function renderPopStart() {
+  stage.innerHTML = `<div class="panel"><div class="start-emoji">🎈</div>
+    <p class="start-text">Listen to the ${state.kind === 'letters' ? 'letter' : 'number'}.<br>Pop every balloon that has it!</p>
+    <button class="big-btn" id="popBtn">▶ Start</button></div>`;
+  $('#popBtn').addEventListener('click', startPop);
+}
+function startPop() {
+  gen++;
+  pop = { q: 0, results: [], total: 0 };
+  document.body.classList.add('popping');
+  window.scrollTo(0, 0);
+  nextPop();
+}
+
+function popLookAlikes(item) {
+  if (typeof item === 'number') {
+    const near = [...(NUM_LOOK[item] || []), item - 1, item + 1].filter(n => n >= 1 && n <= 20 && n !== item);
+    return [...new Set(near)].slice(0, 3);
+  }
+  // Same case as the target: C and c would look the same.
+  return shuffle(CONFUSE[item.toLowerCase()].split('')).slice(0, 3).map(c => isUpper(item) ? c.toUpperCase() : c);
+}
+
+function nextPop() {
+  if (pop.q >= POP_ROUNDS) return finishPop();
+  const item = pickItem(), others = popLookAlikes(item);
+  const need = 4 + Math.floor(Math.random() * 2);
+  const all = shuffle([...Array(need).fill(item), ...range(0, 8 - need).map(i => others[i % others.length])]);
+  Object.assign(pop, { item, need, left: need, wrongs: 0, busy: false, t: 0, say: `Pop every ${popPhrase(item)}!` });
+  stage.innerHTML = `<div class="pop-hud"><div class="pop-prompt" id="popPrompt"></div>
+      <div class="pop-count" id="popCount"></div><button class="round-btn" id="popSay" aria-label="Hear again">🔊</button></div>
+    <div class="sky" id="sky">${SKY}<span class="buddy">${BUDDY}</span></div>`;
+  $('#popSay').addEventListener('click', () => { if (pop && !pop.busy) speak(pop.say); });
+  // Colours are random, so the colour never gives the answer away.
+  pop.balls = all.map(ch => {
+    const el = document.createElement('button'), skin = SKINS[Math.floor(Math.random() * SKINS.length)];
+    el.className = 'balloon'; el.setAttribute('aria-label', ch); el.innerHTML = balloonSVG(ch, skin);
+    const ball = { el, ch, skin, popped: false };
+    el.addEventListener('pointerdown', e => { if (e.button <= 0) tapBalloon(ball); });
+    el.addEventListener('click', e => { if (e.detail === 0) tapBalloon(ball); });   // keyboard, screen readers
+    $('#sky').appendChild(el);
+    return ball;
+  });
+  // Listen first. With no English voice, the letter is the only clue, so it stays visible.
+  popPrompt(!getVoice());
+  popCount(); layoutPop(); drawPop();
+  speak(pop.say);
+
+  const mine = pop, round = pop.q;
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    if (pop !== mine || pop.q !== round || !$('#sky')) return;
+    stepPop(Math.min(.1, Math.max(0, (now - last) / 1000))); last = now;
+    drawPop();
+    requestAnimationFrame(frame);
+  });
+}
+function popPrompt(showIt) { $('#popPrompt').innerHTML = showIt ? `Pop every ${glyph(pop.item)}` : '👂 Listen and pop!'; }
+function popCount() { $('#popCount').textContent = `🎈 ${pop.need - pop.left} / ${pop.need}`; }
+
+function layoutPop() {
+  const sky = $('#sky');
+  const H = Math.max(250, Math.min(660, window.innerHeight - sky.getBoundingClientRect().top - window.scrollY - 12));
+  sky.style.height = H + 'px';
+  const W = sky.clientWidth, n = pop.balls.length;
+  const cols = Math.max(3, Math.min(n, Math.floor(W / 118))), colW = W / cols, rows = Math.ceil(n / cols);
+  const w = Math.min(colW - 8, 118, Math.max(82, H / 2.9)), h = w * 1.4;
+  const loop = Math.max(rows * (h + 10), H + h);
+  Object.assign(pop, { H, h, loop, sway: Math.min(10, (colW - w) / 2 - 1) });
+  pop.balls.forEach((b, i) => {
+    const c = i % cols;
+    b.x = c * colW + (colW - w) / 2; b.col = c;
+    b.start = Math.floor(i / cols) * loop / rows + (c * .37 % 1) * loop / rows;
+    b.el.style.width = w + 'px'; b.el.style.height = h + 'px';
+  });
+}
+window.addEventListener('resize', () => { if (pop && $('#sky')) { layoutPop(); drawPop(); } });
+
+function stepPop(dt) { pop.t += dt; }
+function drawPop() {
+  const pace = calm.matches ? 16 : 34;   // pixels per second
+  for (const b of pop.balls) {
+    if (b.popped) continue;
+    const up = pop.t * (pace + b.col % 3 * 6);
+    b.y = ((b.start - up) % pop.loop + pop.loop) % pop.loop - pop.h;
+    const x = b.x + (calm.matches ? 0 : Math.sin(pop.t * 1.3 + b.col * 2) * pop.sway);
+    b.el.style.transform = `translate(${x}px, ${b.y}px)`;
+  }
+}
+
+function tapBalloon(b) {
+  if (!pop || pop.busy || b.popped || !pop.balls.includes(b)) return;
+  if (b.ch !== pop.item) {
+    pop.wrongs++;
+    soundWrong(); react('oops');
+    b.el.classList.remove('wrong'); void b.el.offsetWidth; b.el.classList.add('wrong');
+    popPrompt(true);
+    if (pop.wrongs >= 2) pop.balls.forEach(o => o.el.classList.toggle('hint', o.ch === pop.item));
+    speak(`Try again! ${pop.say}`, 0.95);
+    return;
+  }
+  b.popped = true; b.el.classList.add('popped'); b.el.disabled = true;
+  pop.left--; pop.total++;
+  soundPop(); react('happy'); popShards(b); popCount();
+  if (pop.left) { speak(`${cap(popName(pop.item))}!`); return; }
+
+  pop.busy = true;
+  const first = pop.wrongs === 0;
+  record(pop.item, first);
+  pop.results.push(first);
+  pop.balls.forEach(o => { if (!o.popped) o.el.classList.add('away'); });
+  popPrompt(true);
+  later(soundCorrect, 150);
+  let advanced = false;
+  const advance = () => { if (!advanced) { advanced = true; later(() => { pop.q++; nextPop(); }, 450); } };
+  later(() => speak(`Yes! ${cap(popPhrase(pop.item))}!`, undefined, advance), 250);
+  later(advance, 9000);   // backstop in case speech is cut off and onDone never comes
+}
+function popShards(b) {
+  if (calm.matches) return;
+  const r = b.el.getBoundingClientRect(), s = $('#sky').getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('i'), a = i / 10 * Math.PI * 2, d = 55 + Math.random() * 45;
+    el.className = 'shard';
+    el.style.cssText = `left:${r.left - s.left + r.width / 2 - 8}px;top:${r.top - s.top + r.height * .4}px;background:${b.skin};--tx:${Math.cos(a) * d}px;--ty:${Math.sin(a) * d}px;`;
+    $('#sky').appendChild(el);
+    setTimeout(() => el.remove(), 650);
+  }
+}
+
+function finishPop() {
+  const { results, total } = pop;
+  pop = null;
+  document.body.classList.remove('popping');
+  stage.innerHTML = `<div class="panel">
+    <div class="start-emoji">🏆</div>
+    <h2 style="font-weight:900;font-size:1.8rem;margin-bottom:6px">Pop, pop, hooray!</h2>
+    <div class="progress">${results.map(ok => `<i class="${ok ? 'gold' : 'silver'}">⭐</i>`).join('')}</div>
+    <p class="start-text">🎈 You popped ${total} balloons!</p>
+    <button class="big-btn" id="popAgain">🔁 Play again</button></div>`;
+  $('#popAgain').addEventListener('click', startPop);
+  soundWin(); confetti(); react('happy');
+  later(() => speak('Hooray! You popped them all!'), 400);
+}
+
+/* ════════════════════════════════════════════
+   MODE 4 — MYSTERY (random recall, no choices)
 ════════════════════════════════════════════ */
 let mystery = { seen: 0, item: null, g: 0, locked: false };
 
@@ -758,12 +1032,12 @@ function checkMystery() {
   };
   $('#gotBtn').addEventListener('click', () => {
     if (!take()) return;
-    soundCorrect(); record(item, true); mystery.seen++; nextMystery();
+    soundCorrect(); react('happy'); record(item, true); mystery.seen++; nextMystery();
   });
   $('#agnBtn').addEventListener('click', () => {
     if (!take()) return;
     // Show the same card again right now, and also bring it back a few cards later.
-    record(item, false);
+    record(item, false); react('oops');
     if (!soonQueue.some(q => q.item === item)) soonQueue.push({ item, wait: 4 });
     nextMystery(item);
   });
