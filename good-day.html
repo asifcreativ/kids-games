@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Momo's Good Day 🐵</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#a9dcf9, #e9f7ff 60%, #cdeab8); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .front { width: min(210px, 50vw, 28vh); margin: 0 auto 6px; }
+    .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+    .big-btn { padding: 14px 34px; border-radius: 50px; font-weight: 900; font-size: 1.4rem; color: #412402; background: #ffc94d; box-shadow: 0 6px 0 #c98a2e; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c98a2e; }
+    .big-btn.alt { background: #c5ecc9; color: #173404; box-shadow: 0 6px 0 #6fae78; }
+    #endPic { font-size: min(8rem, 24vh); line-height: 1.15; animation: pop .5s ease; }
+    .picnic { background: #fff; border-radius: 26px; padding: 12px 14px 14px; margin: 14px auto 0; max-width: 460px; font-weight: 900; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .picnic div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .picnic div > * { height: 48px; border-radius: 14px; background: repeating-conic-gradient(#ffe1e1 0 25%, #fff3f3 0 50%) 0 0/24px 24px; font-size: 1.9rem; line-height: 48px; position: relative; }
+    .picnic div > span { color: #c98f8f; font-size: 1.3rem; }
+    .picnic small { position: absolute; right: 3px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
+
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: linear-gradient(var(--s1), var(--s2)); padding-bottom: env(safe-area-inset-bottom); transition: background .5s; }
+    .hud { flex: none; display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 6px; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #path { flex: none; display: flex; justify-content: center; gap: min(10px, 1.6vw); padding: 2px 8px 4px; }
+    #path i { font-style: normal; width: min(38px, 10vw); aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.55); display: grid; place-items: center; font-size: min(1.25rem, 5.2vw); }
+    #path i:not(.on):not(.now) { opacity: .6; }
+    #path i.on { background: #ffd0dc; }
+    #path i.now { background: #fff; box-shadow: 0 0 0 4px #ffc53d; transform: scale(1.1); }
+    #main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 6px 12px 16px; max-width: 900px; width: 100%; margin: 0 auto; }
+    #tell { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    #tell .momo { flex: 0 1 auto; width: min(38vw, 30vh, 250px); }
+    .bubble { flex: 0 1 auto; min-width: 0; max-width: 400px; background: #fff; border-radius: 26px; padding: 10px 16px 14px; text-align: center; font-weight: 800; font-size: clamp(1.05rem, min(4.6vw, 3.1vh), 1.6rem); line-height: 1.25; box-shadow: 0 5px 16px rgba(0,0,0,.13); }
+    .bubble span { display: block; font-size: 2.6em; line-height: 1.2; }
+    .momo .oops, .momo.sad .smile { display: none; }
+    .momo.sad .oops { display: block; }
+    .momo.yay { animation: hop .45s ease 2; }
+    @keyframes hop { 50% { transform: translateY(-9%) scale(1.04); } }
+
+    #stage { flex: 1.1 1 0; min-height: 0; display: flex; gap: 14px; align-items: stretch; justify-content: center; }
+    .card { flex: 1 1 0; min-width: 0; max-width: 340px; max-height: 330px; background: #fff; border-radius: 30px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 900; font-size: clamp(1.05rem, min(5vw, 3.2vh), 1.6rem); line-height: 1.15; box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .card span { font-size: min(24vw, 15vh, 8rem); line-height: 1.15; }
+    .card:active { transform: translateY(4px); }
+    .card.no { opacity: .35; animation: shake .45s ease; }
+    .card.hint { outline: 6px solid #ffc53d; outline-offset: 2px; animation: pulse .5s ease-in-out infinite alternate; }
+    .card.yes { background: #d9f7dc; outline: 6px solid #4bab4f; animation: pop .5s ease; }
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+    @keyframes pulse { to { transform: scale(1.04); } }
+
+    /* Rub the germs away. */
+    .rub { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1.3; touch-action: none; cursor: grab; }
+    .germ { position: absolute; width: 19%; aspect-ratio: 1; margin: -9.5% 0 0 -9.5%; touch-action: none; transition: opacity .2s, scale .2s; animation: wiggle .8s ease-in-out infinite alternate; }
+    .germ.h2 { opacity: .8; scale: .85; } .germ.h1 { opacity: .6; scale: .65; } .germ.h0 { opacity: 0; scale: .1; pointer-events: none; }
+    @keyframes wiggle { from { rotate: -9deg; } to { rotate: 9deg; } }
+    .suds { position: absolute; width: 9%; aspect-ratio: 1; margin: -4.5% 0 0 -4.5%; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 22%, rgba(214,240,255,.85) 24%); border: 2px solid #b7e0f7; pointer-events: none; animation: suds .9s ease-out forwards; }
+    @keyframes suds { from { transform: scale(.3); } to { transform: translateY(-60%) scale(1.1); opacity: 0; } }
+    #tool { position: absolute; width: 24%; font-size: min(15vw, 9vh); line-height: 1; transform: translate(-50%, -50%); pointer-events: none; text-align: center; }
+
+    /* Sort the food. */
+    .sort { flex: 1; min-width: 0; max-width: 640px; display: grid; grid-template-rows: auto 1fr; gap: 10px; justify-items: center; }
+    #food { font-size: min(22vw, 12vh, 6rem); line-height: 1.15; touch-action: none; position: relative; z-index: 2; padding: 0 12px; }
+    #food.wrong { animation: shake .45s ease; } #food.in { animation: pop .4s ease; }
+    .bins { width: 100%; min-height: 0; display: flex; gap: 14px; justify-content: center; }
+    .bin { flex: 1 1 0; min-width: 0; max-height: 230px; border-radius: 30px; background: var(--c); font-weight: 900; font-size: clamp(1.05rem, min(5vw, 3vh), 1.5rem); line-height: 1.1; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .bin b { font-size: 1.7em; line-height: 1.15; } .bin em { font-style: normal; font-size: 1.35em; min-height: 1.25em; line-height: 1.25; }
+    .bin.over, .bin.hint { outline: 6px solid #ffc53d; outline-offset: 2px; }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-aspect-ratio: 1/1) and (min-height: 640px) { #tell { flex-direction: column; gap: 6px; } #tell .momo { width: min(46vw, 21vh); } .bubble { width: 100%; } .bubble span { font-size: 2em; } }
+    @media (max-height: 480px) {
+      .hud { padding: 6px 12px 2px; } .back-hub { top: 8px; }
+      .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      #path { position: absolute; top: 7px; left: 150px; right: 190px; gap: 5px; padding: 0; } #path i { width: 31px; font-size: 1rem; }
+      #main { flex-direction: row; gap: 14px; padding: 6px 14px 14px; max-width: none; }
+      #tell { flex-direction: column; gap: 4px; } #tell .momo { width: min(20vw, 36vh); }
+      .bubble { font-size: 1.05rem; padding: 6px 14px 8px; } .bubble span { font-size: 1.7em; }
+      #stage { flex: 1.5 1 0; } .card span { font-size: min(13vw, 27vh); }
+      #food { font-size: 19vh; }
+      .screen { padding-top: 48px; } .front { width: 26vh; } .row { margin: 10px 0; }
+    }
+    @media (max-width: 400px) { .back-hub { padding: 8px 11px; } .pill { padding: 7px 10px; } .icon-btn { width: 38px; height: 38px; } }
+    @media (prefers-reduced-motion: reduce) {
+      #play { transition: none; }
+      .momo, .card, .germ, .suds, #food, #endPic { animation: none !important; } .suds { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="welcome">
+  <div class="front momo"></div>
+  <h1>Momo's Good Day</h1>
+  <div class="row"><button class="big-btn" id="goBtn">▶ Help Momo!</button></div>
+  <div class="picnic" id="picnicHome"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the first screen">🏠</button>
+  </div>
+  <div id="path" aria-hidden="true"></div>
+  <div id="main">
+    <div id="tell"><div class="momo" id="momo"></div><div class="bubble" id="bubble"></div></div>
+    <div id="stage"></div>
+  </div>
+</section>
+
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <div class="row"><button class="big-btn" id="againBtn">☀️ New day</button><button class="big-btn alt" id="homeBtn">🏠 Home</button></div>
+  <div class="picnic" id="picnicEnd"></div>
+</section>
+
+<script>
+/* ════════════════════════════════════════════
+   QUESTION BANK — 8 topics, 6 cards each
+   [scene emoji, story, [emoji, good choice], [emoji, other choice], why it is good, what happens after the other choice]
+   The number of times a card was seen is saved by its place, so add new cards at the end of a topic.
+   The other choice ends in something silly. Momo is never called bad.
+════════════════════════════════════════════ */
+const BANK = {
+  hands: [
+    ['🚽', 'Momo used the bathroom. What comes next?', ['🧼', 'Wash hands'], ['🏃', 'Run and play'], 'Soap washes the germs away!', 'Uh-oh! The germs came along to play!'],
+    ['🥞', 'Breakfast is ready! What does Momo do first?', ['🧼', 'Wash hands'], ['🍴', 'Eat right now'], 'Clean hands keep germs out of our food!', 'Yuck! That pancake tastes like mud!'],
+    ['🤧', 'Ah-choo! Momo has to sneeze. Where does the sneeze go?', ['💪', 'Into the elbow'], ['🖐️', 'Into the hand'], 'The elbow catches the germs, and hands stay clean!', 'Splat! Now Momo has sticky hands!'],
+    ['🐶', 'Momo petted a dog. Now Momo wants a snack. What comes first?', ['🧼', 'Wash hands'], ['🍪', 'Grab a cookie'], 'We wash our hands after we touch animals!', 'Oh no! A hairy cookie!'],
+    ['💦', 'Momo washed both hands. They are all wet. What now?', ['🧻', 'Dry them'], ['👕', 'Wipe them on the shirt'], 'Clean and dry! Good job!', 'Splish! Now the shirt is all wet!'],
+    ['🧼', 'Momo has soap on both hands. What now?', ['👏', 'Rub, rub, rub'], ['💨', 'Stop right away'], 'Rub for as long as a little song!', 'Hee hee! The germs are still dancing!'],
+  ],
+  food: [
+    ['🥵', 'Momo is thirsty. Which drink is best?', ['💧', 'Water'], ['🥤', 'Soda'], 'Water is the best drink for a thirsty body!', 'Burp! So many bubbles in the tummy!'],
+    ['⏰', 'It is snack time! What helps Momo grow strong?', ['🍎', 'Apple'], ['🍭', 'Candy'], 'Fruit gives us energy to play!', 'Oops! Momo is sticky from head to toe!'],
+    ['🥦', 'There is a new green food on the plate. What does Momo do?', ['😋', 'Taste a little'], ['🙈', 'Hide from it'], 'It is brave to try new food!', 'Peekaboo! The broccoli found Momo!'],
+    ['☀️', 'Momo just woke up. What gives energy for the day?', ['🍳', 'Breakfast'], ['🍬', 'Sweets'], 'A good breakfast wakes up the body!', 'Whoa! Momo is much too wiggly!'],
+    ['😌', "Momo's tummy is full. What does Momo do?", ['✋', 'Stop eating'], ['🍰', 'Eat more and more'], 'Listen to your tummy. It knows!', 'Oof! Momo is as round as a ball!'],
+    ['🥪', 'Momo has food in the mouth and wants to talk. What comes first?', ['😋', 'Chew and swallow'], ['🗣️', 'Talk right now'], 'First we swallow. Then we talk!', 'Oops! Crumbs are flying everywhere!'],
+  ],
+  words: [
+    ['🎁', 'Grandma gives Momo a gift. What does Momo say?', ['😊', 'Thank you!'], ['😒', 'Only one?'], 'Thank you makes people feel happy!', "Hmm. Grandma's smile went away."],
+    ['🥛', 'Momo wants some milk. What does Momo say?', ['😊', 'Milk, please!'], ['😠', 'Give me milk!'], 'Please is a magic word!', 'Wow, so loud! The cup jumped!'],
+    ['💥', 'Bump! Momo ran into a friend. What does Momo say?', ['😟', "I'm sorry!"], ['🤷', 'Not me!'], 'Sorry helps a friend feel better!', 'Hmm. The friend still feels sad.'],
+    ['💬', 'Mom is talking, and Momo needs help. What does Momo say?', ['🙋', 'Excuse me!'], ['📢', 'Mom! Mom! Mom!'], 'We say excuse me, and then we wait!', 'Too loud! The birds flew away!'],
+    ['🧒', 'A new child comes to play. What does Momo say?', ['👋', 'Hello!'], ['😝', 'Go away!'], 'Hello is how a friendship starts!', 'Hmm. Now nobody is here to play.'],
+    ['🍓', 'Momo shares a snack. A friend says, thank you! What does Momo say?', ['😊', "You're welcome!"], ['🙊', 'Nothing'], "Nice words go back and forth, like a ball!", 'So quiet! Even the crickets are waiting!'],
+  ],
+  kind: [
+    ['🤕', 'A little kid falls down. What does Momo do?', ['🤝', 'Help'], ['😂', 'Laugh'], 'We help little kids when they are hurt!', 'Hmm. The little kid feels even sadder.'],
+    ['🧸', 'A little kid wants a turn with the toy. What does Momo do?', ['🤲', 'Share it'], ['😤', 'Keep it all day'], 'Sharing makes play more fun!', 'Hmm. It is boring to play alone.'],
+    ['🎠', 'Many kids are waiting for a ride. What does Momo do?', ['⏳', 'Wait for a turn'], ['🏃', 'Push to the front'], 'Everybody gets a turn!', 'Whoops! They all tipped over like dominoes!'],
+    ['😢', 'A friend is sad. What does Momo do?', ['💛', 'Ask, are you okay?'], ['🚶', 'Walk away'], 'A kind friend asks and listens!', 'Hmm. The friend is still sad.'],
+    ['👶', 'Shh! A baby is sleeping. How does Momo play?', ['🤫', 'Quietly'], ['🥁', 'With a drum'], 'Quiet play is kind to the baby!', 'Waah! Now the baby is awake!'],
+    ['🐱', 'Momo meets a kitten. What does Momo do?', ['🖐️', 'Pet it softly'], ['✊', 'Pull its tail'], 'Gentle hands make animals feel safe!', 'Meow! The kitten ran up a tree!'],
+  ],
+  safe: [
+    ['🚦', 'Momo wants to cross the road. What comes first?', ['🤝', "Hold a grown-up's hand"], ['🏃', 'Run across'], 'We hold hands, stop, and look both ways!', 'Stop, Momo! Cars are very fast!'],
+    ['🚗', 'Momo gets in the car. What comes first?', ['💺', 'Buckle up'], ['🤸', 'Jump around'], 'Click! The seat belt keeps us safe!', 'Boing! Momo is upside down!'],
+    ['🏬', 'Someone Momo does not know says, come with me! What does Momo do?', ['👨‍👧', 'Go to my grown-up'], ['🚶', 'Go with them'], 'We always stay with our own grown-up!', 'Stop, Momo! Ask your grown-up first!'],
+    ['🔥', 'The stove is very hot. What does Momo do?', ['🙅', 'Stay back'], ['👆', 'Touch it'], 'Hot things are only for grown-ups!', 'Ouch! Hot, hot, hot!'],
+    ['😟', 'Something feels wrong or scary. What does Momo do?', ['🗣️', 'Tell a grown-up'], ['🤐', 'Keep it secret'], 'You can always tell a grown-up you trust!', 'Hmm. The worry gets bigger and bigger.'],
+    ['🚲', 'Momo wants to ride a bike. What does Momo wear?', ['⛑️', 'A helmet'], ['🎩', 'A tall hat'], 'A helmet keeps our head safe!', 'Whoosh! The hat flew away!'],
+  ],
+  listen: [
+    ['👋', 'Dad says, time to go home! What does Momo do?', ['😊', 'Say okay, and go'], ['🙉', 'Cover the ears'], 'We listen the first time!', 'Oh! It is so late that the owls are up!'],
+    ['🧱', 'Mom says, please stop! What does Momo do?', ['✋', 'Stop'], ['🔁', 'Do it again'], 'Stop means stop, right away!', "Crash! The blocks fell on Momo's toes!"],
+    ['👩‍🏫', 'The teacher is talking. What does Momo do?', ['👂', 'Listen'], ['🎤', 'Sing a loud song'], 'We listen with our ears and our eyes!', 'La la la! Now nobody can hear!'],
+    ['🖥️', 'Grandpa says, screen time is over. What does Momo do?', ['👍', 'Turn it off'], ['📺', 'Watch more'], 'Now there is time to play!', "Uh-oh! Momo's eyes look like little squares!"],
+    ['❄️', 'It is cold. Dad says, wear a coat! What does Momo do?', ['🧥', 'Put it on'], ['😎', 'Say no, and go out'], 'Dad helps Momo stay warm!', 'Brrr! Momo looks like a snowman!'],
+    ['🤔', 'Momo did not understand Mom. What does Momo do?', ['🙋', 'Ask again'], ['🤷', 'Just guess'], 'It is always okay to ask!', 'Oops! Momo put socks on the cat!'],
+  ],
+  help: [
+    ['🧸', 'The toys are all over the floor. What now?', ['🧺', 'Put them away'], ['🦶', 'Walk over them'], 'Now we can find every toy!', 'Ouch! Momo stepped on a block!'],
+    ['🥛', 'Oops! Momo spilled some milk. What now?', ['🧽', 'Wipe it up'], ['🙈', 'Hide'], 'Spills happen. We clean them up!', 'Whee! The cat is skating on the milk!'],
+    ['🍽️', 'Momo finished eating. Where does the plate go?', ['🚰', 'To the sink'], ['🛋️', 'On the sofa'], 'That is a big help!', 'Squish! Somebody sat on the plate!'],
+    ['🍌', 'Momo ate a banana. Where does the peel go?', ['🗑️', 'In the bin'], ['👇', 'On the floor'], 'Trash goes in the bin!', 'Whoops! Momo slipped on the peel!'],
+    ['🛍️', 'Mom has many bags. What does Momo do?', ['💪', 'Carry a small one'], ['😴', 'Take a nap'], 'Little helpers are great helpers!', 'Oh no! The oranges are rolling away!'],
+    ['🧦', "Momo's socks are dirty. Where do they go?", ['🧺', 'In the basket'], ['🛏️', 'Under the bed'], 'Now the socks can get clean!', 'Pee-yew! What is that smell?'],
+  ],
+  body: [
+    ['🌙', 'It is bedtime. What do teeth need?', ['🪥', 'Brushing'], ['🍫', 'Chocolate'], 'We brush in the morning and at night!', 'Uh-oh! The germs are having a party!'],
+    ['🌧️', 'Momo is covered in mud! What now?', ['🛁', 'Take a bath'], ['🛏️', 'Jump into bed'], 'Splish, splash! All clean!', 'Oh no! Now the bed is muddy too!'],
+    ['🥱', 'Momo is very tired. What does Momo do?', ['😴', 'Go to sleep'], ['🎮', 'Play all night'], 'Sleep helps us grow!', 'Oops! Momo fell asleep in the cereal!'],
+    ['🦁', "Momo's hair is a big mess. What now?", ['💇', 'Comb it'], ['🐦', 'Leave it'], 'So neat and shiny!', 'Tweet! A little bird made a nest in it!'],
+    ['💅', "Momo's nails are too long. What now?", ['✂️', 'Ask a grown-up to cut them'], ['😬', 'Bite them'], 'Germs cannot hide under short nails!', 'Yuck! Nails taste terrible!'],
+    ['😣', 'Momo has to go potty before bed. What does Momo do?', ['🚽', 'Go right now'], ['🕺', 'Do a wiggle dance'], 'When you have to go, go!', 'Wiggle, wiggle! Hurry, Momo!'],
+  ],
+};
+// One day: 8 moments, each with its own sky.
+const MORNING = ['#ffd9a8', '#fff3d6'], NOON = ['#a9dcf9', '#e6f7d9'], EVENING = ['#ffc3a0', '#ffe9cf'], NIGHT = ['#7f86d9', '#c9c6f5'];
+const DAY = [
+  { icon: '☀️', sky: MORNING, rub: 'teeth' },
+  { icon: '🥣', sky: MORNING, ask: ['hands', 'food'] },
+  { icon: '🧸', sky: NOON, ask: ['kind', 'words'] },
+  { icon: '🚦', sky: NOON, ask: ['safe'] },
+  { icon: '🧼', sky: NOON, rub: 'hands' },
+  { icon: '🍽️', sky: NOON, plate: true },
+  { icon: '🏠', sky: EVENING, ask: ['listen', 'help'] },
+  { icon: '🌙', sky: NIGHT, ask: ['body'] },
+];
+const EVERY_DAY = [['🍎', 'Apple'], ['🍌', 'Banana'], ['🥕', 'Carrot'], ['🥦', 'Broccoli'], ['🍇', 'Grapes'], ['🥛', 'Milk'], ['🥚', 'Egg'], ['🐟', 'Fish'], ['🍚', 'Rice'], ['🍊', 'Orange'], ['🍞', 'Bread'], ['🥒', 'Cucumber']];
+const SOMETIMES = [['🍭', 'Lollipop'], ['🍩', 'Donut'], ['🥤', 'Soda'], ['🍰', 'Cake'], ['🍟', 'French fries'], ['🍦', 'Ice cream'], ['🍫', 'Chocolate'], ['🍪', 'Cookie']];
+// Friends are saved by position, so only add new ones at the end.
+const FRIENDS = [['🐰', 'Bunny'], ['🐻', 'Bear'], ['🦊', 'Fox'], ['🐼', 'Panda'], ['🐨', 'Koala'], ['🦁', 'Lion'], ['🐸', 'Frog'], ['🐷', 'Pig'], ['🐯', 'Tiger'], ['🐮', 'Cow'], ['🐶', 'Puppy'], ['🐱', 'Kitty']];
+
+const MOMO = `<svg viewBox="0 0 200 210" aria-hidden="true"><path d="M150 168q44 4 38-34-3-18-18-13" fill="none" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="100" cy="172" rx="46" ry="36" fill="#a06a3c"/><ellipse cx="100" cy="178" rx="29" ry="26" fill="#f3d0a4"/><path d="M60 160Q36 172 34 190M140 160Q164 172 166 190" fill="none" stroke="#a06a3c" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="26" cy="84" r="23" fill="#a06a3c"/><circle cx="174" cy="84" r="23" fill="#a06a3c"/><circle cx="26" cy="84" r="13" fill="#f3b795"/><circle cx="174" cy="84" r="13" fill="#f3b795"/>
+  <circle cx="100" cy="80" r="70" fill="#a06a3c"/><path d="M86 14q4-14 16-10-6 4-3 8 8-10 17-3-9 2-9 8z" fill="#a06a3c"/>
+  <path d="M100 52C80 28 42 42 46 76c2 16 8 20 6 34 4 24 26 34 48 34s44-10 48-34c-2-14 4-18 6-34 4-34-34-48-54-24z" fill="#f3d0a4"/>
+  <circle cx="74" cy="76" r="10" fill="#2c2c2c"/><circle cx="126" cy="76" r="10" fill="#2c2c2c"/><circle cx="77.5" cy="72.5" r="3.6" fill="#fff"/><circle cx="129.5" cy="72.5" r="3.6" fill="#fff"/>
+  <circle cx="60" cy="100" r="9" fill="#f59ab0" opacity=".75"/><circle cx="140" cy="100" r="9" fill="#f59ab0" opacity=".75"/><path d="M94 95h12l-6 6z" fill="#8a5a34"/>
+  <path class="smile" d="M76 109q24 30 48 0z" fill="#8f2f3a" stroke="#8f2f3a" stroke-width="4" stroke-linejoin="round"/><ellipse class="oops" cx="100" cy="119" rx="9" ry="11" fill="#8f2f3a"/></svg>`;
+const GERM = c => `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4v8M30 48v8M4 30h8M48 30h8M12 12l6 6M42 42l6 6M48 12l-6 6M18 42l-6 6" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="30" r="20" fill="${c}"/><circle cx="23" cy="26" r="5" fill="#fff"/><circle cx="37" cy="26" r="5" fill="#fff"/><circle cx="24" cy="27" r="2.5" fill="#2c2c2c"/><circle cx="36" cy="27" r="2.5" fill="#2c2c2c"/><path d="M22 37q8 7 16 0" fill="none" stroke="#2c2c2c" stroke-width="3" stroke-linecap="round"/></svg>`;
+// Each picture has a 260 × 200 box. `at` is where the germs sit, in percent.
+const hand = `<path d="M34 190V118Q10 106 8 84q0-10 9-10 7 0 11 12l8 12V36q0-10 9-10t9 10v40l2-54q0-10 9-10t9 10v54l4-46q1-9 10-9t8 10l-4 50 8-28q3-9 11-6t6 12L102 130q-2 12-8 20v40z" fill="#f3d0a4" stroke="#a06a3c" stroke-width="6" stroke-linejoin="round"/>`;
+const RUB = {
+  hands: { tool: '🧼', pic: `<svg viewBox="0 0 260 200" aria-hidden="true">${hand}<g transform="translate(260 0) scale(-1 1)">${hand}</g></svg>`,
+    at: [[16, 21], [31, 20], [25, 53], [30, 80], [69, 20], [85, 25], [74, 54], [70, 80]],
+    scene: '🛝', story: 'Momo played outside. Look at the germs! Rub them with soap!', done: 'All clean! We wash our hands before we eat and after we play!' },
+  teeth: { tool: '🪥', pic: `<svg viewBox="0 0 260 200" aria-hidden="true"><path d="M14 46Q130-12 246 46 252 190 130 194 8 190 14 46Z" fill="#8f2f3a" stroke="#d9785f" stroke-width="13" stroke-linejoin="round"/><path d="M74 176q56-44 112 0-56 24-112 0z" fill="#f27b8b"/>
+      <g fill="#fff" stroke="#d5dbe6" stroke-width="3">${[30, 64, 98, 132, 166, 200].map((x, i) => `<rect x="${x}" y="${[46, 35, 29, 29, 35, 46][i]}" width="31" height="44" rx="10"/><rect x="${x}" y="${[112, 124, 131, 131, 124, 112][i]}" width="31" height="36" rx="10"/>`).join('')}</g></svg>`,
+    at: [[18, 32], [38, 26], [61, 26], [82, 32], [18, 65], [39, 74], [62, 74], [82, 65]],
+    scene: '☀️', story: 'Good morning, Momo! Brush the germs off the teeth!', done: 'So shiny! We brush our teeth in the morning and at night!' },
+};
+
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const KEY = 'goodday.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let friends = Array.isArray(saved.friends) ? saved.friends.filter(i => FRIENDS[i]) : [];
+const seen = {};   // 'hands:0' → how many times the card was played
+for (const t in BANK) BANK[t].forEach((_, i) => { const id = `${t}:${i}`, n = saved.seen && saved.seen[id]; seen[id] = n > 0 ? +n : 0; });
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ friends, seen })); } catch (e) { /* storage unavailable */ }
+}
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundSoft = () => { playTone(330, 'sine', .22, .22); setTimeout(() => playTone(262, 'sine', .3, .2), 150); };
+const soundPlop = () => playTone(520, 'sine', .12, .22);
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;      // the running day
+let drag = null;   // { id, x, y, moved }: the food under the finger
+function show(id) {
+  hush(); gen++; G = null; drag = null;
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') paintPicnic($('#picnicHome'));
+  window.scrollTo(0, 0);
+}
+function paintPicnic(el) {
+  const got = FRIENDS.map((_, i) => friends.filter(f => f === i).length);
+  el.innerHTML = `🧺 Momo's picnic: ${got.filter(Boolean).length} / ${FRIENDS.length}<div>${FRIENDS.map(([emoji, name], i) => got[i]
+    ? `<button data-say="${name}!" aria-label="${name}">${emoji}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not here yet">?</span>').join('')}</div>`;
+}
+for (const id of ['#picnicHome', '#picnicEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say);
+});
+function mood(m) { const el = $('#momo'); el.className = 'momo'; void el.getBoundingClientRect(); if (m) el.classList.add(m); }
+function bubble(emoji, text) { $('#bubble').innerHTML = `<span>${emoji}</span>${text}`; }
+
+/* ════════════════════════════════════════════
+   THE DAY
+════════════════════════════════════════════ */
+function startDay() {
+  show('play');
+  G = { at: 0, busy: false, say: '' };
+  moment("Let's help Momo! ");
+}
+function moment(intro = '') {
+  const m = DAY[G.at];
+  gen++;
+  Object.assign(G, { busy: false, tries: 0, kind: m.rub ? 'rub' : m.plate ? 'plate' : 'ask' });
+  $('#play').style.setProperty('--s1', m.sky[0]); $('#play').style.setProperty('--s2', m.sky[1]);
+  paintPath(); mood('');
+  if (m.rub) startRub(m.rub); else if (m.plate) startPlate(); else startAsk(m.ask);
+  speak(intro + G.say);
+}
+function paintPath() {
+  $('#score').textContent = `❤️ ${G.at} / ${DAY.length}`;
+  $('#path').innerHTML = DAY.map((m, i) => `<i class="${i < G.at ? 'on' : i === G.at ? 'now' : ''}">${i < G.at ? '❤️' : m.icon}</i>`).join('');
+}
+// The moment is finished: one heart, the reason, and then the next moment.
+function heart(emoji, text) {
+  G.busy = true; G.at++;
+  paintPath(); mood('yay'); bubble(emoji, text); soundCorrect();
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    later(() => { if (G.at < DAY.length) moment(); else finishDay(); }, 900);
+  };
+  later(() => speak(`Yes! ${text}`, 0.9, go), 350);
+  later(go, 14000);   // backstop in case the voice stalls
+}
+function finishDay() {
+  const fresh = FRIENDS.map((_, i) => i).filter(i => !friends.includes(i));
+  const f = pickOne(fresh.length ? fresh : FRIENDS.map((_, i) => i)), [emoji, name] = FRIENDS[f];
+  friends.push(f); save();
+  show('end');
+  $('#endPic').textContent = emoji;
+  $('#endTitle').textContent = `${name} came to the picnic!`;
+  paintPicnic($('#picnicEnd'));
+  soundWin(); confetti();
+  later(() => speak(`What a good day! Thank you for helping Momo! ${name} came to the picnic!`), 500);
+}
+
+/* ════════════════════════════════════════════
+   1. WHAT SHOULD MOMO DO? — two picture cards
+════════════════════════════════════════════ */
+function startAsk(topics) {
+  // The cards played least come first, so all 48 come up.
+  const ids = topics.flatMap(t => BANK[t].map((_, i) => `${t}:${i}`)), least = Math.min(...ids.map(id => seen[id]));
+  const id = pickOne(ids.filter(x => seen[x] === least)), [t, i] = id.split(':');
+  const [scene, story, good, other, why, oops] = BANK[t][i];
+  Object.assign(G, { id, scene, story, good, why, oops });
+  const two = shuffle([good, other]);
+  bubble(scene, story);
+  $('#stage').innerHTML = two.map(([emoji, label]) => `<button class="card" data-l="${label}"><span>${emoji}</span>${label}</button>`).join('');
+  const q = s => (/[.!?]$/.test(s) ? s : s + '?');
+  G.say = `${story} ${q(two[0][1])} Or, ${q(two[1][1])}`;
+}
+$('#stage').addEventListener('click', e => {
+  const b = e.target.closest('.card');
+  if (!b || !G || G.busy || G.kind !== 'ask' || b.classList.contains('no')) return;
+  if (b.dataset.l !== G.good[1]) {
+    b.classList.add('no'); mood('sad'); soundSoft();
+    bubble(G.scene, G.oops);
+    [...document.querySelectorAll('.card')].find(c => c !== b).classList.add('hint');
+    speak(`${G.oops} Let's try again!`, 0.9, () => { if (G && !G.busy) { mood(''); bubble(G.scene, G.story); } });
+    return;
+  }
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('hint'));
+  b.classList.add('yes');
+  seen[G.id]++; save();
+  heart(G.good[0], G.why);
+});
+
+/* ════════════════════════════════════════════
+   2. DO IT! — rub the germs away
+════════════════════════════════════════════ */
+const GERM_COLORS = ['#6cc04a', '#a78bfa', '#f08a3c', '#38a7c9'];
+function startRub(what) {
+  const r = RUB[what];
+  G.say = r.story; G.rub = r;
+  bubble(r.scene, r.story);
+  $('#stage').innerHTML = `<div class="rub">${r.pic}${r.at.map(([x, y], i) => `<button class="germ" style="left:${x}%;top:${y}%;animation-delay:-${i * .23}s" aria-label="Germ">${GERM(GERM_COLORS[i % 4])}</button>`).join('')}<div id="tool" style="left:50%;top:50%">${r.tool}</div></div>`;
+  G.germs = [...document.querySelectorAll('.germ')].map(el => ({ el, hp: 3, last: 0 }));
+  G.sud = 0;
+}
+function scrub(g) {
+  if (!G || G.busy || g.hp < 1) return;
+  g.hp--; g.el.className = `germ h${g.hp}`;
+  if (g.hp) { playTone(620 + Math.random() * 160, 'sine', .07, .1); return; }
+  g.el.disabled = true; soundPlop();
+  if (G.germs.every(x => !x.hp)) heart('✨', G.rub.done);
+}
+function rubAt(e) {
+  const box = $('.rub');
+  if (!box || !G || G.busy || G.kind !== 'rub') return;
+  const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, now = performance.now();
+  $('#tool').style.left = Math.max(0, Math.min(r.width, x)) + 'px'; $('#tool').style.top = Math.max(0, Math.min(r.height, y)) + 'px';
+  if (now - G.sud > 70 && !calm.matches) {
+    G.sud = now;
+    const s = document.createElement('i');
+    s.className = 'suds'; s.style.left = x + (Math.random() - .5) * 50 + 'px'; s.style.top = y + (Math.random() - .5) * 40 + 'px';
+    box.appendChild(s); setTimeout(() => s.remove(), 900);
+  }
+  // Count the whole path since the last point, so a fast rub does not jump over a germ.
+  const was = G.was && now - G.was.at < 150 && e.type === 'pointermove' ? G.was : { x: e.clientX, y: e.clientY }, dx = e.clientX - was.x, dy = e.clientY - was.y;
+  G.was = { x: e.clientX, y: e.clientY, at: now };
+  for (const g of G.germs) {
+    if (!g.hp || now - g.last < 130) continue;
+    const q = g.el.getBoundingClientRect(), gx = q.left + q.width / 2 - was.x, gy = q.top + q.height / 2 - was.y;
+    const k = Math.max(0, Math.min(1, (gx * dx + gy * dy) / (dx * dx + dy * dy || 1)));   // the nearest point on the path
+    if (Math.hypot(gx - k * dx, gy - k * dy) < r.width * .12) { g.last = now; scrub(g); }
+  }
+}
+// Press and rub, or tap a germ three times. A mouse can also rub with no button.
+$('#stage').addEventListener('pointerdown', rubAt);
+$('#stage').addEventListener('pointermove', rubAt);
+$('#stage').addEventListener('click', e => {   // keyboard and screen readers
+  const el = e.target.closest('.germ');
+  if (el && e.detail === 0 && G && G.germs) { const g = G.germs.find(x => x.el === el); if (g) scrub(g); }
+});
+
+/* ════════════════════════════════════════════
+   3. THE PLATE — every day food, or sometimes food
+════════════════════════════════════════════ */
+function startPlate() {
+  G.foods = shuffle([...shuffle([...EVERY_DAY]).slice(0, 3).map(f => [...f, 'every']), ...shuffle([...SOMETIMES]).slice(0, 2).map(f => [...f, 'some'])]);
+  G.food = 0;
+  $('#stage').innerHTML = `<div class="sort"><div id="food"></div><div class="bins">
+    <button class="bin" data-b="every" style="--c:#c5ecc9"><b>🍽️</b>Every day<em></em></button>
+    <button class="bin" data-b="some" style="--c:#ffd6ea"><b>🎉</b>Sometimes<em></em></button></div></div>`;
+  nextFood();
+  G.say = `Time to eat! Some food is for every day. Some food is for sometimes. ${G.say}`;
+}
+function nextFood() {
+  const [emoji, label] = G.foods[G.food], el = $('#food');
+  G.tries = 0;
+  bubble('🍽️', `${label}: every day, or sometimes?`);
+  el.textContent = emoji; el.style.transform = ''; el.className = ''; void el.offsetWidth; el.className = 'in';
+  document.querySelectorAll('.bin').forEach(b => b.classList.remove('hint'));
+  G.say = `${label}! Every day, or sometimes?`;
+}
+function drop(bin) {
+  if (!G || G.busy || G.kind !== 'plate') return;
+  const [emoji, label, kind] = G.foods[G.food], el = $('#food');
+  if (bin.dataset.b !== kind) {
+    G.tries++; soundSoft(); mood('sad');
+    el.className = ''; void el.offsetWidth; el.className = 'wrong';
+    if (G.tries >= 2) $(`.bin[data-b="${kind}"]`).classList.add('hint');
+    speak(`${kind === 'every' ? 'This food helps Momo grow!' : 'This is a little treat!'} Try again! ${label}!`, 0.9, () => { if (G && !G.busy) mood(''); });
+    return;
+  }
+  bin.querySelector('em').textContent += emoji;
+  soundPlop(); mood('yay');
+  if (++G.food < G.foods.length) { nextFood(); speak(`Yes! ${G.say}`); return; }
+  el.textContent = '';
+  heart('🥗', 'Every day food makes us strong. Treats are for sometimes!');
+}
+const binAt = e => [...document.querySelectorAll('.bin')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10; });
+// Tap a place, or drag the food to it. One pointer at a time.
+$('#stage').addEventListener('click', e => { const b = e.target.closest('.bin'); if (b) drop(b); });
+$('#stage').addEventListener('pointerdown', e => {
+  if (e.target.id !== 'food' || !G || G.busy || drag || e.button > 0) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+function endDrag() { drag = null; document.querySelectorAll('.bin.over').forEach(b => b.classList.remove('over')); const f = $('#food'); if (f) f.style.transform = ''; }
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  $('#food').style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`;
+  const at = binAt(e);
+  document.querySelectorAll('.bin').forEach(b => b.classList.toggle('over', b === at));
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const at = binAt(e);
+  endDrag();
+  if (at) drop(at);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(); });
+window.addEventListener('blur', () => { if (drag) endDrag(); });
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS
+════════════════════════════════════════════ */
+for (const id of ['#goBtn', '#againBtn']) $(id).addEventListener('click', startDay);
+for (const id of ['#exitBtn', '#homeBtn']) $(id).addEventListener('click', () => show('welcome'));
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy) speak(G.say); });
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+document.querySelectorAll('.momo').forEach(el => { el.innerHTML = MOMO; });
+paintPicnic($('#picnicHome'));
+</script>
+</body>
+</html>
