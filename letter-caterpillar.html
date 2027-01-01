@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Letter Caterpillar 🐛</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; --cols: 5; --rows: 1; --tcols: 5; --trows: 1; --n: 5;
+      --u: min(calc((100vw - 28px) / (var(--cols) + 1.4)), calc(23vh / var(--rows)), 118px);     /* one body part */
+      --tile: min(calc((100vw - 20px - var(--tcols) * 9px) / var(--tcols)), calc(15vh / var(--trows)), 104px); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#a9dcf9, #e9f7ff 60%, #cdeab8); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .front { width: min(300px, 66vw, 32vh); margin: 0 auto 8px; }
+    .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+    .case { background: #fff; border: 4px solid #fff; border-radius: 22px; padding: 2px 26px 6px; font: 700 2.1rem/1.2 var(--glyph); box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+    .case[aria-pressed="true"] { background: #534ab7; border-color: #ffd75e; color: #fff; }
+    .modes { flex-wrap: nowrap; }
+    .mode { flex: 1 1 0; min-width: 0; max-width: 200px; border-radius: 28px; padding: 14px 6px 16px; font-weight: 900; font-size: clamp(1.05rem, 4.6vw, 1.35rem); background: var(--c); box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .mode:active { transform: translateY(4px); }
+    .mode i { display: block; font-style: normal; font-size: clamp(2.6rem, 13vw, 4.4rem); line-height: 1.25; }
+    .mode i.abc { font-family: var(--glyph); font-size: clamp(1.7rem, 9vw, 3rem); line-height: clamp(3.25rem, 16.2vw, 5.5rem); color: #c43432; }
+    .big-btn { padding: 14px 30px; border-radius: 50px; font-weight: 900; font-size: 1.3rem; color: #173404; background: #97d459; box-shadow: 0 6px 0 #5d9127; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    #endPic { width: min(210px, 34vh); margin: 0 auto 8px; animation: pop .5s ease; }
+    .garden { background: #fff; border-radius: 26px; padding: 12px 14px 14px; margin: 14px auto 0; max-width: 460px; font-weight: 900; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .garden div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .garden div > * { height: 48px; border-radius: 14px; background: #e6f6dc; padding: 5px; line-height: 38px; position: relative; }
+    .garden div > span { color: #8db57a; font-size: 1.3rem; }
+    .garden small { position: absolute; right: 3px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
+    #nameInput { width: 100%; max-width: 420px; font: 700 2rem/1.2 var(--glyph); text-align: center; color: var(--ink); background: #fff; border: 4px solid #97d459; border-radius: 24px; padding: 12px 14px; outline: none; user-select: text; -webkit-user-select: text; }
+    #nameInput:focus { border-color: #534ab7; }
+    #nameNote { min-height: 1.6em; margin-top: 8px; font-weight: 800; }
+
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff8ec; padding-bottom: env(safe-area-inset-bottom); }
+    .hud { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 8px; background: #a9dcf9; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #scene { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(#a9dcf9, #e9f7ff 70%); }
+    #scene > .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; }
+    #card { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 12px; }
+    .sign { background: #fff; border-radius: 28px; padding: 8px 24px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 5px 16px rgba(0,0,0,.13); max-width: 100%; }
+    .sign .pic { font-size: clamp(3rem, min(24vw, 15vh), 8.5rem); line-height: 1.2; }
+    .ask { font: 700 clamp(2rem, min(12vw, 9vh), 4.6rem)/1.25 var(--glyph); white-space: nowrap; }
+    .ask.long { font-size: clamp(1.4rem, min(7.5vw, 8vh), 3.4rem); }
+    .ask b { color: #c43432; } .ask i { font-style: normal; color: #a9a4bd; }
+    #card .flyer { width: min(46vw, 25vh, 240px); animation: pop .6s ease; }
+    .wing { transform-origin: 50px 50px; animation: flap .45s ease-in-out infinite alternate; }
+    @keyframes flap { to { transform: scaleX(.62); } }
+
+    .branch { position: relative; flex: none; display: flex; justify-content: center; padding-bottom: 26px; }
+    .branch::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: 8px; height: 17px; border-radius: 10px; background: #a8743f; box-shadow: inset 0 -5px 0 #8a5a34; }
+    #cater { display: flex; align-items: flex-end; position: relative; z-index: 1; transition: transform .7s ease-in, opacity .7s; }
+    #cater.start { transform: translateX(110vw); transition: none; }
+    #cater.in { transition: transform 1.1s ease-out; }
+    #cater.gone { transform: scale(.1) rotate(200deg); opacity: 0; }
+    .head { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.5); flex: none; margin-right: calc(var(--u) * -.12); position: relative; z-index: 1; }
+    .head.yum { animation: yum .25s ease-in-out 4 alternate; }
+    @keyframes yum { to { transform: rotate(-7deg) scale(1.06); } }
+    #body { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); }
+    .seg { width: var(--u); height: calc(var(--u) * 1.08); position: relative; display: block; }
+    .seg b { position: absolute; left: -2%; right: -2%; top: 6%; aspect-ratio: 1; border-radius: 50%; background: var(--c); color: #fff; font: 700 calc(var(--u) * .58)/1 var(--glyph); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 calc(var(--u) * -.08) 0 rgba(0,0,0,.14); }
+    .seg:nth-child(even) b { top: 0; }
+    .seg::before { content: ''; position: absolute; bottom: -4%; left: 26%; width: 48%; height: 20%; border: solid #4b3a63; border-width: 0 calc(var(--u) * .08); }
+    .seg.gap b { background: rgba(255,255,255,.78); border: 4px dashed #8a93a5; box-shadow: none; }
+    .seg.gap::before { opacity: .35; }
+    .seg.now b { border-color: #e0901c; background: #fff3c9; animation: glow .7s ease-in-out infinite alternate; }
+    .seg.over b { background: #ffe27a; }
+    .seg.hop { animation: hop .4s ease; }
+    @keyframes hop { 50% { transform: translateY(-16%) scale(1.06); } }
+    @keyframes glow { to { box-shadow: 0 0 0 6px rgba(255, 206, 74, .7); } }
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+    /* Letters to eat are on leaves. */
+    #tray { flex: none; display: grid; grid-template-columns: repeat(var(--tcols), var(--tile)); gap: 9px; justify-content: center; align-content: center; padding: 14px 8px 20px; min-height: calc(var(--tile) * var(--trows) + 34px); }
+    .tile { width: var(--tile); height: var(--tile); border-radius: 14% 48% 14% 48%; background: var(--c); color: #fff; font: 700 calc(var(--tile) * .58)/1 var(--glyph); box-shadow: 0 6px 0 rgba(0,0,0,.22); touch-action: none; }
+    .tile.used { visibility: hidden; }
+    .tile.wrong { animation: shake .45s ease; }
+    .tile.hint { outline: 6px solid #ffc53d; outline-offset: 2px; animation: pulse .5s ease-in-out infinite alternate; }
+    @keyframes pulse { to { transform: scale(1.08); } }
+    #ghost { position: fixed; left: 0; top: 0; z-index: 5000; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.25)); }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-height: 480px) {
+      /* All the letters go in one row, so they stay big enough to tap. */
+      :root { --tile: min(calc((100vw - 20px - var(--n) * 9px) / var(--n)), 15vh); }
+      #tray { grid-template-columns: repeat(var(--n), var(--tile)); }
+      .hud { padding: 6px 12px 5px; } .back-hub { top: 9px; }
+      .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      .sign { flex-direction: row; gap: 18px; padding: 2px 22px; }
+      .sign .pic { font-size: min(3.4rem, 15vh); }
+      #tray { padding: 8px 8px 14px; min-height: 0; } .big-btn { padding: 10px 24px; }
+      .screen { padding-top: 48px; } #front { display: none; } .row { margin: 10px 0; }
+    }
+    @media (max-width: 400px) {
+      .back-hub { padding: 8px 11px; } .pill { padding: 7px 10px; font-size: .9rem; } .icon-btn { width: 38px; height: 38px; }
+    }
+    /* Four buttons do not fit beside the back link on the smallest phones. */
+    @media (max-width: 360px) { #renameBtn:not([hidden]) { order: -1; } .hud:has(#renameBtn:not([hidden])) #score { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      #cater, #cater.start, #cater.in, #cater.gone { transition: none; }
+      .head, .seg, .seg b, .tile, .wing, .flyer, #endPic { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="welcome">
+  <div class="front" id="front"></div>
+  <h1>Letter Caterpillar</h1>
+  <div class="row" role="group" aria-label="Little or big letters">
+    <button class="case" data-caps="" aria-label="Little letters">a</button>
+    <button class="case" data-caps="1" aria-label="Big letters">A</button>
+  </div>
+  <div class="row modes">
+    <button class="mode" data-mode="abc" style="--c:#ffe28a"><i class="abc">abc</i>ABC</button>
+    <button class="mode" data-mode="words" style="--c:#c5ecc9"><i>🐱</i>Words</button>
+    <button class="mode" data-mode="name" style="--c:#e0d5ff"><i>⭐</i>My Name</button>
+  </div>
+  <div class="garden" id="gardenHome"></div>
+</section>
+
+<section class="screen" id="naming" hidden>
+  <h1>What is your name?</h1>
+  <form id="nameForm" autocomplete="off">
+    <div class="row"><input id="nameInput" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" aria-label="Your name" /></div>
+    <p id="nameNote" role="status"></p>
+    <div class="row"><button class="big-btn">🐛 Go!</button><button type="button" class="big-btn alt" id="nameBack">🏠 Garden</button></div>
+  </form>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="renameBtn" aria-label="Change the name">✏️</button>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the garden">🏠</button>
+  </div>
+  <div id="scene">
+    <svg class="hills" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110Q200 0 420 100T800 70V300H0Z" fill="#b5e09c"/><path d="M0 200Q240 110 500 190T800 170V300H0Z" fill="#94cf7c"/></svg>
+    <div id="card"></div>
+    <div class="branch"><div id="cater"><div class="head"></div><div id="body"></div></div></div>
+  </div>
+  <div id="tray"></div>
+</section>
+
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <div class="row"><button class="big-btn" id="againBtn">🐛 Play again</button><button class="big-btn alt" id="homeBtn">🏠 Garden</button></div>
+  <div class="garden" id="gardenEnd"></div>
+</section>
+
+<div id="ghost" hidden></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA + STORAGE
+════════════════════════════════════════════ */
+const PARTS = ['abcde', 'fghij', 'klmno', 'pqrst', 'uvwxyz'];
+// Short words that a picture shows clearly.
+const WORDS = [['cat', '🐱'], ['dog', '🐶'], ['sun', '☀️'], ['bus', '🚌'], ['pig', '🐷'], ['cow', '🐮'], ['fox', '🦊'], ['hen', '🐔'],
+  ['bed', '🛏️'], ['hat', '🎩'], ['box', '📦'], ['car', '🚗'], ['key', '🔑'], ['ant', '🐜'], ['bat', '🦇'], ['owl', '🦉'],
+  ['bee', '🐝'], ['egg', '🥚'], ['ear', '👂'], ['leg', '🦵'], ['pie', '🥧'], ['bag', '👜'], ['map', '🗺️'], ['van', '🚐']];
+const CONFUSE = { a: 'eoc', b: 'dph', c: 'oea', d: 'bqp', e: 'aco', f: 'tlj', g: 'qpj', h: 'nbk', i: 'ljt', j: 'igy', k: 'hxr', l: 'itf', m: 'nwr',
+  n: 'mhu', o: 'cae', p: 'qbd', q: 'pgd', r: 'nmt', s: 'zca', t: 'flk', u: 'nvy', v: 'wuy', w: 'vmu', x: 'kzy', y: 'vxj', z: 'sxn' };
+const COLORS = ['#d6403f', '#b85a0a', '#2e8540', '#2f6fc4', '#7a4fd0', '#b83280'];
+// Butterflies are saved by position, so only add new ones at the end.
+const HUES = [['red', '#e24b4a', '#ffd0c4'], ['blue', '#378add', '#cfe8ff'], ['yellow', '#f2b51d', '#fff3c0'], ['purple', '#7a5fd6', '#e3dcff'], ['pink', '#e0609a', '#ffdcea'], ['green', '#3c9a55', '#d3f3d6']];
+const FLIES = [...HUES.map(h => [`${h[0]} butterfly`, h, 0]), ...HUES.map(h => [`spotty ${h[0]} butterfly`, h, 1])];
+function butterfly(i) {
+  const [, [, c, l], spots] = FLIES[i], dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${l}"/><circle cx="${100 - x}" cy="${y}" r="${r}" fill="${l}"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g class="wing"><path d="M48 50Q30 6 9 14Q-2 24 10 44Q20 56 48 52Z M52 50Q70 6 91 14Q102 24 90 44Q80 56 52 52Z" fill="${c}"/><path d="M48 52Q18 54 16 72Q20 92 36 86Q46 78 49 56Z M52 52Q82 54 84 72Q80 92 64 86Q54 78 51 56Z" fill="${c}" opacity=".82"/>
+    ${spots ? dot(18, 24, 5) + dot(30, 36, 5) + dot(17, 39, 3.5) + dot(30, 72, 5) : dot(23, 31, 9) + dot(31, 71, 6)}</g>
+    <path d="M48 30Q44 16 36 12M52 30Q56 16 64 12" fill="none" stroke="#4b3a63" stroke-width="2.5" stroke-linecap="round"/><rect x="45.5" y="34" width="9" height="46" rx="4.5" fill="#4b3a63"/><circle cx="50" cy="31" r="8" fill="#4b3a63"/><circle cx="47" cy="30" r="1.7" fill="#fff"/><circle cx="53" cy="30" r="1.7" fill="#fff"/></svg>`;
+}
+const HEAD = `<svg viewBox="0 0 100 107" aria-hidden="true"><path d="M38 30Q34 10 24 6M64 30Q68 10 78 6" fill="none" stroke="#4b3a63" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="6" r="6" fill="#e0609a"/><circle cx="79" cy="6" r="6" fill="#e0609a"/>
+  <circle cx="51" cy="62" r="41" fill="#6cc04a"/><path d="M14 78a41 41 0 0 0 74 0Q51 100 14 78Z" fill="#4fa034" opacity=".55"/><circle cx="37" cy="56" r="10" fill="#fff"/><circle cx="65" cy="56" r="10" fill="#fff"/><circle cx="35" cy="57" r="5.5" fill="#2c2c2c"/><circle cx="63" cy="57" r="5.5" fill="#2c2c2c"/>
+  <circle cx="24" cy="73" r="6" fill="#f59ab0"/><circle cx="78" cy="73" r="6" fill="#f59ab0"/><path d="M39 75q12 12 24 0z" fill="#8f2f3a" stroke="#8f2f3a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// "|" makes the letter A a separate utterance, because the voice reads "A" in a sentence as "uh".
+const sayLetter = ch => (ch.toUpperCase() === 'A' ? '|A|' : ch.toUpperCase());
+// Letters only, with a big first letter: "Sam".
+const cleanName = v => { const s = String(v || '').normalize('NFC').replace(/[^\p{L}]/gu, '').slice(0, 14); return s && cap(s.toLowerCase()); };
+
+const KEY = 'lettercaterpillar.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let caps = saved.caps === true;
+let childName = typeof saved.name === 'string' ? cleanName(saved.name) : '';   // stays on this device
+let garden = Array.isArray(saved.garden) ? saved.garden.filter(i => FLIES[i]) : [];
+let part = PARTS[saved.part] ? saved.part : 0;   // the next part of the alphabet
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ caps, name: childName, garden, part })); } catch (e) { /* storage unavailable */ }
+}
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+// `priv` lines hold the child's name or its letters. Only an on-device voice may say them,
+// because online voices (such as Google US English) send the text to a server.
+function speak(text, rate = 0.9, onDone = null, priv = false) {
+  const token = ++_speakToken;
+  if (window.speechSynthesis && priv && !localVoice()) speechSynthesis.cancel();
+  if (!window.speechSynthesis || (priv && !localVoice())) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = priv ? localVoice() : getVoice();
+    if (priv && !v) { finish(); return; }
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundSoft = () => { playTone(330, 'sine', .22, .22); setTimeout(() => playTone(262, 'sine', .3, .2), 150); };
+const soundPlop = () => playTone(520, 'sine', .12, .22);
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;         // the running game
+let drag = null;      // { id, el, x, y, moved }
+// Every line in the My Name game counts as private.
+const say = (text, done = null) => speak(text, 0.9, done, !!G && G.mode === 'name');
+function show(id) {
+  hush(); gen++; G = null; dropGhost();
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'naming', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') paintGarden($('#gardenHome'));
+  window.scrollTo(0, 0);
+}
+function paintGarden(el) {
+  const got = FLIES.map((_, i) => garden.filter(g => g === i).length);
+  el.innerHTML = `🦋 My garden: ${got.filter(Boolean).length} / ${FLIES.length}<div>${FLIES.map(([name], i) => got[i]
+    ? `<button data-fly="${i}" aria-label="${name}">${butterfly(i).replace('class="wing"', '')}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not found yet">?</span>').join('')}</div>`;
+}
+for (const id of ['#gardenHome', '#gardenEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-fly]');
+  if (b) speak(cap(FLIES[b.dataset.fly][0]) + '!');
+});
+function paintCase() { document.querySelectorAll('.case').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.caps === caps)); }
+document.querySelectorAll('.case').forEach(b => b.addEventListener('click', () => {
+  caps = !!b.dataset.caps; save(); paintCase();
+  speak(caps ? 'Big letters!' : 'Little letters!');
+}));
+let lastMode = 'abc';
+const START = { abc: startAbc, words: startWords, name: startName };
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => START[b.dataset.mode]()));
+for (const id of ['#exitBtn', '#homeBtn', '#nameBack']) $(id).addEventListener('click', () => show('welcome'));
+$('#againBtn').addEventListener('click', () => START[lastMode]());
+$('#renameBtn').addEventListener('click', askName);
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy) say(G.say); });
+
+function askName() {
+  show('naming');
+  $('#nameInput').value = childName; $('#nameNote').textContent = '';
+  $('#nameInput').focus();
+  speak('What is your name?');
+}
+$('#nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = cleanName($('#nameInput').value);
+  if (n.length < 2) { $('#nameNote').textContent = 'Type two letters or more.'; speak('Type your name!'); return; }
+  $('#nameInput').blur();
+  childName = n; save(); startName();
+});
+
+/* ════════════════════════════════════════════
+   THE THREE GAMES — each one gives a row of letters to eat
+════════════════════════════════════════════ */
+const shown = s => (caps ? s.toUpperCase() : s);
+function startAbc() {
+  begin('abc');
+  feed([...shown(PARTS[part])]);
+  ask('The caterpillar is hungry! ');
+}
+function startWords() {
+  begin('words');
+  G.words = shuffle([...WORDS]).slice(0, 3); G.at = 0;
+  nextWord('The caterpillar is hungry! ');
+}
+function nextWord(intro = '') {
+  const [word] = G.words[G.at];
+  // Two extra letters, which look like the letters in the word.
+  const near = shuffle([...new Set([...word].flatMap(c => [...CONFUSE[c]]))].filter(c => !word.includes(c))).slice(0, 2);
+  feed([...shown(word)], [...shown(near.join(''))]);
+  // Listen first. With no voice, the word is always visible.
+  G.reveal = !getVoice();
+  ask(`${intro}${cap(word)}! `);
+}
+function startName() {
+  if (!childName) { askName(); return; }
+  begin('name');
+  feed([...childName]);
+  ask(`${childName}! `);
+}
+
+function begin(mode) {
+  lastMode = mode;
+  show('play');
+  G = { mode, busy: true, say: '', letters: [], gaps: new Set() };
+  $('#renameBtn').hidden = mode !== 'name';
+  $('.head').innerHTML = HEAD;
+}
+function feed(letters, extra = []) {
+  const n = letters.length, split = k => (k <= 7 ? [k, 1] : [Math.ceil(k / 2), 2]), set = (k, v) => document.documentElement.style.setProperty(k, v);
+  const [cols, rows] = split(n), [tcols, trows] = split(n + extra.length);
+  set('--cols', cols); set('--rows', rows); set('--tcols', Math.max(tcols, 4)); set('--trows', trows); set('--n', n + extra.length);
+  Object.assign(G, { letters, gaps: new Set(letters.keys()), tries: 0, reveal: false });
+  $('#body').innerHTML = letters.map((_, i) => `<button class="seg gap" data-i="${i}" aria-label="Empty"><b></b></button>`).join('');
+  const tiles = shuffle([...letters, ...extra]), colors = shuffle([...COLORS]);
+  if (tiles.every((c, i) => c === letters[i])) tiles.reverse();
+  $('#tray').innerHTML = tiles.map((c, i) => `<button class="tile" data-c="${c}" style="--c:${colors[i % colors.length]}">${c}</button>`).join('');
+  const el = $('#cater');
+  el.className = 'start'; void el.offsetWidth; el.className = 'in';
+}
+const nowAt = () => Math.min(...G.gaps);   // the first empty place
+
+function paintSign() {
+  const i = nowAt(), L = G.letters;
+  // The word, with the next letter in red and the letters after it in grey.
+  const word = () => L.map((c, k) => (k === i ? `<b>${c}</b>` : k > i ? `<i>${c}</i>` : c)).join('');
+  const ask = (html, cls = '') => `<div class="ask ${cls}">${html}</div>`;
+  $('#card').innerHTML = `<div class="sign">${
+    G.mode === 'abc' ? ask(i ? `${L[i - 1]} → <b>?</b>` : `<b>${L[0]}</b> → …`)
+    : G.mode === 'words' ? `<span class="pic">${G.words[G.at][1]}</span>${G.reveal ? ask(word()) : ''}`
+    : ask(word(), L.length > 7 ? 'long' : '')}</div>`;
+}
+function ask(intro = '') {
+  const i = nowAt(), c = G.letters[i];
+  G.tries = 0; G.busy = false;
+  $('#score').textContent = G.mode === 'words' ? `🍃 ${G.at + 1} / ${G.words.length}` : `🍃 ${G.letters.length - G.gaps.size} / ${G.letters.length}`;
+  document.querySelectorAll('.seg').forEach((s, k) => s.classList.toggle('now', k === i));
+  G.say = G.mode !== 'abc' ? `Find ${sayLetter(c)}!` : i ? `What comes after ${sayLetter(G.letters[i - 1])}?` : `Start with ${sayLetter(c)}!`;
+  paintSign();
+  say(intro + G.say);
+  if (G.mode === 'words') G.say = `${cap(G.words[G.at][0])}! ${G.say}`;   // the repeat button says the word too
+}
+function hop(i) { const s = $('#body').children[i]; s.classList.remove('hop'); void s.offsetWidth; s.classList.add('hop'); }
+
+function put(tile, slot) {
+  if (!G || G.busy || tile.disabled) return;
+  const c = tile.dataset.c, i = slot === null ? nowAt() : slot;
+  if (!G.gaps.has(i)) return;
+  if (G.letters[i] !== c) {
+    G.tries++;
+    tile.classList.remove('wrong'); void tile.offsetWidth; tile.classList.add('wrong');
+    soundSoft();
+    if (G.mode === 'words' && !G.reveal) { G.reveal = true; paintSign(); }
+    if (G.tries >= 2) [...document.querySelectorAll('.tile:not(.used)')].find(t => t.dataset.c === G.letters[nowAt()]).classList.add('hint');
+    say(`Try again! ${G.say}`);
+    return;
+  }
+  G.gaps.delete(i);
+  const s = $('#body').children[i];
+  s.className = 'seg'; s.style.setProperty('--c', tile.style.getPropertyValue('--c'));
+  s.firstElementChild.textContent = c; s.setAttribute('aria-label', c);
+  hop(i);
+  tile.disabled = true; tile.classList.add('used');
+  document.querySelectorAll('.tile.hint').forEach(t => t.classList.remove('hint'));
+  const h = $('.head'); h.classList.remove('yum'); void h.offsetWidth; h.classList.add('yum');
+  soundCorrect();
+  if (G.gaps.size) ask(`${sayLetter(c)}! `); else full();
+}
+// Say every letter, one hop each, and then the whole word.
+function spell(done, i = 0) {
+  if (i < G.letters.length) { hop(i); say(sayLetter(G.letters[i]), () => spell(done, i + 1)); return; }
+  say(G.mode === 'words' ? `${cap(G.words[G.at][0])}! Yum!` : G.mode === 'name' ? `${childName}! That is your name!` : 'Yum, yum!', done);
+}
+function full() {
+  G.busy = true;
+  const { mode, letters } = G;
+  $('#score').textContent = mode === 'words' ? `🍃 ${G.at + 1} / ${G.words.length}` : `🍃 ${letters.length} / ${letters.length}`;
+  $('#card').innerHTML = `<div class="sign">${mode === 'words' ? `<span class="pic">${G.words[G.at][1]}</span>` : ''}<div class="ask ${letters.length > 7 ? 'long' : ''}">${letters.join('')}</div></div>`;
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    if (mode === 'words' && ++G.at < G.words.length) later(nextWord, 500); else later(hatch, 400);
+  };
+  later(() => spell(go), 800);
+  later(go, 6000 + letters.length * 1600);   // backstop in case the voice stalls
+}
+function hatch() {
+  const fresh = FLIES.map((_, i) => i).filter(i => !garden.includes(i));
+  const fly = pickOne(fresh.length ? fresh : FLIES.map((_, i) => i));
+  garden.push(fly);
+  if (G.mode === 'abc') part = (part + 1) % PARTS.length;
+  save();
+  $('#cater').className = 'gone';
+  later(() => { $('#card').innerHTML = `<div class="flyer">${butterfly(fly)}</div>`; soundWin(); speak('Look! A butterfly!'); }, 600);
+  later(() => {
+    show('end');
+    $('#endPic').innerHTML = butterfly(fly);
+    $('#endTitle').textContent = `A ${FLIES[fly][0]}!`;
+    $('#againBtn').textContent = lastMode === 'abc' ? '🐛 Next letters' : lastMode === 'words' ? '🐛 More words' : '🐛 Play again';
+    paintGarden($('#gardenEnd'));
+    confetti(); speak(`Hooray! A ${FLIES[fly][0]} for your garden!`);
+  }, 3000);
+}
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS
+   Tap a leaf, or drag it to the caterpillar. One pointer at a time, and the move ends
+   in exactly one place (pointerup on the document).
+════════════════════════════════════════════ */
+function dropGhost() { drag = null; $('#ghost').hidden = true; document.querySelectorAll('.seg.over').forEach(w => w.classList.remove('over')); }
+const inside = (el, e) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 20 && e.clientY <= r.bottom + 20; };
+// An empty place, or the head (the caterpillar eats it: the first empty place).
+function placeAt(e) {
+  const s = [...document.querySelectorAll('.seg.gap')].find(x => inside(x, e));
+  return s ? +s.dataset.i : inside($('.head'), e) ? nowAt() : null;
+}
+$('#tray').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tile');
+  if (!el || el.disabled || drag || e.button > 0) return;
+  drag = { id: e.pointerId, el, x: e.clientX, y: e.clientY, moved: false };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
+  const g = $('#ghost');
+  if (!drag.moved) { drag.moved = true; g.innerHTML = drag.el.outerHTML; g.hidden = false; }
+  g.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -60%)`;
+  const at = placeAt(e);
+  document.querySelectorAll('.seg').forEach((s, i) => s.classList.toggle('over', i === at));
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { el, moved } = drag, at = moved && G ? placeAt(e) : null;
+  dropGhost();
+  if (!el.isConnected) return;
+  if (!moved) put(el, null); else if (at !== null) put(el, at);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) dropGhost(); });
+window.addEventListener('blur', dropGhost);
+// Enter or Space on a focused leaf, and screen readers, send a click with no pointer.
+$('#tray').addEventListener('click', e => { const el = e.target.closest('.tile'); if (el && e.detail === 0) put(el, null); });
+$('#body').addEventListener('click', e => {
+  const s = e.target.closest('.seg');
+  if (!s || !G || G.busy) return;
+  const i = +s.dataset.i;
+  if (G.gaps.has(i)) say(G.say); else { hop(i); soundPlop(); say(sayLetter(G.letters[i])); }
+});
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropGhost(); } });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+$('#front').innerHTML = `<svg viewBox="0 0 250 108" aria-hidden="true">${['c', 'b', 'a'].map((c, i) => `<circle cx="${216 - i * 53}" cy="${i % 2 ? 62 : 68}" r="29" fill="${COLORS[i + 2]}"/><text x="${216 - i * 53}" y="${i % 2 ? 75 : 81}" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="38" fill="#fff">${c}</text>`).join('')}<svg x="0" y="0" width="94" height="101">${HEAD}</svg><path d="M6 104H244" stroke="#a8743f" stroke-width="7" stroke-linecap="round"/></svg>`;
+paintCase(); paintGarden($('#gardenHome'));
+</script>
+</body>
+</html>
