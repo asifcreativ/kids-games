@@ -10,7 +10,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 |---|---|
 | [🎮 Tic Tac Toe](https://asifcreativ.github.io/kids-games/tic-tac-toe.html) | Get three in a row against a friendly robot or a friend |
 | [🚂 Number Train](https://asifcreativ.github.io/kids-games/number-train.html) | Hear the numbers 1 to 20, put train wagons in order, and find the missing number |
-| [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count animals into their homes |
+| [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count the zoo animals and find which home has more |
 | [🗣️ Phonemic Chart](https://asifcreativ.github.io/kids-games/phonemic-chart.html) | Tap English sound symbols and practise pronunciation |
 | [🔤 Alphabet Order](https://asifcreativ.github.io/kids-games/alphabet-order.html) | Drag A to Z into order and hear each letter |
 | [✨ Spell My Name](https://asifcreativ.github.io/kids-games/my-name.html) | Type a name, then drag its letters into order |
