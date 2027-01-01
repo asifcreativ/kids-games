@@ -12,6 +12,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [🚂 Number Train](https://asifcreativ.github.io/kids-games/number-train.html) | Hear the numbers 1 to 20, put train wagons in order, and find the missing number |
 | [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count the zoo animals and find which home has more |
 | [🗣️ Phonemic Chart](https://asifcreativ.github.io/kids-games/phonemic-chart.html) | Tap English sound symbols and practise pronunciation |
+| [🎣 Sound Fishing](https://asifcreativ.github.io/kids-games/sound-fishing.html) | Catch the pictures that start with the same sound, and find the first letter of a word |
 | [🐛 Letter Caterpillar](https://asifcreativ.github.io/kids-games/letter-caterpillar.html) | Feed a caterpillar letters in ABC order, spell short words or your own name, and collect butterflies |
 | [🧒 Me and My Home](https://asifcreativ.github.io/kids-games/body-parts.html) | Learn body parts, clothes for the weather, things in each room, and feelings |
 | [🐵 Momo's Good Day](https://asifcreativ.github.io/kids-games/good-day.html) | Help a little monkey with good manners, clean hands and teeth, healthy food, and staying safe |

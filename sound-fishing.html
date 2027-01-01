@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sound Fishing 🎣</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#a9dcf9, #e9f7ff 60%, #cdeab8); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .front { width: min(230px, 54vw, 26vh); margin: 0 auto 6px; }
+    .row { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+    .case { background: #fff; border: 4px solid #fff; border-radius: 22px; padding: 0 22px 4px; font: 700 1.8rem/1.25 var(--glyph); box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+    .case[aria-pressed="true"] { background: #534ab7; border-color: #ffd75e; color: #fff; }
+    .modes { flex-wrap: nowrap; align-items: stretch; }
+    .mode { flex: 1 1 0; min-width: 0; max-width: 200px; border-radius: 28px; padding: 12px 6px 14px; font-weight: 900; font-size: clamp(1.02rem, 4.4vw, 1.3rem); line-height: 1.15; background: var(--c); box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .mode:active { transform: translateY(4px); }
+    .mode i { display: block; font-style: normal; font-size: clamp(2.4rem, 12vw, 4rem); line-height: 1.25; }
+    .mode i.q { font-family: var(--glyph); color: #c43432; }
+    .pond { flex-wrap: nowrap; gap: 8px; }
+    .pond b { background: #fff; border-radius: 50px; padding: 4px 18px 8px; font: 700 clamp(1.3rem, 6.5vw, 1.8rem)/1.25 var(--glyph); letter-spacing: .22em; text-indent: .22em; white-space: nowrap; }
+    .arrow { width: 52px; height: 52px; flex: none; border-radius: 50%; background: #fac775; font-size: 1.3rem; box-shadow: 0 4px 0 #c98a2e; }
+    .arrow:active { transform: translateY(3px); }
+    .big-btn { padding: 14px 30px; border-radius: 50px; font-weight: 900; font-size: 1.3rem; color: #04342c; background: #6fd3bd; box-shadow: 0 6px 0 #2f9a83; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2f9a83; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    #endPic { font-size: min(8rem, 24vh); line-height: 1.15; animation: pop .5s ease; }
+    .tank { background: #fff; border-radius: 26px; padding: 12px 14px 14px; margin: 14px auto 0; max-width: 460px; font-weight: 900; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .tank div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .tank div > * { height: 48px; border-radius: 14px; background: #d8f0fb; font-size: 1.9rem; line-height: 48px; position: relative; }
+    .tank div > span { color: #7fb2cc; font-size: 1.3rem; }
+    .tank small { position: absolute; right: 3px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
+
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: linear-gradient(#bfe6fb, #eefaff 34%, #eefaff 40%); padding-bottom: env(safe-area-inset-bottom); }
+    .hud { flex: none; display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 6px; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #bank { flex: none; height: 27%; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 0 12px; }
+    #kitty { height: 100%; aspect-ratio: 1.05; flex: 0 1 auto; min-width: 34vw; position: relative; z-index: 1; pointer-events: none; }
+    #kitty svg { position: absolute; bottom: 0; left: 0; height: auto; max-height: 100%; }
+    #kitty.yay { animation: hop .45s ease 2; }
+    #kitty .oh, #kitty.sad .smile { display: none; } #kitty.sad .oh { display: inline; }
+    .sign { flex: none; align-self: center; background: #fff; border-radius: 26px; padding: 6px 18px 8px; text-align: center; font-weight: 900; font-size: clamp(1rem, min(4.4vw, 2.8vh), 1.4rem); line-height: 1.2; box-shadow: 0 5px 16px rgba(0,0,0,.13); }
+    .sign div { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: min(3.4rem, 8vh, 13vw); line-height: 1.2; }
+    .sign b { font-family: var(--glyph); color: #c43432; }
+    .pic svg { height: 1em; width: 1em; display: inline-block; vertical-align: -.12em; }
+    #got { min-height: 1.45em; font-size: 1.25em; }
+    #water { flex: 1; min-height: 0; position: relative; background: linear-gradient(#58b9de, #2b7fb5); border-top: 7px solid #8fdcf2; display: grid; gap: 8px; padding: 12px 10px 16px; }
+    #water.swim { grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+    #water > * { min-width: 0; min-height: 0; }
+    .cell { position: relative; display: grid; place-items: center; }
+    .bub { --s: min(27vw, 15vh, 150px); width: var(--s); height: var(--s); border-radius: 50%; font-size: calc(var(--s) * .58); line-height: 1; display: grid; place-items: center; background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.72) 11% 100%); border: 4px solid #fff; animation: drift 3.6s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: translate(calc(var(--d) * -1), 5px); } to { transform: translate(var(--d), -5px); } }
+    .bub.wrong { animation: shake .45s ease; } .bub.dim { opacity: .45; }
+    .bub.hint, .pad.hint { outline: 6px solid #ffd23d; outline-offset: 2px; }
+    .bub.caught { animation: none; transform: translateY(-60vh) scale(.3); opacity: 0; transition: transform .6s ease-in, opacity .6s; pointer-events: none; }
+    /* Lily pads hold letters. */
+    #water.pads { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 16px; }
+    .pad { --s: min(28vw, 19vh, 170px); width: var(--s); height: var(--s); border-radius: 50%; background: #62bb5b; box-shadow: inset 0 0 0 6px #4da146, 0 7px 0 rgba(0,40,70,.28); color: #fff; font: 700 calc(var(--s) * .56)/1 var(--glyph); }
+    .pad:active { transform: translateY(4px); } .pad.on { background: #534ab7; box-shadow: inset 0 0 0 6px #ffd75e, 0 7px 0 rgba(0,40,70,.28); }
+    .pad.wrong { animation: shake .45s ease; } .pad.dim { opacity: .45; }
+    .pad.good { background: #2e8540; box-shadow: inset 0 0 0 6px #ffd75e; animation: pop .5s ease; }
+    .sign .words { gap: min(10px, 2vw); font-size: min(3rem, 7vh, 10vw); } .words span.hop { animation: hop .45s ease; }
+    @keyframes hop { 50% { transform: translateY(-14%) scale(1.08); } }
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (min-width: 700px), (max-height: 480px) { #water.swim { grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); } .bub { --s: min(20vw, 22vh, 170px); } }
+    @media (max-height: 480px) {
+      .hud { padding: 6px 12px 2px; } .back-hub { top: 8px; }
+      .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      #bank { height: 31%; margin-top: -34px; } .sign { padding: 2px 16px; } .sign div { font-size: 2.1rem; }
+      #got { font-size: 1.1em; }
+      #water { padding: 8px 10px 10px; } .bub { --s: min(20vw, 25vh); } .pad { --s: min(13vw, 38vh); }
+      .screen { padding-top: 48px; } .front { display: none; } .row { margin: 9px 0; }
+    }
+    @media (max-width: 400px) { .back-hub { padding: 8px 11px; } .pill { padding: 7px 10px; } .icon-btn { width: 38px; height: 38px; } #bank { padding: 0 6px; gap: 4px; } .sign { padding: 6px 10px 8px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .bub, .pad, #kitty, .words span, #endPic { animation: none !important; } .bub.caught { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="welcome">
+  <div class="front"></div>
+  <h1>Sound Fishing</h1>
+  <div class="row pond">
+    <button class="arrow" data-step="-1" aria-label="Letters before">◀</button><b id="pondNow"></b><button class="arrow" data-step="1" aria-label="Next letters">▶</button>
+  </div>
+  <div class="row modes">
+    <button class="mode" data-mode="listen" style="--c:#ffe28a"><i>👂</i>Listen</button>
+    <button class="mode" data-mode="catch" style="--c:#bfe6fb"><i>🎣</i>Catch</button>
+    <button class="mode" data-mode="letter" style="--c:#c5ecc9"><i class="q">b?</i>Which letter?</button>
+  </div>
+  <div class="row" role="group" aria-label="Little or big letters">
+    <button class="case" data-caps="" aria-label="Little letters">a</button>
+    <button class="case" data-caps="1" aria-label="Big letters">A</button>
+  </div>
+  <div class="tank" id="tankHome"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the first screen">🏠</button>
+  </div>
+  <div id="bank"><div id="kitty"></div><div class="sign" id="sign"></div></div>
+  <div id="water"></div>
+</section>
+
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <div class="row"><button class="big-btn" id="againBtn">🎣 Play again</button><button class="big-btn alt" id="homeBtn">🏠 Home</button></div>
+  <div class="tank" id="tankEnd"></div>
+</section>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA
+   The device voice reads "b" as the letter name, not as its sound. So the sounds are
+   taught with whole words: "ball, bear, banana".
+   Only words with the usual first sound of the letter: no giraffe, owl or ice cream.
+════════════════════════════════════════════ */
+const IGLOO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 82a44 46 0 0 1 88 0z" fill="#eaf7ff" stroke="#6ba7cc" stroke-width="4"/><path d="M12 62H88M26 44H74M50 36V44M36 44V62M64 44V62M22 62V82M78 62V82" stroke="#6ba7cc" stroke-width="3.5"/><path d="M34 82V74a16 16 0 0 1 32 0v8z" fill="#2f5f86"/></svg>';
+const WORDS = {
+  a: [['🍎', 'apple'], ['🐜', 'ant'], ['🐊', 'alligator'], ['🥑', 'avocado'], ['🚑', 'ambulance']],
+  b: [['🏀', 'ball'], ['🐻', 'bear'], ['🍌', 'banana'], ['🐝', 'bee'], ['🚌', 'bus'], ['📖', 'book']],
+  c: [['🐱', 'cat'], ['🚗', 'car'], ['🍰', 'cake'], ['🐮', 'cow'], ['🥕', 'carrot'], ['🌽', 'corn']],
+  d: [['🐶', 'dog'], ['🦆', 'duck'], ['🚪', 'door'], ['🐬', 'dolphin'], ['🍩', 'donut']],
+  e: [['🥚', 'egg'], ['🐘', 'elephant'], ['✉️', 'envelope'], ['🧝', 'elf']],
+  f: [['🐟', 'fish'], ['🦊', 'fox'], ['🐸', 'frog'], ['🌸', 'flower'], ['🔥', 'fire'], ['🦶', 'foot']],
+  g: [['🐐', 'goat'], ['🍇', 'grapes'], ['🎸', 'guitar'], ['👻', 'ghost'], ['🎁', 'gift'], ['🦍', 'gorilla']],
+  h: [['🎩', 'hat'], ['🐴', 'horse'], ['🏠', 'house'], ['🔨', 'hammer'], ['✋', 'hand'], ['❤️', 'heart']],
+  i: [[IGLOO, 'igloo'], ['🦗', 'insect'], ['🦎', 'iguana']],
+  j: [['👖', 'jeans'], ['🧃', 'juice'], ['🧥', 'jacket'], ['💎', 'jewel']],
+  k: [['🔑', 'key'], ['🪁', 'kite'], ['🦘', 'kangaroo'], ['🐨', 'koala'], ['🤴', 'king'], ['🥝', 'kiwi']],
+  l: [['🦁', 'lion'], ['🍋', 'lemon'], ['🍃', 'leaf'], ['🐞', 'ladybug'], ['🦵', 'leg'], ['🍭', 'lollipop']],
+  m: [['🐵', 'monkey'], ['🌙', 'moon'], ['🥛', 'milk'], ['🐭', 'mouse'], ['🍄', 'mushroom'], ['🗺️', 'map']],
+  n: [['👃', 'nose'], ['🥜', 'nut'], ['🍜', 'noodles'], ['📰', 'newspaper']],
+  o: [['🐙', 'octopus'], ['🦦', 'otter'], ['🐂', 'ox']],
+  p: [['🐷', 'pig'], ['🍕', 'pizza'], ['🐼', 'panda'], ['🐧', 'penguin'], ['🍐', 'pear'], ['✏️', 'pencil']],
+  q: [['👸', 'queen'], ['❓', 'question'], ['🤫', 'quiet']],
+  r: [['🐰', 'rabbit'], ['🌈', 'rainbow'], ['🚀', 'rocket'], ['🤖', 'robot'], ['💍', 'ring'], ['🌹', 'rose']],
+  s: [['☀️', 'sun'], ['🧦', 'sock'], ['🐍', 'snake'], ['⭐', 'star'], ['🥄', 'spoon'], ['🥪', 'sandwich']],
+  t: [['🐯', 'tiger'], ['🐢', 'turtle'], ['🍅', 'tomato'], ['🦷', 'tooth'], ['🚕', 'taxi'], ['🧸', 'teddy']],
+  u: [['☂️', 'umbrella'], ['⬆️', 'up'], ['🩲', 'underwear']],
+  v: [['🚐', 'van'], ['🎻', 'violin'], ['🌋', 'volcano'], ['🏐', 'volleyball']],
+  w: [['🍉', 'watermelon'], ['🐳', 'whale'], ['⌚', 'watch'], ['🐺', 'wolf'], ['🕸️', 'web']],
+  x: [['🦊', 'fox'], ['📦', 'box'], ['🐂', 'ox'], ['6️⃣', 'six']],   // x is at the end of these words
+  y: [['🪀', 'yo-yo'], ['🧶', 'yarn'], ['🥱', 'yawn'], ['🟡', 'yellow']],
+  z: [['🦓', 'zebra'], ['0️⃣', 'zero'], ['〰️', 'zigzag']],
+};
+// Other names a child may say for a picture. Such a picture is never a wrong choice for that letter.
+const ALSO = { alligator: 'c', ant: 'b', insect: 'bgc', ladybug: 'b', ox: 'bc', iguana: 'l', nut: 'p', queen: 'p', king: 'p', jacket: 'c', jewel: 'dg',
+  jeans: 'pt', gift: 'pb', noodles: 'sp', teddy: 'b', horse: 'p', underwear: 'p', rabbit: 'b', dog: 'p', cat: 'k', volleyball: 'b', van: 'bc', taxi: 'c', bus: 'v',
+  ambulance: 'cv', web: 's', yellow: 'c', lollipop: 'cs', newspaper: 'p', envelope: 'lm', corn: 'm', cow: 'b', mouse: 'r', sock: 'f', hat: 't', book: 'r',
+  watch: 'ct', juice: 'd', elf: 'bpm', house: 'b', fire: 'h', flower: 'p', dolphin: 'f', whale: 'f', yarn: 'bw', sandwich: 'b', quiet: 'sf', wolf: 'd', robot: 't', up: 'a', ball: 'o' };
+const PONDS = ['satpi', 'nmdgo', 'ceurh', 'bfljv', 'kwyzqx'];   // easy sounds first
+const ALL = Object.values(WORDS).flat();
+const soundOf = l => ('ckq'.includes(l) ? 'k' : l);   // c, k and q start with the same sound
+// Does the word have the sound of the letter?
+const maybe = (word, l) => fits(word, l) || [...(ALSO[word] || '')].some(a => soundOf(a) === soundOf(l));
+const fits = (word, l) => (l === 'x' ? word.endsWith('x') : soundOf(word[0]) === soundOf(l));
+// Sea animals are saved by position, so only add new ones at the end.
+const SEA = [['🐠', 'Striped fish'], ['🐡', 'Puffer fish'], ['🐙', 'Octopus'], ['🦀', 'Crab'], ['🐬', 'Dolphin'], ['🐳', 'Whale'], ['🐢', 'Sea turtle'], ['🦈', 'Shark'], ['🐚', 'Seashell'], ['🦑', 'Squid'], ['🦞', 'Lobster'], ['🦐', 'Shrimp']];
+
+const KITTY = `<svg viewBox="0 0 210 200" aria-hidden="true"><path d="M0 178H150V200H0Z" fill="#b07a45"/><path d="M0 178H150" stroke="#8a5a34" stroke-width="5"/>
+  <path d="M28 168Q4 160 10 136" fill="none" stroke="#f0a04b" stroke-width="12" stroke-linecap="round"/><ellipse cx="74" cy="146" rx="42" ry="36" fill="#f0a04b"/><ellipse cx="76" cy="154" rx="24" ry="24" fill="#fff0da"/>
+  <path d="M112 142L184 42" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/><path d="M184 42V232" stroke="#fff" stroke-width="2.5"/><path d="M184 232q0 12-9 10" fill="none" stroke="#5b6472" stroke-width="4" stroke-linecap="round"/><path d="M90 138L116 142" stroke="#f0a04b" stroke-width="15" stroke-linecap="round"/>
+  <path d="M30 56L28 12L62 32ZM118 56L120 12L86 32Z" fill="#f0a04b"/><path d="M36 42L35 24L50 33ZM112 42L113 24L98 33Z" fill="#f7b7a5"/><ellipse cx="74" cy="70" rx="52" ry="45" fill="#f0a04b"/><path d="M74 26v14M60 29l3 12M88 29l-3 12" stroke="#c9762a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="54" cy="66" r="8" fill="#2c2c2c"/><circle cx="94" cy="66" r="8" fill="#2c2c2c"/><circle cx="57" cy="63" r="2.8" fill="#fff"/><circle cx="97" cy="63" r="2.8" fill="#fff"/><path d="M69 79h10l-5 6z" fill="#c43432"/>
+  <path class="smile" d="M58 87q8 9 16 0 8 9 16 0" fill="none" stroke="#5a3515" stroke-width="4" stroke-linecap="round"/><ellipse class="oh" cx="74" cy="96" rx="6" ry="7" fill="#8f2f3a"/><path d="M30 76H12M31 84L15 89M118 76H136M117 84L133 89" stroke="#c9762a" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// "|" makes the letter A a separate utterance, because the voice reads "A" in a sentence as "uh".
+const sayLetter = l => (l === 'a' ? '|A|' : l.toUpperCase());
+
+const KEY = 'soundfishing.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let caps = saved.caps === true;
+let pond = PONDS[saved.pond] ? +saved.pond : 0;
+let tank = Array.isArray(saved.tank) ? saved.tank.filter(i => SEA[i]) : [];
+const known = {};   // letter → right answers in a row
+for (const l in WORDS) { const n = saved.known && saved.known[l]; known[l] = n > 0 ? +n : 0; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ caps, pond, tank, known })); } catch (e) { /* storage unavailable */ }
+}
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundSoft = () => { playTone(330, 'sine', .22, .22); setTimeout(() => playTone(262, 'sine', .3, .2), 150); };
+const soundPlop = () => playTone(520, 'sine', .12, .22);
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;   // the running game
+function show(id) {
+  hush(); gen++; G = null;
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') { paintTank($('#tankHome')); paintPond(); }
+  window.scrollTo(0, 0);
+}
+function paintTank(el) {
+  const got = SEA.map((_, i) => tank.filter(f => f === i).length);
+  el.innerHTML = `🐠 My aquarium: ${got.filter(Boolean).length} / ${SEA.length}<div>${SEA.map(([emoji, name], i) => got[i]
+    ? `<button data-say="${name}!" aria-label="${name}">${emoji}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not found yet">?</span>').join('')}</div>`;
+}
+for (const id of ['#tankHome', '#tankEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say);
+});
+const glyph = l => (caps ? l.toUpperCase() : l);
+function paintPond() {
+  $('#pondNow').textContent = glyph(PONDS[pond]);
+  document.querySelectorAll('.case').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.caps === caps));
+}
+document.querySelectorAll('.pond .arrow').forEach(b => b.addEventListener('click', () => {
+  pond = (pond + +b.dataset.step + PONDS.length) % PONDS.length; save(); paintPond(); soundPlop();
+}));
+document.querySelectorAll('.case').forEach(b => b.addEventListener('click', () => {
+  caps = !!b.dataset.caps; save(); paintPond();
+  speak(caps ? 'Big letters!' : 'Little letters!');
+}));
+const START = { listen: startListen, catch: () => startGame('catch'), letter: () => startGame('letter') };
+let lastMode = 'catch';
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { lastMode = b.dataset.mode; START[lastMode](); }));
+$('#againBtn').addEventListener('click', () => START[lastMode]());
+for (const id of ['#exitBtn', '#homeBtn']) $(id).addEventListener('click', () => show('welcome'));
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy && G.say) speak(G.say); });
+function mood(m) { const k = $('#kitty'); k.className = ''; void k.offsetWidth; k.className = m; }
+const pic = p => `<span class="pic">${p}</span>`;
+
+/* ════════════════════════════════════════════
+   LISTEN — tap a lily pad to meet a sound
+════════════════════════════════════════════ */
+function startListen() {
+  show('play');
+  G = { mode: 'listen', busy: false, say: 'Tap a letter!' };
+  mood('');
+  $('#score').textContent = '👂';
+  $('#sign').innerHTML = 'Tap a letter!';
+  $('#water').className = 'pads';
+  $('#water').innerHTML = [...PONDS[pond]].map(l => `<button class="pad" data-l="${l}" aria-label="${l}">${glyph(l)}</button>`).join('');
+  speak(G.say);
+}
+function meet(l) {
+  document.querySelectorAll('.pad').forEach(p => p.classList.toggle('on', p.dataset.l === l));
+  const three = shuffle([...WORDS[l]]).slice(0, 3), game = G;
+  $('#sign').innerHTML = `<div><b>${glyph(l)}</b></div><div class="words">${three.map(w => pic(w[0])).join('')}</div>`;
+  const turn = G.turn = {}, end = `They ${l === 'x' ? 'end' : 'start'} with ${sayLetter(l)}!`;
+  G.say = `${three.map(w => cap(w[1])).join('. ')}. ${end}`;
+  // Each picture hops when its word is said.
+  (function next(i) {
+    if (G !== game || G.turn !== turn) return;
+    if (i === 3) { speak(end); return; }
+    $('#sign').querySelectorAll('.words span')[i].classList.add('hop');
+    speak(cap(three[i][1]) + '!', 0.85, () => next(i + 1));
+  })(0);
+}
+
+/* ════════════════════════════════════════════
+   CATCH and WHICH LETTER? — one question for each letter of the pond
+════════════════════════════════════════════ */
+function startGame(mode) {
+  show('play');
+  // Letters the child knows least come first.
+  const list = shuffle([...PONDS[pond]]).sort((a, b) => known[a] - known[b]).slice(0, 5);
+  G = { mode, list: shuffle(list), at: 0, busy: false, say: '' };
+  question();
+}
+function question() {
+  gen++;
+  const l = G.list[G.at];
+  Object.assign(G, { l, tries: 0, busy: false });
+  $('#score').textContent = `🎣 ${G.at} / ${G.list.length}`;
+  mood('');
+  if (G.mode === 'catch') askCatch(l); else askLetter(l);
+  speak(G.say);
+}
+function askCatch(l) {
+  const words = shuffle([...WORDS[l]]), model = words.shift(), good = words.slice(0, 3), used = new Set([model[0], ...good.map(w => w[0])]);
+  const others = [];
+  for (const w of shuffle([...ALL])) {
+    if (others.length + good.length === 6) break;
+    if (!maybe(w[1], l) && !used.has(w[0])) { used.add(w[0]); others.push(w); }
+  }
+  Object.assign(G, { left: good.length, caught: [] });
+  const how = l === 'x' ? 'end' : 'start';
+  G.say = `${cap(model[1])} ${how}s with ${sayLetter(l)}. Catch what ${how}s like ${model[1]}!`;
+  G.short = `What ${how}s like ${model[1]}?`;
+  $('#sign').innerHTML = `<div>${pic(model[0])}<b>${glyph(l)}</b></div><div id="got"></div>`;
+  paintGot();
+  $('#water').className = 'swim';
+  $('#water').innerHTML = shuffle([...good, ...others]).map(([p, w], i) => `<div class="cell"><button class="bub" data-w="${w}" aria-label="${w}" style="--d:${i % 2 ? '-' : ''}min(3.5vw, 26px);animation-delay:-${i * .9}s">${pic(p)}</button></div>`).join('');
+}
+function paintGot() { $('#got').innerHTML = G.caught.length ? G.caught.map(pic).join('') : '🎣'; }
+function askLetter(l) {
+  const [p, w] = pickOne(WORDS[l]), how = l === 'x' ? 'end' : 'start';
+  G.word = w;
+  // The other letters: not the same sound, and for x, not a letter of the word.
+  const others = shuffle([...new Set([...PONDS[pond], ...Object.keys(WORDS)])].filter(o => soundOf(o) !== soundOf(l) && !maybe(w, o) && !(l === 'x' && w.includes(o))).slice(0, 7)).slice(0, 2);
+  G.say = `${cap(w)}! What does ${w} ${how} with?`;
+  $('#sign').innerHTML = `<div style="font-size:min(6rem,15vh,24vw)">${pic(p)}</div>${l === 'x' ? '… <b>?</b>' : '<b>?</b> …'}`;
+  $('#water').className = 'pads';
+  $('#water').innerHTML = shuffle([l, ...others]).map(o => `<button class="pad" data-l="${o}" aria-label="${o}">${glyph(o)}</button>`).join('');
+}
+function miss(el, text) {
+  if (el.classList.contains('dim')) return;
+  G.tries++;
+  el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
+  setTimeout(() => el.classList.add('dim'), 450);
+  soundSoft(); mood('sad');
+  if (G.tries >= 2) document.querySelectorAll(G.mode === 'catch' ? '.bub' : '.pad').forEach(x => {
+    if (G.mode === 'catch' ? fits(x.dataset.w, G.l) : x.dataset.l === G.l) x.classList.add('hint');
+  });
+  speak(text, 0.9, () => { if (G && !G.busy) mood(''); });
+}
+function right(text) {
+  G.busy = true; G.at++;
+  known[G.l] = G.tries ? 0 : known[G.l] + 1; save();
+  $('#score').textContent = `🎣 ${G.at} / ${G.list.length}`;
+  mood('yay'); soundCorrect();
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    later(() => { if (G.at < G.list.length) question(); else finish(); }, 700);
+  };
+  later(() => speak(text, 0.9, go), 350);
+  later(go, 11000);   // backstop in case the voice stalls
+}
+function finish() {
+  const fresh = SEA.map((_, i) => i).filter(i => !tank.includes(i));
+  const f = pickOne(fresh.length ? fresh : SEA.map((_, i) => i)), [emoji, name] = SEA[f];
+  tank.push(f);
+  // The next letters come when the child knows these: two right answers in a row for each.
+  const ready = [...PONDS[pond]].every(l => known[l] >= 2), next = (pond + 1) % PONDS.length;
+  if (ready) pond = next;
+  save(); show('end');
+  $('#endPic').textContent = emoji;
+  $('#endTitle').textContent = `${name}!`;
+  $('#againBtn').textContent = ready ? '🎣 New letters' : '🎣 Play again';
+  paintTank($('#tankEnd'));
+  soundWin(); confetti();
+  later(() => speak(`Hooray! ${name} swims in your aquarium!${ready ? ' You know these sounds! Here come new letters!' : ''}`), 500);
+}
+$('#water').addEventListener('click', e => {
+  const b = e.target.closest('.bub, .pad');
+  if (!b || !G || G.busy) return;
+  if (G.mode === 'listen') { soundPlop(); meet(b.dataset.l); return; }
+  if (G.mode === 'letter') {
+    if (b.dataset.l !== G.l) { miss(b, `Try again! ${G.say}`); return; }
+    document.querySelectorAll('.pad').forEach(p => p.classList.remove('hint'));
+    b.classList.add('good');
+    right(`Yes! ${cap(G.word)} ${G.l === 'x' ? 'ends' : 'starts'} with ${sayLetter(G.l)}!`);
+    return;
+  }
+  const w = b.dataset.w;
+  if (b.classList.contains('caught')) return;
+  if (!fits(w, G.l)) { miss(b, `${cap(w)}! Try again! ${G.short}`); return; }
+  b.classList.remove('hint'); b.classList.add('caught'); b.disabled = true;
+  G.caught.push(b.querySelector('.pic').innerHTML); G.left--; paintGot(); soundPlop();
+  if (G.left) speak(`${cap(w)}!`); else right(`${cap(w)}! You got them all! They ${G.l === 'x' ? 'end' : 'start'} with ${sayLetter(G.l)}!`);
+});
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS
+════════════════════════════════════════════ */
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+$('.front').innerHTML = $('#kitty').innerHTML = KITTY;
+paintTank($('#tankHome')); paintPond();
+</script>
+</body>
+</html>
