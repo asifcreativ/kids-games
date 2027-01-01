@@ -17,18 +17,17 @@ Simple learning games for young children: letters, numbers, words and more. They
 | [🩺 My Body](https://asifcreativ.github.io/kids-games/body-parts.html) | Tap glowing dots to learn body parts |
 | [🤔 Think & Guess](https://asifcreativ.github.io/kids-games/think-guess.html) | Listen to an owl's riddles clue by clue, and win stickers |
 | [🏪 Toy Shop](https://asifcreativ.github.io/kids-games/toy-shop.html) | Count out toys for animal customers, or buy toys with a limited wallet and save the rest in a piggy bank |
-| [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Match big and little letters (A ↔ a), recognise numbers 1–20, and pop the right balloons |
+| [🔍 Spot It!](https://asifcreativ.github.io/kids-games/spot-it.html) | Pop the right letter balloons and match big and little letters (A ↔ a) |
 | [🦸 Super Rescue](https://asifcreativ.github.io/kids-games/super-rescue.html) | Run and jump as a superhero, find numbers and letters, and save the animals |
 | [🏎️ Race Car](https://asifcreativ.github.io/kids-games/race-car.html) | Name the driver, pick a car color, and steer to the right letter or number |
 
 ### Spot It! modes
 
-- **👀 Look:** tap a letter to flip it to its partner ("Big B. Little b."). Tap a number to see its word and a ten-frame ("Thirteen! Ten and three.").
-- **🎈 Pop:** pop every balloon with the letter or number you hear. The target appears on the screen only after the first wrong pop.
-- **🧩 Match:** find the partner letter or the right number among 4 choices. The wrong choices are things that are easy to mix up, like b/d/p/q and 12/15.
-- **🎲 Mystery:** a random card appears with no sound. Your child says it out loud, then taps **Check**. Tap **👍 Got it** or **🔁 Again** (which shows the same card again).
+- **🎈 Pop:** pop every balloon with the letter you hear. The letter appears on the screen only after the first wrong pop.
+- **🐣 Match:** help the hen find her baby, which is the partner letter (B ↔ b). The wrong chicks are letters that are easy to mix up, like b/d/p/q.
+- **👀 Look:** tap a letter to hear it and see its partner.
 
-Practice focuses on lowercase letters and 11–20 by default, and cards your child misses come up more often. Stars (⭐) are saved in the browser.
+Little letters are selected first, and letters your child misses come up more often. Stars (⭐) are saved in the browser.
 
 ## A nicer voice
 
