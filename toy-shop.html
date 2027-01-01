@@ -1,938 +1,659 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Toy Shop — Kids Games</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Toy Shop 🏪</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; --slot: clamp(26px, min(12vw, 5.3vh), 68px); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#bfe6fa, #fdf0d0); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-body{
-  background:linear-gradient(150deg,#fff9e6 0%,#ffe8f0 55%,#e8f4ff 100%);
-  min-height:100svh;
-  font-family:'Segoe UI',Tahoma,sans-serif;
-  user-select:none;
-  -webkit-tap-highlight-color:transparent;
-  overflow:hidden;
-}
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
 
-a#back{
-  position:fixed;top:14px;left:14px;
-  background:#fff;border:1.5px solid rgba(0,0,0,.1);
-  box-shadow:0 2px 12px rgba(0,0,0,.12);
-  border-radius:50px;padding:8px 18px;
-  color:#475569;font-weight:800;font-size:.82rem;
-  text-decoration:none;z-index:300;
-}
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .front { width: min(300px, 62vw, 34vh); margin: 0 auto 6px; }
+    .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+    .size { background: #fff; border: 4px solid #fff; border-radius: 22px; padding: 8px 22px; font-weight: 900; font-size: 1.05rem; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+    .size b { display: block; font: 700 1.5rem/1.2 var(--glyph); }
+    .size[aria-pressed="true"] { background: #534ab7; border-color: #ffd75e; color: #fff; }
+    .mode { flex: 1 1 130px; max-width: 250px; border-radius: 28px; padding: 14px 10px 16px; font-weight: 900; font-size: 1.3rem; background: #ffd9b0; box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .mode:last-child { background: #cdeed3; }
+    .mode:active { transform: translateY(4px); }
+    .mode i { display: block; width: min(110px, 20vh); height: min(110px, 20vh); margin: 0 auto 6px; }
+    .big-btn { padding: 14px 30px; border-radius: 50px; font-weight: 900; font-size: 1.3rem; color: #173404; background: #97d459; box-shadow: 0 6px 0 #5d9127; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    #endPic { width: min(200px, 40vh); margin: 0 auto; }
+    #endText { font-weight: 800; font-size: 1.25rem; margin-top: 8px; }
+    #endToys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px auto; max-width: 420px; }
+    #endToys i { width: 48px; height: 48px; }
 
-/* ─── SCREENS ─────────────────────────────── */
-.screen{display:none;}
-.screen.active{display:flex;flex-direction:column;align-items:center;min-height:100svh;}
+    /* ── Shop ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff8ec; padding-bottom: env(safe-area-inset-bottom); }
+    .hud { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 8px; background: #bfe6fa; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #shop { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #fdebc8 radial-gradient(#f7ddab 3px, transparent 4px) 0 0 / 34px 34px; }
+    .awning { flex: none; height: 30px; background: repeat-x 50% 0 / 88px 30px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 30'%3E%3Cpath d='M0 0h44v14a22 15 0 0 1-44 0z' fill='%23e24b4a'/%3E%3Cpath d='M44 0h44v14a22 15 0 0 1-44 0z' fill='%23fff'/%3E%3C/svg%3E"); filter: drop-shadow(0 3px 2px rgba(0,0,0,.15)); z-index: 3; }
+    #wall { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(560px, 80%); display: none; justify-content: space-around; border-bottom: 12px solid #c98a4b; border-radius: 0 0 6px 6px; padding: 0 20px; }
+    #wall i { width: 62px; height: 62px; }
+    @media (min-height: 760px) and (min-width: 700px) { #wall { display: flex; } }
+    .floor { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .visitor { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 8px 12px 0; }
+    #who { height: min(100%, 300px); aspect-ratio: 1; min-width: 0; max-width: 48%; flex: none; transition: transform .9s ease-out; }
+    #who svg { position: relative; top: 5%; }
+    #who.away { transform: translateX(-110vw); transition-timing-function: ease-in; }
+    #who.start { transform: translateX(110vw); transition: none; }
+    #who.happy svg { animation: hop .35s ease-in-out 6 alternate; }
+    #who.no svg { animation: shake .5s ease; }
+    @keyframes hop { to { transform: translateY(-14px); } }
+    @keyframes shake { 20%, 60% { transform: rotate(-5deg); } 40%, 80% { transform: rotate(5deg); } }
+    #bubble { align-self: flex-end; margin-bottom: min(14vw, 90px); position: relative; background: #fff; border-radius: 24px; padding: 10px 16px; font-weight: 900; font-size: clamp(1rem, 4.4vw, 1.5rem); line-height: 1.15; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: opacity .25s; }
+    #bubble::before { content: ''; position: absolute; left: -12px; bottom: 22px; border: 9px solid transparent; border-right: 14px solid #fff; border-left: 0; }
+    #bubble.off { opacity: 0; }
+    #bubble .num { display: inline-flex; align-items: center; gap: 8px; }
+    #bubble .num b { font: 700 2.2em/1 var(--glyph); color: #d6332f; }
+    #bubble .num i { width: 1.9em; height: 1.9em; }
 
-/* ══════════════════════════════════════════════
-   WELCOME SCREEN
-══════════════════════════════════════════════ */
-#s-welcome{
-  justify-content:center;
-  gap:28px;padding:40px 24px;
-  text-align:center;
-}
+    .counter { flex: none; background: #c98a4b; border-top: 12px solid #e3aa6b; padding: 10px 12px 12px; display: flex; justify-content: center; align-items: center; }
+    #box { background: #fff6df; border: 4px solid #a86a33; border-radius: 20px; padding: 8px 12px 10px; max-width: 100%; transition: box-shadow .15s; }
+    #box.over { box-shadow: 0 0 0 7px #ffe27a; }
+    .box-top { display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 900; font-size: 1.05rem; min-height: 36px; white-space: nowrap; }
+    .box-top b { font: 700 1.9rem/1 var(--glyph); min-width: 1.3em; }
+    .frames { display: flex; flex-direction: column; gap: 9px; align-items: center; }
+    .frame { display: grid; grid-template-columns: repeat(5, var(--slot)); gap: 4px; padding: 4px; border-radius: 12px; background: #ecd6a8; }
+    .slot { width: var(--slot); height: var(--slot); border-radius: 9px; background: #fffdf5; padding: 2px; display: block; }
+    .crate { background: #e59a1c; cursor: pointer; }
+    .crate .slot { background: #fff0c2; }
+    .new { animation: pop .3s ease; }
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.15); } }
+    #pile { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-content: center; width: calc(var(--slot) * 5 + 40px); min-height: calc(var(--slot) * 2 + 12px); }
+    #pile.pay { min-height: calc(var(--slot) * 3); }
+    .coin { border-radius: 50%; font: 700 1.15rem/1 var(--glyph); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+    .c1 { background: #e8a06a; border: 3px solid #b76a35; color: #4b2408; }
+    .c5 { background: #e3e8ef; border: 3px solid #95a0b2; color: #263042; }
+    .c10 { background: #ffd75e; border: 3px solid #cf9420; color: #563a00; }
+    #pile .coin { width: var(--slot); height: var(--slot); padding: 0; }
+    #gift { width: calc(var(--slot) * 3.2); height: calc(var(--slot) * 3.2); margin: 0 auto; animation: pop .5s ease; }
 
-#s-welcome h1{
-  font-size:clamp(2rem,8vw,3.4rem);
-  font-weight:900;color:#1e293b;
-  line-height:1.1;
-}
-#s-welcome .sub{font-size:1rem;color:#64748b;font-weight:700;}
+    /* ── Bottom tray ── */
+    .tray { flex: none; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 10px 10px 16px; }
+    #goods { display: flex; gap: 10px; justify-content: center; width: 100%; max-width: 640px; }
+    .good { flex: 1 1 0; min-width: 0; max-width: 130px; height: 88px; border-radius: 20px; background: #fff; border: 3px solid #f3c552; box-shadow: 0 5px 0 #d9a83a; padding: 5px; font-weight: 900; font-size: .88rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; position: relative; }
+    .good:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9a83a; }
+    .good i { flex: 1; min-height: 0; aspect-ratio: 1; }
+    .good.ten { background: #ffe9ae; border-color: #e59a1c; }
+    .good.ten i { aspect-ratio: auto; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, 1fr); gap: 2px; width: 88%; }
+    .price { position: absolute; top: -9px; right: -5px; background: #1d9e75; color: #fff; border-radius: 12px; padding: 1px 9px; font: 700 1.25rem/1.35 var(--glyph); }
+    .good.cash { border: 0; background: none; box-shadow: none; height: 88px; }
+    .good.cash .coin { font-size: 1.7rem; height: 100%; aspect-ratio: 1; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+    .good.cash .c1 { height: 78%; } .good.cash .c5 { height: 88%; }
+    #giveBtn { min-width: 200px; white-space: nowrap; }
+    #giveBtn.ready { animation: nudge .5s ease-in-out infinite alternate; }
+    @keyframes nudge { to { transform: scale(1.05); } }
+    #ghost { position: fixed; left: 0; top: 0; width: 70px; height: 70px; z-index: 5000; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.25)); }
 
-.mode-cards{
-  display:flex;flex-direction:column;gap:18px;
-  width:100%;max-width:420px;
-}
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
-.mode-card{
-  border-radius:24px;padding:22px 28px;cursor:pointer;
-  text-align:left;border:none;outline:none;
-  transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;
-  box-shadow:0 6px 24px rgba(0,0,0,.13);
-}
-.mode-card:active{transform:scale(.97);}
-.mode-card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.18);}
-
-.mode-card .mc-em{font-size:2.4rem;margin-bottom:8px;display:block;}
-.mode-card .mc-title{font-size:1.25rem;font-weight:900;color:#fff;margin-bottom:4px;}
-.mode-card .mc-desc{font-size:.84rem;color:rgba(255,255,255,.85);font-weight:700;line-height:1.4;}
-
-#mc-shop{background:linear-gradient(135deg,#f7971e,#ffd200);}
-#mc-buy {background:linear-gradient(135deg,#667eea,#764ba2);}
-
-/* ══════════════════════════════════════════════
-   SHOPKEEPER SCREEN
-══════════════════════════════════════════════ */
-#s-shopkeeper{
-  flex-direction:row;
-  align-items:stretch;
-  height:100svh;
-  overflow:hidden;
-}
-
-/* Left inventory panel */
-#inv-panel{
-  width:100px;min-width:80px;
-  background:linear-gradient(180deg,#fff9e6,#ffefc7);
-  border-right:2px solid #ffd166;
-  display:flex;flex-direction:column;
-  align-items:center;
-  padding:56px 8px 16px;
-  gap:10px;
-  overflow-y:auto;
-  flex-shrink:0;
-}
-#inv-panel h2{
-  font-size:.62rem;font-weight:900;color:#92400e;
-  letter-spacing:.5px;text-transform:uppercase;
-  writing-mode:vertical-rl;
-  transform:rotate(180deg);
-  position:absolute;left:38px;top:62px;
-}
-
-/* Right order area */
-#order-area{
-  flex:1;
-  display:flex;flex-direction:column;
-  align-items:center;
-  padding:56px 12px 16px;
-  gap:14px;
-  overflow-y:auto;
-}
-
-#shop-title{
-  font-size:1rem;font-weight:900;color:#1e293b;
-  text-align:center;
-}
-#shop-progress{
-  font-size:.78rem;font-weight:700;color:#64748b;
-  text-align:center;min-height:1.1em;
-}
-
-.orders-grid{
-  display:flex;flex-direction:column;
-  gap:12px;width:100%;max-width:460px;
-}
-
-/* Inventory tile */
-.inv-tile{
-  width:68px;height:68px;
-  border-radius:16px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  cursor:grab;
-  box-shadow:0 3px 10px rgba(0,0,0,.15);
-  font-size:1.9rem;
-  position:relative;
-  flex-shrink:0;
-  transition:transform .12s;
-  touch-action:none;
-}
-.inv-tile:active{cursor:grabbing;transform:scale(.92);}
-.inv-tile .tile-label{
-  font-size:.5rem;font-weight:900;color:#fff;
-  text-transform:uppercase;letter-spacing:.4px;margin-top:1px;
-}
-.inv-tile.exhausted{opacity:.35;pointer-events:none;}
-
-/* Order box */
-.order-box{
-  background:#fff;
-  border-radius:20px;
-  padding:12px 14px;
-  box-shadow:0 4px 18px rgba(0,0,0,.1);
-  border:2.5px solid transparent;
-}
-.order-box.complete{
-  border-color:#4ade80;
-  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
-}
-
-.ob-header{
-  display:flex;align-items:center;gap:8px;margin-bottom:10px;
-}
-.ob-emoji{font-size:1.5rem;}
-.ob-text{font-size:.82rem;font-weight:900;color:#1e293b;}
-.ob-num{
-  margin-left:auto;
-  font-size:1.4rem;font-weight:900;
-  color:#f59e0b;
-  min-width:1.8em;text-align:right;
-  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
-}
-.ob-num.pop{transform:scale(1.5);}
-
-.ob-slots{
-  display:flex;flex-wrap:wrap;gap:7px;
-}
-
-.ob-slot{
-  width:48px;height:48px;
-  border-radius:12px;
-  border:2.5px dashed #d1d5db;
-  display:flex;align-items:center;justify-content:center;
-  font-size:1.6rem;
-  background:#f8fafc;
-  transition:background .2s,border-color .2s,transform .15s;
-}
-.ob-slot.filled{
-  background:#fff;
-  border-color:transparent;
-  box-shadow:0 2px 8px rgba(0,0,0,.12);
-}
-.ob-slot.filled.bounce{animation:slotBounce .35s cubic-bezier(.34,1.56,.64,1);}
-.ob-slot.target{border-color:#a855f7;background:#faf0ff;}
-
-@keyframes slotBounce{
-  0%{transform:scale(.6);}
-  60%{transform:scale(1.18);}
-  100%{transform:scale(1);}
-}
-
-.shop-done-btn{
-  margin-top:8px;
-  padding:14px 40px;
-  border-radius:50px;
-  border:none;cursor:pointer;
-  font-size:1rem;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,#4ade80,#16a34a);
-  box-shadow:0 4px 16px rgba(74,222,128,.45);
-  transition:transform .15s,opacity .15s;
-  display:none;
-}
-.shop-done-btn.visible{display:block;}
-.shop-done-btn:active{transform:scale(.96);}
-
-/* ══════════════════════════════════════════════
-   BUYER SCREEN
-══════════════════════════════════════════════ */
-#s-buyer{
-  flex-direction:row;
-  align-items:stretch;
-  height:100svh;
-  overflow:hidden;
-}
-
-/* Left shelf */
-#shelf-panel{
-  flex:1;
-  background:linear-gradient(180deg,#e8f4ff,#d4eaff);
-  border-right:2px solid #93c5fd;
-  display:flex;flex-direction:column;
-  padding:56px 10px 16px;
-  gap:16px;
-  overflow-y:auto;
-}
-
-#shelf-title{
-  font-size:.9rem;font-weight:900;color:#1e3a5f;
-  text-align:center;
-}
-
-.shelf-item{
-  background:#fff;
-  border-radius:18px;
-  padding:12px 10px;
-  box-shadow:0 3px 12px rgba(0,0,0,.1);
-  text-align:center;
-}
-.shelf-item .si-emoji{font-size:2rem;}
-.shelf-item .si-name{font-size:.7rem;font-weight:900;color:#1e293b;margin:4px 0 2px;}
-.shelf-item .si-count{
-  font-size:1.2rem;font-weight:900;color:#f59e0b;
-  min-height:1.5em;
-}
-.shelf-item .si-eq{
-  font-size:.65rem;font-weight:700;color:#94a3b8;
-  min-height:1em;
-  transition:opacity .2s;
-}
-.shelf-item .si-eq.flash{color:#ef4444;font-weight:900;font-size:.75rem;}
-
-.shelf-grab-btn{
-  width:100%;margin-top:6px;
-  padding:8px 0;border-radius:50px;
-  border:none;cursor:pointer;
-  font-size:.78rem;font-weight:900;color:#fff;
-  transition:transform .12s,opacity .15s;
-  box-shadow:0 2px 8px rgba(0,0,0,.15);
-}
-.shelf-grab-btn:active{transform:scale(.94);}
-.shelf-grab-btn.empty{opacity:.3;pointer-events:none;}
-
-/* Right cart */
-#cart-panel{
-  width:140px;min-width:120px;
-  background:linear-gradient(180deg,#fff9e6,#ffefc7);
-  border-left:2px solid #ffd166;
-  display:flex;flex-direction:column;
-  padding:56px 8px 16px;
-  gap:8px;
-  overflow-y:auto;
-  flex-shrink:0;
-  align-items:center;
-}
-
-#cart-title{font-size:.65rem;font-weight:900;color:#92400e;letter-spacing:.4px;text-transform:uppercase;}
-
-#cart-total{
-  font-size:2.2rem;font-weight:900;
-  color:#1e293b;text-align:center;
-  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
-}
-#cart-total.pop{animation:totalPop .32s cubic-bezier(.34,1.56,.64,1);}
-@keyframes totalPop{0%{transform:scale(1);}50%{transform:scale(1.38);}100%{transform:scale(1);}}
-
-#cart-label{font-size:.7rem;font-weight:700;color:#92400e;text-align:center;}
-
-#cart-items{
-  width:100%;
-  display:flex;flex-direction:column;gap:5px;
-  margin-top:4px;
-}
-.cart-row{
-  background:#fff;
-  border-radius:12px;padding:6px 8px;
-  display:flex;align-items:center;justify-content:space-between;
-  box-shadow:0 2px 6px rgba(0,0,0,.09);
-  animation:cartIn .28s cubic-bezier(.34,1.56,.64,1);
-  font-size:.8rem;font-weight:900;color:#1e293b;
-}
-@keyframes cartIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
-.cart-row .cr-em{font-size:1.1rem;}
-.cart-row .cr-ct{color:#f59e0b;}
-
-#pay-btn{
-  margin-top:auto;
-  width:100%;padding:12px 0;
-  border-radius:50px;border:none;cursor:pointer;
-  font-size:.85rem;font-weight:900;color:#fff;
-  background:linear-gradient(135deg,#667eea,#764ba2);
-  box-shadow:0 4px 14px rgba(102,126,234,.5);
-  transition:transform .15s,opacity .15s;
-}
-#pay-btn:active{transform:scale(.95);}
-#pay-btn:disabled{opacity:.3;pointer-events:none;}
-
-/* ══════════════════════════════════════════════
-   END SCREEN
-══════════════════════════════════════════════ */
-#s-end{
-  justify-content:center;gap:22px;
-  text-align:center;padding:40px 24px;
-}
-#s-end .end-em{font-size:5rem;line-height:1;}
-#s-end h2{font-size:1.8rem;font-weight:900;color:#1e293b;}
-#s-end .end-sub{font-size:1rem;color:#64748b;font-weight:700;}
-#s-end .end-score{
-  font-size:3rem;font-weight:900;color:#f59e0b;
-  background:#fff;border-radius:24px;
-  padding:18px 48px;
-  box-shadow:0 6px 24px rgba(0,0,0,.12);
-}
-#s-end .end-msg{font-size:1rem;font-weight:700;color:#475569;max-width:300px;}
-
-.end-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
-.end-btn{
-  padding:14px 32px;border-radius:50px;
-  border:none;cursor:pointer;
-  font-size:.95rem;font-weight:900;color:#fff;
-  box-shadow:0 4px 16px rgba(0,0,0,.2);
-  transition:transform .15s;
-}
-.end-btn:active{transform:scale(.96);}
-#btn-play-again{background:linear-gradient(135deg,#f7971e,#ffd200);}
-#btn-switch    {background:linear-gradient(135deg,#667eea,#764ba2);}
-#btn-home      {background:linear-gradient(135deg,#4ade80,#16a34a);}
-
-/* ─── Floating drag clone ────────────────── */
-#drag-clone{
-  position:fixed;pointer-events:none;z-index:500;
-  font-size:1.9rem;
-  transform:translate(-50%,-50%) scale(1.15);
-  opacity:.9;
-  display:none;
-}
-
-/* ─── Sparkles ────────────────────────────── */
-.spark{
-  position:fixed;pointer-events:none;
-  font-size:1.3rem;z-index:999;
-  animation:fly .65s ease-out forwards;
-}
-@keyframes fly{
-  from{opacity:1;transform:translate(0,0) scale(1.2);}
-  to  {opacity:0;transform:translate(calc(var(--tx)*1px),calc(var(--ty)*1px)) scale(.1);}
-}
-
-/* ─── Number pop overlay ─────────────────── */
-.num-pop{
-  position:fixed;pointer-events:none;z-index:600;
-  font-size:3.5rem;font-weight:900;color:#fff;
-  text-shadow:0 2px 12px rgba(0,0,0,.3);
-  animation:numFly .8s ease-out forwards;
-}
-@keyframes numFly{
-  0%  {opacity:1;transform:translate(-50%,-50%) scale(.4);}
-  40% {opacity:1;transform:translate(-50%,-70%) scale(1.2);}
-  100%{opacity:0;transform:translate(-50%,-130%) scale(.8);}
-}
-
-/* ─── Equation flash ─────────────────────── */
-.eq-flash{
-  position:fixed;pointer-events:none;z-index:600;
-  font-size:1.5rem;font-weight:900;color:#ef4444;
-  text-shadow:0 2px 8px rgba(0,0,0,.2);
-  animation:eqFly .9s ease-out forwards;
-  white-space:nowrap;
-}
-@keyframes eqFly{
-  0%  {opacity:1;transform:translate(-50%,-50%) scale(.6);}
-  35% {opacity:1;transform:translate(-50%,-80%) scale(1.1);}
-  100%{opacity:0;transform:translate(-50%,-130%) scale(.8);}
-}
-</style>
+    /* Wide screens: customer on the left, box on the right. */
+    @media (min-aspect-ratio: 1/1) {
+      :root { --slot: clamp(24px, min(4.3vw, 9vh), 58px); }
+      .floor { flex-direction: row; }
+      .visitor { flex: 1 1 36%; flex-direction: column; align-items: center; justify-content: flex-end; }
+      .visitor #bubble { margin-bottom: 0; order: -1; align-self: center; font-size: clamp(1rem, 2.2vw, 1.6rem); margin-top: auto; }
+      #bubble::before { left: 50%; bottom: -20px; border: 9px solid transparent; border-top: 14px solid #fff; border-bottom: 0; bottom: -13px; }
+      #who { max-width: 100%; height: auto; flex: 0 1 300px; min-height: 0; }
+      .counter { flex: 0 1 auto; align-self: flex-end; min-height: 56%; border-left: 8px solid #e3aa6b; border-radius: 24px 0 0 0; padding: 10px 20px; }
+      .frames { flex-direction: row; }
+      #pile, #pile.pay { width: calc(var(--slot) * 7.6); min-height: calc(var(--slot) * 2.3); }
+      .tray { flex-direction: row; justify-content: center; }
+      #goods { width: auto; flex: 0 1 560px; }
+    }
+    @media (max-height: 480px) {
+      .hud { padding: 6px 12px 5px; }
+      .back-hub { top: 9px; }
+      .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      .awning { height: 20px; background-size: 59px 20px; }
+      .tray { padding: 8px 10px 12px; }
+      .good { height: 68px; font-size: .75rem; } .good.cash { height: 66px; }
+      .big-btn { padding: 10px 22px; font-size: 1.1rem; } #giveBtn { min-width: 130px; }
+      .box-top { min-height: 28px; } .box-top b { font-size: 1.5rem; }
+      .counter { border-top-width: 8px; padding: 6px 14px; } #box { padding: 4px 10px 8px; }
+      .screen { padding-top: 48px; } .front { display: none; } .row { margin: 10px 0; }
+      #bubble { padding: 4px 14px; }
+    }
+    @media (max-width: 400px) {
+      .back-hub { padding: 8px 11px; }
+      #goods { gap: 7px; } .good { font-size: .76rem; }
+      .pill { padding: 7px 10px; font-size: .9rem; } .icon-btn { width: 38px; height: 38px; }
+    }
+    /* Small upright phones: leave room for the customer and the order. */
+    @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+      :root { --slot: 25px; }
+      .awning { height: 20px; background-size: 59px 20px; }
+      .counter { border-top-width: 8px; padding: 6px 10px 8px; } #box { padding: 3px 10px 7px; }
+      .box-top { min-height: 28px; } .box-top b { font-size: 1.5rem; }
+      .frames { gap: 5px; }
+      .tray { gap: 8px; padding: 10px 10px 12px; }
+      .good { height: 70px; } .good.cash { height: 66px; }
+      .big-btn { padding: 8px 26px; }
+      #bubble { margin-bottom: 20px; padding: 6px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #who, #who.start, #who.away { transition: none; }
+      #who svg, .new, #gift, #giveBtn.ready { animation: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-<a id="back" href="index.html">← All Games</a>
-<div id="drag-clone"></div>
+<a href="index.html" class="back-hub">← All Games</a>
 
-<!-- ══════════════════════════════════════════
-     WELCOME
-══════════════════════════════════════════ -->
-<div id="s-welcome" class="screen active">
-  <div style="font-size:4rem">🏪</div>
+<section class="screen" id="welcome">
+  <div class="front" id="front"></div>
   <h1>Toy Shop</h1>
-  <p class="sub">Fill boxes · Buy toys · Count the cost!</p>
-  <div class="mode-cards">
-    <button class="mode-card" id="mc-shop" onclick="startShopkeeper()">
-      <span class="mc-em">📦</span>
-      <div class="mc-title">Shopkeeper</div>
-      <div class="mc-desc">Fill the order boxes with the right number of toys!</div>
-    </button>
-    <button class="mode-card" id="mc-buy" onclick="startBuyer()">
-      <span class="mc-em">🛒</span>
-      <div class="mc-title">Buyer</div>
-      <div class="mc-desc">Shop for toys, fill your cart, and see how much it costs!</div>
-    </button>
+  <div class="row" role="group" aria-label="How big are the numbers">
+    <button class="size" data-size="easy"><b>1 – 10</b>Easy</button>
+    <button class="size" data-size="big"><b>11 – 20</b>Big</button>
   </div>
-</div>
+  <div class="row">
+    <button class="mode" id="goShop"><i id="picShop"></i>Shopkeeper</button>
+    <button class="mode" id="goBuy"><i id="picBuy"></i>Buyer</button>
+  </div>
+</section>
 
-<!-- ══════════════════════════════════════════
-     SHOPKEEPER
-══════════════════════════════════════════ -->
-<div id="s-shopkeeper" class="screen">
-  <div id="inv-panel">
-    <h2>Toys</h2>
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the shop door">🏪</button>
   </div>
-  <div id="order-area">
-    <div id="shop-title">📦 Fill the Order Boxes!</div>
-    <div id="shop-progress"></div>
-    <div class="orders-grid" id="orders-grid"></div>
-    <button class="shop-done-btn" id="shop-done-btn" onclick="endShopkeeper()">All Done! 🎉</button>
+  <div id="shop">
+    <div class="awning"></div><div id="wall"></div>
+    <div class="floor">
+      <div class="visitor"><div id="who"></div><div id="bubble"></div></div>
+      <div class="counter"><div id="box"></div></div>
+    </div>
   </div>
-</div>
+  <div class="tray"><div id="goods"></div><button class="big-btn" id="giveBtn"></button></div>
+</section>
 
-<!-- ══════════════════════════════════════════
-     BUYER
-══════════════════════════════════════════ -->
-<div id="s-buyer" class="screen">
-  <div id="shelf-panel">
-    <div id="shelf-title">🏪 Choose Your Toys!</div>
-  </div>
-  <div id="cart-panel">
-    <div id="cart-title">🛒 Cart</div>
-    <div id="cart-total">$0</div>
-    <div id="cart-label">total</div>
-    <div id="cart-items"></div>
-    <button id="pay-btn" disabled onclick="endBuyer()">Pay Now 💳</button>
-  </div>
-</div>
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <p id="endText"></p>
+  <div id="endToys"></div>
+  <div class="row"><button class="big-btn" id="againBtn">Play again</button><button class="big-btn alt" id="switchBtn"></button><button class="big-btn alt" id="doorBtn">🏪 Shop door</button></div>
+</section>
 
-<!-- ══════════════════════════════════════════
-     END
-══════════════════════════════════════════ -->
-<div id="s-end" class="screen">
-  <div class="end-em" id="end-em">🎉</div>
-  <h2 id="end-title">Amazing!</h2>
-  <div class="end-sub" id="end-sub"></div>
-  <div class="end-score" id="end-score"></div>
-  <div class="end-msg"  id="end-msg"></div>
-  <div class="end-btns">
-    <button class="end-btn" id="btn-play-again" onclick="replayMode()">Play Again 🔄</button>
-    <button class="end-btn" id="btn-switch"     onclick="switchMode()">Switch Mode</button>
-    <button class="end-btn" id="btn-home"       onclick="show('s-welcome')">Home 🏠</button>
-  </div>
-</div>
+<div id="ghost" hidden></div>
 
 <script>
-// ══════════════════════════════════════════════
-//  DATA
-// ══════════════════════════════════════════════
+/* ════════════════════════════════════════════
+   ART — inline SVG, no image files
+════════════════════════════════════════════ */
+const face = (y, gap = 11) => `<circle cx="${50 - gap}" cy="${y}" r="4" fill="#2c2c2c"/><circle cx="${50 + gap}" cy="${y}" r="4" fill="#2c2c2c"/>`;
+const ANIMALS = {
+  puppy: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 82 Q92 78 88 60" fill="none" stroke="#d99a5b" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="80" rx="27" ry="19" fill="#d99a5b"/><ellipse cx="50" cy="84" rx="14" ry="13" fill="#f6dfc2"/><circle cx="50" cy="43" r="28" fill="#e9b277"/>
+    <ellipse cx="23" cy="45" rx="10" ry="22" fill="#9c6b3f"/><ellipse cx="77" cy="45" rx="10" ry="22" fill="#9c6b3f"/>${face(40)}
+    <ellipse cx="50" cy="52" rx="13" ry="10" fill="#f6dfc2"/><ellipse cx="50" cy="48" rx="6" ry="4" fill="#2c2c2c"/><path d="M44 56 q6 6 12 0" fill="none" stroke="#2c2c2c" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="36" cy="96" rx="9" ry="4" fill="#e9b277"/><ellipse cx="64" cy="96" rx="9" ry="4" fill="#e9b277"/></svg>`,
+  kitten: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 84 Q98 84 88 56" fill="none" stroke="#8d97a8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M25 32 L24 6 L46 20Z M75 32 L76 6 L54 20Z" fill="#a9b3c3"/><path d="M29 24 L29 13 L39 20Z M71 24 L71 13 L61 20Z" fill="#f4c0d1"/>
+    <ellipse cx="50" cy="80" rx="25" ry="19" fill="#a9b3c3"/><ellipse cx="50" cy="84" rx="12" ry="13" fill="#fff"/><circle cx="50" cy="43" r="28" fill="#a9b3c3"/>
+    <path d="M44 16v10M50 15v12M56 16v10" stroke="#7b8596" stroke-width="3" stroke-linecap="round"/>${face(42)}
+    <path d="M46 50h8l-4 5z" fill="#ed93b1"/><path d="M42 58 q4 4 8 -2 q4 6 8 2" fill="none" stroke="#2c2c2c" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M30 51l-14-3M30 56l-14 2M70 51l14-3M70 56l14 2" stroke="#6b7485" stroke-width="2" stroke-linecap="round"/></svg>`,
+  elephant: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="27" y="78" width="15" height="20" rx="6" fill="#8fa7c9"/><rect x="58" y="78" width="15" height="20" rx="6" fill="#8fa7c9"/>
+    <ellipse cx="50" cy="74" rx="29" ry="19" fill="#9fb6d6"/><ellipse cx="18" cy="42" rx="17" ry="23" fill="#8fa7c9"/><ellipse cx="82" cy="42" rx="17" ry="23" fill="#8fa7c9"/>
+    <ellipse cx="18" cy="43" rx="10" ry="15" fill="#f4c0d1"/><ellipse cx="82" cy="43" rx="10" ry="15" fill="#f4c0d1"/><circle cx="50" cy="40" r="27" fill="#a9c0e0"/>${face(37)}
+    <path d="M50 46 Q50 72 64 72 Q71 71 70 64" fill="none" stroke="#8fa7c9" stroke-width="11" stroke-linecap="round"/><circle cx="33" cy="48" r="4" fill="#f4c0d1"/><circle cx="67" cy="48" r="4" fill="#f4c0d1"/></svg>`,
+  dino: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M68 88 Q96 92 95 66 Q86 76 70 70Z" fill="#62b97b"/>
+    <path d="M30 18l8-13 7 11zM46 13l8-13 7 14zM62 18l11-9 2 14z" fill="#f0997b"/><ellipse cx="50" cy="78" rx="25" ry="19" fill="#62b97b"/><ellipse cx="50" cy="82" rx="14" ry="14" fill="#d8f2c8"/>
+    <ellipse cx="50" cy="42" rx="30" ry="28" fill="#78cc8f"/>${face(38)}<circle cx="45" cy="50" r="1.8" fill="#27500a"/><circle cx="55" cy="50" r="1.8" fill="#27500a"/>
+    <path d="M38 56 q12 10 24 0" fill="none" stroke="#27500a" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="50" r="4.5" fill="#f4c0d1"/><circle cx="71" cy="50" r="4.5" fill="#f4c0d1"/>
+    <ellipse cx="37" cy="96" rx="10" ry="4" fill="#4fa368"/><ellipse cx="63" cy="96" rx="10" ry="4" fill="#4fa368"/></svg>`,
+};
+Object.assign(ANIMALS, {
+  bunny: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="37" cy="2" rx="9" ry="23" fill="#f4f1f6"/><ellipse cx="63" cy="2" rx="9" ry="23" fill="#f4f1f6"/><ellipse cx="37" cy="4" rx="4" ry="15" fill="#f4b6cb"/><ellipse cx="63" cy="4" rx="4" ry="15" fill="#f4b6cb"/>
+    <ellipse cx="50" cy="80" rx="25" ry="19" fill="#e6e0ea"/><circle cx="50" cy="44" r="27" fill="#f4f1f6"/>${face(41)}<path d="M46 49h8l-4 5z" fill="#ed93b1"/><path d="M42 57q4 4 8-2q4 6 8 2" fill="none" stroke="#2c2c2c" stroke-width="2.3" stroke-linecap="round"/><circle cx="29" cy="51" r="4.5" fill="#f4c0d1"/><circle cx="71" cy="51" r="4.5" fill="#f4c0d1"/></svg>`,
+  bear: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="27" cy="21" r="11" fill="#9c6b3f"/><circle cx="73" cy="21" r="11" fill="#9c6b3f"/><circle cx="27" cy="21" r="5" fill="#f0d9b8"/><circle cx="73" cy="21" r="5" fill="#f0d9b8"/>
+    <ellipse cx="50" cy="80" rx="29" ry="20" fill="#9c6b3f"/><path d="M33 68H67V99H33Z" fill="#378add"/><path d="M36 70L28 62M64 70L72 62" stroke="#378add" stroke-width="5"/><circle cx="50" cy="42" r="29" fill="#b07d4d"/>${face(38)}
+    <ellipse cx="50" cy="51" rx="13" ry="10" fill="#f0d9b8"/><ellipse cx="50" cy="47" rx="5.5" ry="4" fill="#2c2c2c"/><path d="M44 55q6 5 12 0" fill="none" stroke="#2c2c2c" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+});
+const toySVG = body => `<svg viewBox="0 0 60 60" aria-hidden="true">${body}</svg>`;
 const TOYS = [
-  { emoji:'🐒', name:'Monkey',   color:'#f59e0b', bg:'#fef3c7' },
-  { emoji:'🐼', name:'Panda',    color:'#6b7280', bg:'#f3f4f6' },
-  { emoji:'🦁', name:'Lion',     color:'#d97706', bg:'#fef3c7' },
-  { emoji:'🐸', name:'Frog',     color:'#16a34a', bg:'#dcfce7' },
-  { emoji:'🐰', name:'Bunny',    color:'#ec4899', bg:'#fce7f3' },
-  { emoji:'🐻', name:'Bear',     color:'#92400e', bg:'#fef3c7' },
-  { emoji:'🦊', name:'Fox',      color:'#ea580c', bg:'#ffedd5' },
-  { emoji:'🐨', name:'Koala',    color:'#64748b', bg:'#f1f5f9' },
+  { one: 'car', many: 'cars', art: toySVG('<path d="M4 44V33Q5 27 13 26L18 16Q20 13 24 13H37Q41 13 43 16L48 26Q56 27 56 34V44Z" fill="#e24b4a"/><path d="M19 26L23 18H29V26ZM32 18H38L42 26H32Z" fill="#dff1ff"/><circle cx="17" cy="45" r="8" fill="#2c2c3a"/><circle cx="43" cy="45" r="8" fill="#2c2c3a"/><circle cx="17" cy="45" r="3.5" fill="#e8ebf0"/><circle cx="43" cy="45" r="3.5" fill="#e8ebf0"/>') },
+  { one: 'ball', many: 'balls', art: toySVG('<circle cx="30" cy="30" r="24" fill="#fff"/><path d="M30 6A24 24 0 0 1 51 19L30 30Z" fill="#e24b4a"/><path d="M54 30A24 24 0 0 1 42 51L30 30Z" fill="#ffcb2e"/><path d="M30 54A24 24 0 0 1 9 41L30 30Z" fill="#378add"/><path d="M6 30A24 24 0 0 1 18 9L30 30Z" fill="#4bab4f"/><circle cx="30" cy="30" r="5" fill="#fff"/><circle cx="30" cy="30" r="24" fill="none" stroke="#2b2350" stroke-opacity=".2" stroke-width="2"/>') },
+  { one: 'teddy', many: 'teddies', art: toySVG('<g fill="#b07d4d"><circle cx="17" cy="11" r="7"/><circle cx="43" cy="11" r="7"/><ellipse cx="11" cy="37" rx="6" ry="9" transform="rotate(25 11 37)"/><ellipse cx="49" cy="37" rx="6" ry="9" transform="rotate(-25 49 37)"/><ellipse cx="19" cy="53" rx="8" ry="6"/><ellipse cx="41" cy="53" rx="8" ry="6"/><ellipse cx="30" cy="42" rx="16" ry="14"/><circle cx="30" cy="20" r="16"/></g><ellipse cx="30" cy="43" rx="9" ry="8" fill="#f0d9b8"/><ellipse cx="30" cy="25" rx="7" ry="5.5" fill="#f0d9b8"/><circle cx="24" cy="17" r="2.2" fill="#2c2c2c"/><circle cx="36" cy="17" r="2.2" fill="#2c2c2c"/><ellipse cx="30" cy="23" rx="3" ry="2.2" fill="#2c2c2c"/>') },
+  { one: 'robot', many: 'robots', art: toySVG('<path d="M30 10V3" stroke="#5e7a94" stroke-width="3"/><circle cx="30" cy="4" r="3.5" fill="#e24b4a"/><rect x="15" y="9" width="30" height="20" rx="6" fill="#8fc3e8"/><circle cx="23" cy="18" r="4" fill="#fff"/><circle cx="37" cy="18" r="4" fill="#fff"/><circle cx="23" cy="18" r="2" fill="#2c2c2c"/><circle cx="37" cy="18" r="2" fill="#2c2c2c"/><path d="M24 25h12" stroke="#2c2c2c" stroke-width="2"/><rect x="5" y="33" width="7" height="15" rx="3.5" fill="#5e9cc7"/><rect x="48" y="33" width="7" height="15" rx="3.5" fill="#5e9cc7"/><rect x="13" y="31" width="34" height="19" rx="5" fill="#5e9cc7"/><circle cx="23" cy="40" r="3.5" fill="#ffcb2e"/><circle cx="35" cy="40" r="3.5" fill="#e24b4a"/><rect x="18" y="50" width="9" height="8" rx="2" fill="#40607c"/><rect x="33" y="50" width="9" height="8" rx="2" fill="#40607c"/>') },
+  { one: 'duck', many: 'ducks', art: toySVG('<path d="M6 34Q10 30 18 35Q30 28 42 30Q56 32 54 43Q50 55 30 55Q8 55 6 34Z" fill="#ffcb2e"/><circle cx="40" cy="20" r="14" fill="#ffd95a"/><path d="M52 18L60 22L52 27Z" fill="#f08a3c"/><circle cx="44" cy="17" r="2.6" fill="#2c2c2c"/><path d="M18 40Q28 52 38 40Q28 36 18 40Z" fill="#f0b31a"/>') },
+  { one: 'rocket', many: 'rockets', art: toySVG('<path d="M22 46h16l-8 13z" fill="#ff9d2e"/><path d="M18 30L8 46H19ZM42 30L52 46H41Z" fill="#e24b4a"/><path d="M30 1Q44 14 42 46H18Q16 14 30 1Z" fill="#eef1f6"/><path d="M30 1Q37 8 40 17H20Q23 8 30 1Z" fill="#e24b4a"/><circle cx="30" cy="27" r="6.5" fill="#85b7eb" stroke="#5e7a94" stroke-width="2.5"/>') },
+  { one: 'boat', many: 'boats', art: toySVG('<path d="M29 4V40" stroke="#8a5a34" stroke-width="3.5"/><path d="M32 6L53 36H32Z" fill="#7f77dd"/><path d="M26 12L9 36H26Z" fill="#f27bb0"/><path d="M3 41H57L48 55H13Z" fill="#378add"/>') },
+  { one: 'bunny', many: 'bunnies', art: toySVG('<g fill="#f5c6da"><ellipse cx="23" cy="12" rx="5" ry="12"/><ellipse cx="37" cy="12" rx="5" ry="12"/><ellipse cx="30" cy="46" rx="16" ry="12"/><circle cx="30" cy="28" r="13"/><ellipse cx="18" cy="56" rx="7" ry="4"/><ellipse cx="42" cy="56" rx="7" ry="4"/></g><ellipse cx="30" cy="48" rx="8" ry="7" fill="#fff"/><circle cx="25" cy="26" r="2.2" fill="#2c2c2c"/><circle cx="35" cy="26" r="2.2" fill="#2c2c2c"/><path d="M28 31h4l-2 3z" fill="#d4537e"/>') },
 ];
-const SPARKS = ['✨','⭐','🌟','💫','🎉'];
+const GIFT = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="38" width="76" height="56" rx="6" fill="#7f77dd"/><rect x="6" y="28" width="88" height="18" rx="5" fill="#958ef0"/><rect x="43" y="28" width="14" height="66" fill="#ffd75e"/><path d="M50 28Q20 30 24 12Q34 2 50 28ZM50 28Q80 30 76 12Q66 2 50 28Z" fill="#ffd75e" stroke="#dca72a" stroke-width="2.5"/></svg>';
+const SHOPFRONT = `<svg viewBox="0 0 240 170" aria-hidden="true"><rect x="20" y="40" width="200" height="126" rx="6" fill="#fff3da"/><rect x="70" y="4" width="100" height="32" rx="10" fill="#534ab7"/><text x="120" y="27" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="19" fill="#fff">TOYS</text>
+  ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${12 + i * 36} 36h36v20a18 13 0 0 1-36 0z" fill="${i % 2 ? '#fff' : '#e24b4a'}"/>`).join('')}
+  <rect x="34" y="82" width="104" height="56" rx="6" fill="#bfe6fa"/><svg x="40" y="92" width="44" height="44">${TOYS[2].art}</svg><svg x="88" y="96" width="42" height="42">${TOYS[0].art}</svg>
+  <rect x="30" y="138" width="112" height="10" rx="4" fill="#c98a4b"/><rect x="156" y="82" width="48" height="84" rx="6" fill="#1d9e75"/><rect x="164" y="92" width="32" height="32" rx="4" fill="#dff1ff"/><circle cx="196" cy="134" r="3.5" fill="#ffd75e"/></svg>`;
 
-// ── Screen helper ──────────────────────────────
-function show(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+/* ════════════════════════════════════════════
+   WORDS + STORAGE
+════════════════════════════════════════════ */
+const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dollars = n => `${NUM_WORDS[n]} dollar${n === 1 ? '' : 's'}`;
+const toyCount = (n, toy) => `${NUM_WORDS[n]} ${n === 1 ? toy.one : toy.many}`;
+
+const KEY = 'toyshop.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let size = saved.size === 'big' ? 'big' : 'easy';
+let stars = Number.isInteger(saved.stars) ? saved.stars : 0;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ size, stars })); } catch (e) { /* storage unavailable */ }
 }
 
-// ── Number → word (1–15) ───────────────────────
-const WORDS = ['','one','two','three','four','five','six','seven','eight','nine','ten',
-               'eleven','twelve','thirteen','fourteen','fifteen'];
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
 
-// ══════════════════════════════════════════════
-//  SPEECH
-// ══════════════════════════════════════════════
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
 let voices = [];
-const loadVoices = () => { voices = speechSynthesis.getVoices(); };
-speechSynthesis.addEventListener('voiceschanged', loadVoices);
-loadVoices();
-
-function bestVoice() {
-  return voices.find(v => /^en[-_]US/i.test(v.lang) && /premium/i.test(v.name + ' ' + v.voiceURI))
-      || voices.find(v => /^en[-_]US/i.test(v.lang) && /enhanced/i.test(v.name + ' ' + v.voiceURI))
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
       || voices.find(v => v.name === 'Google US English')
-      || voices.find(v => /^Samantha/i.test(v.name))
-      || voices.find(v => /en-US/i.test(v.lang) && v.localService)
       || voices.find(v => /en-US/i.test(v.lang))
       || voices.find(v => /en/i.test(v.lang))
       || null;
 }
-
-function speak(text, rate = 0.88, pitch = 1.0) {
-  if (!window.speechSynthesis) return;
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const v = bestVoice();
-  if (v) u.voice = v;
-  u.rate = rate; u.pitch = pitch; u.volume = 1;
-  speechSynthesis.speak(u);
-}
-
-// ══════════════════════════════════════════════
-//  SHOPKEEPER MODE
-// ══════════════════════════════════════════════
-let shopOrders   = [];   // [{toy, target, placed, slotEls[]}]
-let shopComplete = 0;
-let shopDragging = null; // {toyIdx, startX, startY}
-
-function startShopkeeper() {
-  show('s-shopkeeper');
-  buildShopkeeper();
-  speak('Fill each box with the right number of toys! Grab a toy and drop it in the box.');
-}
-
-function buildShopkeeper() {
-  shopOrders   = [];
-  shopComplete = 0;
-
-  // Pick 3 random toy types
-  const toyIndices = shuffle([...Array(TOYS.length).keys()]).slice(0, 3);
-  // Each order: random count 1–6
-  toyIndices.forEach(ti => {
-    const target = 2 + Math.floor(Math.random() * 5); // 2–6
-    shopOrders.push({ toy: TOYS[ti], toyIdx: ti, target, placed: 0, slotEls: [] });
-  });
-
-  // Build inventory panel
-  const inv = document.getElementById('inv-panel');
-  inv.innerHTML = '<h2>Toys</h2>';
-  toyIndices.forEach(ti => {
-    const toy = TOYS[ti];
-    const tile = document.createElement('div');
-    tile.className = 'inv-tile';
-    tile.style.background = toy.bg;
-    tile.style.border = `2px solid ${toy.color}`;
-    tile.dataset.toyIdx = ti;
-    tile.innerHTML = `<span>${toy.emoji}</span><span class="tile-label">${toy.name}</span>`;
-    attachShopDrag(tile, ti);
-    inv.appendChild(tile);
-  });
-
-  // Build order boxes
-  const grid = document.getElementById('orders-grid');
-  grid.innerHTML = '';
-  shopOrders.forEach((order, oi) => {
-    const box = document.createElement('div');
-    box.className = 'order-box';
-    box.id = `ob-${oi}`;
-
-    const slots = Array.from({length: order.target}, (_, si) => {
-      const slot = document.createElement('div');
-      slot.className = 'ob-slot';
-      slot.dataset.oi  = oi;
-      slot.dataset.si  = si;
-      order.slotEls.push(slot);
-      return slot;
-    });
-
-    box.innerHTML = `
-      <div class="ob-header">
-        <span class="ob-emoji">${order.toy.emoji}</span>
-        <span class="ob-text">${order.toy.name}s needed:</span>
-        <span class="ob-num" id="ob-num-${oi}">${order.target}</span>
-      </div>
-      <div class="ob-slots" id="ob-slots-${oi}"></div>
-    `;
-    slots.forEach(s => box.querySelector(`#ob-slots-${oi}`).appendChild(s));
-    grid.appendChild(box);
-
-    // Drop targets
-    slots.forEach(slot => {
-      slot.addEventListener('pointerup', () => tryShopDrop(oi));
-    });
-    box.addEventListener('pointerup', () => tryShopDrop(oi));
-  });
-
-  document.getElementById('shop-progress').textContent = '';
-  document.getElementById('shop-done-btn').classList.remove('visible');
-}
-
-function attachShopDrag(tile, ti) {
-  const clone = document.getElementById('drag-clone');
-
-  const onStart = ev => {
-    ev.preventDefault();
-    shopDragging = { ti };
-    clone.textContent = TOYS[ti].emoji;
-    clone.style.display = 'block';
-    moveDragClone(ev);
-    // highlight valid targets
-    document.querySelectorAll('.ob-slot:not(.filled)').forEach(s => {
-      const oi = parseInt(s.dataset.oi);
-      if (shopOrders[oi].toyIdx === ti) s.classList.add('target');
-    });
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
   };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
 
-  const onMove = ev => {
-    if (!shopDragging) return;
-    moveDragClone(ev);
-  };
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundPlop = () => playTone(520, 'sine', .1, .2);
+const soundOut  = () => playTone(300, 'sine', .12, .18);
+const soundCoin = () => { playTone(988, 'sine', .1, .2); setTimeout(() => playTone(1319, 'sine', .2, .18), 70); };
 
-  const onEnd = ev => {
-    if (!shopDragging) return;
-    document.querySelectorAll('.ob-slot').forEach(s => s.classList.remove('target'));
-    clone.style.display = 'none';
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;   // the running game
+function show(id) {
+  hush(); gen++; G = null; dropGhost(); $('#giveBtn').classList.remove('ready');
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  window.scrollTo(0, 0);
+}
+function paintSize() { document.querySelectorAll('.size').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === size)); }
+document.querySelectorAll('.size').forEach(b => b.addEventListener('click', () => {
+  size = b.dataset.size; save(); paintSize();
+  speak(size === 'big' ? 'Eleven to twenty!' : 'One to ten!');
+}));
+$('#goShop').addEventListener('click', startShop);
+$('#goBuy').addEventListener('click', startBuy);
+$('#exitBtn').addEventListener('click', () => show('welcome'));
+$('#doorBtn').addEventListener('click', () => show('welcome'));
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy) speak(G.say); });
 
-    // Find element under pointer
-    clone.style.display = 'none';
-    const pt = getPoint(ev);
-    const under = document.elementFromPoint(pt.x, pt.y);
-    const slot  = under?.closest('.ob-slot');
-    const box   = under?.closest('.order-box');
-    if (slot && !slot.classList.contains('filled')) {
-      const oi = parseInt(slot.dataset.oi);
-      if (shopOrders[oi].toyIdx === shopDragging.ti) tryShopDrop(oi);
-    } else if (box) {
-      const oi = parseInt(box.id.replace('ob-',''));
-      if (!isNaN(oi) && shopOrders[oi].toyIdx === shopDragging.ti) tryShopDrop(oi);
+function visitor(id) {
+  const w = $('#who');
+  w.className = 'start'; w.innerHTML = ANIMALS[id];
+  void w.offsetWidth;
+  w.className = '';
+}
+function mood(cls) { const w = $('#who'); w.className = ''; void w.offsetWidth; w.className = cls; }
+function bubble(html) { const b = $('#bubble'); b.classList.toggle('off', !html); if (html) b.innerHTML = html; }
+const capacity = () => size === 'big' ? 20 : 10;
+
+/* ════════════════════════════════════════════
+   SHOPKEEPER — three customers, one order each
+════════════════════════════════════════════ */
+const CUSTOMERS = 3;
+function startShop() {
+  show('play');
+  const toys = shuffle([...TOYS]).slice(0, CUSTOMERS);
+  G = { mode: 'shop', toys, orders: shuffle(size === 'big' ? range(11, 20) : range(2, 10)).slice(0, CUSTOMERS),
+        who: shuffle(Object.keys(ANIMALS)).slice(0, CUSTOMERS), at: 0, items: [], tries: 0, busy: true, say: '' };
+  $('#giveBtn').textContent = '🎁 Give'; $('#giveBtn').hidden = false;
+  nextCustomer();
+}
+const need = () => G.orders[G.at];
+const count = () => G.items.reduce((s, it) => s + it, 0);   // items are 1 (a toy) or 10 (a box of ten)
+
+function nextCustomer() {
+  const toy = G.toys[G.at], n = need();
+  G.items = []; G.tries = 0; G.busy = false;
+  G.say = `${cap(toyCount(n, toy))}, please!`;
+  $('#score').textContent = `⭐ ${G.at} / ${CUSTOMERS}`;
+  paintGoods(); paintBox(); visitor(G.who[G.at]); bubble('');
+  // The order can be heard and filled at once, even while the customer walks in.
+  later(() => bubble(`<span class="num"><b>${n}</b><i>${toy.art}</i></span><br>${toy.many}, please!`), calm.matches ? 0 : 500);
+  speak(`Hello! ${G.say}`);
+}
+function paintGoods() {
+  const shelf = [...G.toys];
+  $('#goods').innerHTML = shelf.map((t, i) => `<button class="good" data-toy="${i}" aria-label="${t.one}"><i>${t.art}</i>${cap(t.one)}</button>`).join('') +
+    (size === 'big' ? `<button class="good ten" data-toy="${G.at}" data-ten="1" aria-label="Box of ten ${G.toys[G.at].many}"><i>${G.toys[G.at].art.repeat(10)}</i>Box of 10</button>` : '');
+}
+function paintBox(fresh = '') {
+  const art = G.toys[G.at].art, tens = G.items.filter(i => i === 10).length;
+  let ones = G.items.length - tens, html = '';
+  for (let f = 0; f < capacity() / 10; f++) {
+    if (f < tens) {
+      html += `<div class="frame crate${fresh === 10 && f === tens - 1 ? ' new' : ''}" data-rm="10" role="button" tabindex="0" aria-label="Take the box of ten out">${`<span class="slot">${art}</span>`.repeat(10)}</div>`;
+      continue;
     }
-    shopDragging = null;
-  };
-
-  tile.addEventListener('pointerdown', onStart);
-  document.addEventListener('pointermove', onMove);
-  document.addEventListener('pointerup',   onEnd);
+    const here = Math.min(10, ones); ones -= here;
+    html += `<div class="frame">${range(1, 10).map(i => i <= here
+      ? `<button class="slot${fresh === 1 && i === here && !ones ? ' new' : ''}" data-rm="1" aria-label="Take one out">${art}</button>` : '<span class="slot"></span>').join('')}</div>`;
+  }
+  $('#box').innerHTML = `<div class="box-top">In the box: <b>${count()}</b></div><div class="frames">${html}</div>`;
 }
-
-function tryShopDrop(oi) {
-  if (!shopDragging) return;
-  const order = shopOrders[oi];
-  if (order.toyIdx !== shopDragging.ti) {
-    speak('Try the right box!');
+function addToy(i, n) {
+  if (G.busy) return;
+  const toy = G.toys[G.at];
+  if (i !== G.at) { mood('no'); soundOut(); speak(`Oops! I want ${toy.many}!`); return; }
+  if (count() + n > capacity()) { soundOut(); speak(n === 10 && count() < capacity() ? 'Ten more do not fit!' : 'The box is full!'); return; }
+  G.items.push(n);
+  soundPlop(); paintBox(n);
+  speak(n === 10 && count() > 10 ? `Ten more! ${cap(NUM_WORDS[count()])}!` : cap(NUM_WORDS[count()]) + '!');
+}
+function takeOut(n) {
+  if (G.busy) return;
+  const i = G.items.lastIndexOf(n);
+  if (i < 0) return;
+  G.items.splice(i, 1);
+  soundOut(); paintBox(); speak(count() ? cap(NUM_WORDS[count()]) + '.' : 'The box is empty.');
+}
+function give() {
+  if (G.busy) return;
+  const n = need(), have = count(), toy = G.toys[G.at];
+  if (have !== n) {
+    G.tries++;
+    mood('no'); soundOut();
+    const gap = Math.abs(n - have);
+    // From the second try on, say exactly how many.
+    speak((have > n ? 'Oops, too many! ' : 'We need more! ') +
+      (G.tries < 2 ? (have > n ? 'Tap a toy to take it out.' : '') : have > n ? `Take ${NUM_WORDS[gap]} out.` : `Add ${NUM_WORDS[gap]} more.`));
     return;
   }
-  if (order.placed >= order.target) return;
+  G.busy = true;
+  stars++; save();
+  soundCorrect(); mood('happy'); bubble('Thank you!');
+  $('#box').innerHTML = `<div id="gift">${GIFT}</div>`;
+  $('#score').textContent = `⭐ ${G.at + 1} / ${CUSTOMERS}`;
+  const parts = n === 20 ? ' Two tens!' : n > 10 ? ` Ten and ${NUM_WORDS[n - 10]}!` : '';
+  speak(`${cap(toyCount(n, toy))}!${parts} Thank you!`);
+  later(() => { mood('away'); bubble(''); }, 3300);
+  later(() => {
+    if (++G.at < CUSTOMERS) nextCustomer();
+    else finish(ANIMALS[G.who[2]], 'Great job!', `${CUSTOMERS} happy customers!`, [], 'Great job! Three happy customers!');
+  }, 4200);
+}
 
-  const slot = order.slotEls[order.placed];
-  slot.textContent = order.toy.emoji;
-  slot.classList.add('filled');
-  requestAnimationFrame(() => slot.classList.add('bounce'));
-
-  order.placed++;
-  const remaining = order.target - order.placed;
-
-  // Update number display
-  const numEl = document.getElementById(`ob-num-${oi}`);
-  numEl.textContent = remaining;
-  numEl.classList.remove('pop');
-  requestAnimationFrame(() => numEl.classList.add('pop'));
-  setTimeout(() => numEl.classList.remove('pop'), 300);
-
-  // Voice feedback
-  const word = WORDS[order.placed] || order.placed;
-  if (remaining === 0) {
-    document.getElementById(`ob-${oi}`).classList.add('complete');
-    shopComplete++;
-    burst(window.innerWidth / 2, window.innerHeight / 2, order.toy.color);
-    speak(`${WORDS[order.target]} ${order.toy.name}s! Box is full! Great job!`);
-    updateShopProgress();
-    if (shopComplete === shopOrders.length) {
-      setTimeout(() => {
-        document.getElementById('shop-done-btn').classList.add('visible');
-        speak('You filled all the boxes! Amazing!');
-        burst(window.innerWidth / 2, window.innerHeight / 3, '#ffd200');
-      }, 600);
-    }
+/* ════════════════════════════════════════════
+   BUYER — pick toys, then pay with coins
+════════════════════════════════════════════ */
+function startBuy() {
+  show('play');
+  const toys = shuffle([...TOYS]).slice(0, 4), prices = shuffle(size === 'big' ? range(2, 5) : range(1, 5));
+  G = { mode: 'buy', phase: 'pick', goods: toys.map((toy, i) => ({ toy, price: prices[i] })), items: [], paid: [], busy: false, say: 'Pick some toys!' };
+  visitor('bear');
+  bubble('Pick some toys!');
+  $('#goods').innerHTML = G.goods.map((g, i) => `<button class="good" data-buy="${i}" aria-label="${g.toy.one}, ${g.price} dollars"><i>${g.toy.art}</i>${cap(g.toy.one)}<span class="price">$${g.price}</span></button>`).join('');
+  $('#giveBtn').textContent = '💰 Pay'; $('#giveBtn').hidden = false;
+  paintBasket();
+  speak('Welcome to the toy shop! Pick some toys!');
+}
+const total = () => G.items.reduce((s, i) => s + G.goods[i].price, 0);
+const paid = () => G.paid.reduce((s, c) => s + c, 0);
+function paintBasket(fresh) {
+  $('#score').textContent = `💰 $${total()}`;
+  if (G.phase === 'pick') {
+    $('#box').innerHTML = `<div class="box-top">My toys: <b>$${total()}</b></div><div id="pile">${G.items.map((g, i) =>
+      `<button class="slot${fresh && i === G.items.length - 1 ? ' new' : ''}" data-rm="${i}" aria-label="Put the ${G.goods[g].toy.one} back">${G.goods[g].toy.art}</button>`).join('')}</div>`;
   } else {
-    const more = remaining === 1 ? 'one more to go' : `${WORDS[remaining] || remaining} more to go`;
-    speak(`${word} ${order.toy.name}${order.placed > 1 ? 's' : ''}. ${more}!`);
-    updateShopProgress();
+    $('#box').innerHTML = `<div class="box-top"><b>$${paid()}</b> of <b>$${total()}</b></div><div id="pile" class="pay">${G.paid.map((c, i) =>
+      `<button class="coin c${c}${fresh && i === G.paid.length - 1 ? ' new' : ''}" data-rm="${i}" aria-label="Take the ${c} dollar coin back">${c}</button>`).join('')}</div>`;
+  }
+}
+function pick(i) {
+  if (G.busy || G.phase !== 'pick') return;
+  const g = G.goods[i];
+  if (total() + g.price > capacity()) { soundOut(); G.say = 'Your basket is full. Time to pay!'; speak(G.say); $('#giveBtn').classList.add('ready'); return; }
+  G.items.push(i);
+  soundPlop(); paintBasket(true);
+  speak(`${cap(g.toy.one)}, ${dollars(g.price)}.` + (G.items.length > 1 ? ` ${cap(dollars(total()))} in all!` : ''));
+}
+function goPay() {
+  if (G.busy) return;
+  const t = total();
+  if (!t) { speak('Pick a toy first!'); return; }
+  // Big numbers: keep shopping until the price is above ten.
+  if (size === 'big' && t < 11) { speak('Pick one more toy!'); return; }
+  G.phase = 'pay';
+  $('#giveBtn').hidden = true; $('#giveBtn').classList.remove('ready');
+  $('#goods').innerHTML = (t < 10 ? [1, 5] : [1, 5, 10]).map(c => `<button class="good cash" data-coin="${c}" aria-label="${c} dollar coin"><span class="coin c${c}">$${c}</span></button>`).join('');
+  bubble(`<span class="num"><b>$${t}</b></span><br>please!`);
+  G.say = `${cap(dollars(t))}, please!`;
+  paintBasket(); speak(`${G.say} Tap the coins to pay.`);
+}
+function pay(c) {
+  if (G.busy) return;
+  const t = total();
+  if (paid() > t) { mood('no'); soundOut(); speak('Too much! Tap a coin to take it back.'); return; }
+  G.paid.push(c);
+  soundCoin(); paintBasket(true);
+  checkPaid();
+}
+function checkPaid() {
+  const p = paid(), t = total();
+  if (p > t) { mood('no'); speak(`${cap(dollars(p))}. Oops, too much! Tap a coin to take it back.`); return; }
+  if (p < t) { speak(p ? cap(dollars(p)) + '.' : 'Tap the coins to pay.'); return; }
+  G.busy = true;
+  stars++; save();
+  soundCorrect(); mood('happy'); bubble('Thank you!');
+  speak(`${cap(dollars(t))}! Thank you!`);
+  later(() => { $('#box').innerHTML = `<div id="gift">${GIFT}</div>`; }, 900);
+  const toys = G.items.map(i => G.goods[i].toy), n = toys.length;
+  later(() => finish(GIFT, 'Your toys!', `${n} ${n === 1 ? 'toy' : 'toys'} for $${t}`, toys,
+    `Here is your gift! ${cap(NUM_WORDS[n])} ${n === 1 ? 'toy' : 'toys'} for ${dollars(t)}!`), 3200);
+}
+function putBack(i) {
+  if (G.busy) return;
+  if (G.phase === 'pick') {
+    G.items.splice(i, 1); $('#giveBtn').classList.remove('ready'); G.say = 'Pick some toys!';
+    soundOut(); paintBasket(); speak(total() ? cap(dollars(total())) + '.' : 'Pick some toys!');
+  } else { G.paid.splice(i, 1); soundOut(); paintBasket(); checkPaid(); }
+}
+
+/* ════════════════════════════════════════════
+   END
+════════════════════════════════════════════ */
+let lastMode = 'shop';
+function finish(pic, title, text, toys, say) {
+  lastMode = G.mode;
+  show('end');
+  $('#endPic').innerHTML = pic;
+  $('#endPic').style.paddingTop = pic === ANIMALS.bunny ? '40px' : '';
+  $('#endTitle').textContent = title;
+  $('#endText').textContent = `${text}  ⭐ ${stars}`;
+  $('#endToys').innerHTML = toys.map(t => `<i>${t.art}</i>`).join('');
+  $('#switchBtn').textContent = lastMode === 'shop' ? 'Be the buyer' : 'Be the shopkeeper';
+  soundWin(); confetti(); speak(say);
+}
+$('#againBtn').addEventListener('click', () => lastMode === 'shop' ? startShop() : startBuy());
+$('#switchBtn').addEventListener('click', () => lastMode === 'shop' ? startBuy() : startShop());
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
   }
 }
 
-function updateShopProgress() {
-  const total   = shopOrders.reduce((s, o) => s + o.target, 0);
-  const placed  = shopOrders.reduce((s, o) => s + o.placed, 0);
-  document.getElementById('shop-progress').textContent =
-    `${placed} of ${total} toys placed!`;
+/* ════════════════════════════════════════════
+   CONTROLS
+   Tap a toy, or drag it into the box. One pointer at a time, and the move ends in
+   exactly one place (pointerup on the document), so one drop is always one toy.
+════════════════════════════════════════════ */
+let drag = null;   // { id, el, x, y, moved }
+function dropGhost() { drag = null; $('#ghost').hidden = true; $('#box').classList.remove('over'); }
+const inBox = e => { const r = $('#box').getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+function use(el) {
+  if (!G) return;
+  const d = el.dataset;
+  if (d.coin) pay(+d.coin); else if (d.buy) pick(+d.buy); else addToy(+d.toy, d.ten ? 10 : 1);
 }
-
-function endShopkeeper() {
-  const total = shopOrders.reduce((s, o) => s + o.target, 0);
-  showEnd('shopkeeper', total);
-}
-
-// ══════════════════════════════════════════════
-//  BUYER MODE
-// ══════════════════════════════════════════════
-let shelfItems  = []; // [{toy, stock, inCart}]
-let cartTotal   = 0;
-let lastMode    = '';
-
-function startBuyer() {
-  show('s-buyer');
-  buildBuyer();
-  speak('Welcome to the toy shop! Tap a toy to put it in your cart. Each toy costs one dollar!');
-}
-
-function buildBuyer() {
-  cartTotal  = 0;
-  shelfItems = [];
-
-  // Pick 3–4 toy types with random stock 2–8
-  const count  = 3 + Math.floor(Math.random() * 2); // 3 or 4
-  const indices = shuffle([...Array(TOYS.length).keys()]).slice(0, count);
-  indices.forEach(ti => {
-    shelfItems.push({ toy: TOYS[ti], stock: 2 + Math.floor(Math.random() * 6), inCart: 0 });
-  });
-
-  renderShelf();
-  renderCart();
-}
-
-function renderShelf() {
-  const panel = document.getElementById('shelf-panel');
-  panel.innerHTML = '<div id="shelf-title">🏪 Choose Your Toys!</div>';
-
-  shelfItems.forEach((item, i) => {
-    const el = document.createElement('div');
-    el.className = 'shelf-item';
-    el.id = `si-${i}`;
-    el.innerHTML = `
-      <div class="si-emoji">${item.toy.emoji}</div>
-      <div class="si-name">${item.toy.name}</div>
-      <div class="si-count" id="si-count-${i}">${item.stock} left</div>
-      <div class="si-eq"   id="si-eq-${i}"></div>
-      <button class="shelf-grab-btn ${item.stock === 0 ? 'empty' : ''}"
-              id="si-btn-${i}"
-              style="background:linear-gradient(135deg,${item.toy.bg},${item.toy.color}10);
-                     color:${item.toy.color};border:2px solid ${item.toy.color}40;"
-              onclick="buyOne(${i})">Add to cart +</button>
-    `;
-    panel.appendChild(el);
-  });
-}
-
-function buyOne(i) {
-  const item = shelfItems[i];
-  if (item.stock <= 0) return;
-
-  item.stock--;
-  item.inCart++;
-  cartTotal++;
-
-  // Shelf: show subtraction equation
-  const prevStock = item.stock + 1;
-  const eqEl = document.getElementById(`si-eq-${i}`);
-  eqEl.textContent = `${prevStock} − 1 = ${item.stock}`;
-  eqEl.className = 'si-eq flash';
-  setTimeout(() => { eqEl.className = 'si-eq'; }, 1200);
-
-  // Floating equation animation
-  const btn = document.getElementById(`si-btn-${i}`);
-  const r   = btn.getBoundingClientRect();
-  const eq  = document.createElement('div');
-  eq.className   = 'eq-flash';
-  eq.textContent = `${prevStock} − 1 = ${item.stock}`;
-  eq.style.left  = (r.left + r.width / 2) + 'px';
-  eq.style.top   = r.top + 'px';
-  document.body.appendChild(eq);
-  setTimeout(() => eq.remove(), 950);
-
-  // Update count display
-  const countEl = document.getElementById(`si-count-${i}`);
-  countEl.textContent = item.stock === 0 ? 'Sold out!' : `${item.stock} left`;
-  if (item.stock === 0) {
-    document.getElementById(`si-btn-${i}`).classList.add('empty');
+$('#goods').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.good');
+  if (!el || drag || e.button > 0) return;
+  drag = { id: e.pointerId, el, x: e.clientX, y: e.clientY, moved: false };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
+  const g = $('#ghost');
+  if (!drag.moved) {
+    drag.moved = true;
+    g.innerHTML = drag.el.dataset.ten ? G.toys[G.at].art : drag.el.querySelector('i, .coin').outerHTML;
+    if (g.firstElementChild.tagName !== 'svg') g.firstElementChild.style.cssText = 'display:flex;width:100%;height:100%;font-size:1.7rem';
+    g.hidden = false;
   }
+  g.style.transform = `translate(${e.clientX - 35}px, ${e.clientY - 45}px)`;
+  $('#box').classList.toggle('over', inBox(e));
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { el, moved } = drag;
+  dropGhost();
+  if (el.isConnected && (!moved || inBox(e))) use(el);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) dropGhost(); });
+window.addEventListener('blur', dropGhost);
+// Enter or Space on a focused button, and screen readers, send a click with no pointer.
+$('#goods').addEventListener('click', e => { const el = e.target.closest('.good'); if (el && e.detail === 0) use(el); });
 
-  // Update cart
-  renderCart();
+$('#box').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]');
+  if (b && G) G.mode === 'shop' ? takeOut(+b.dataset.rm) : putBack(+b.dataset.rm);
+});
+$('#box').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.crate')) { e.preventDefault(); e.target.click(); } });
+$('#giveBtn').addEventListener('click', () => { if (G) G.mode === 'shop' ? give() : goPay(); });
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropGhost(); } });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
 
-  // Pop the total
-  const totalEl = document.getElementById('cart-total');
-  totalEl.classList.remove('pop');
-  requestAnimationFrame(() => totalEl.classList.add('pop'));
-  setTimeout(() => totalEl.classList.remove('pop'), 350);
-
-  // Float number pop
-  const cx = r.left + r.width / 2;
-  const cy = r.top;
-  const np = document.createElement('div');
-  np.className   = 'num-pop';
-  np.textContent = item.toy.emoji;
-  np.style.left  = cx + 'px';
-  np.style.top   = cy + 'px';
-  document.body.appendChild(np);
-  setTimeout(() => np.remove(), 850);
-
-  burst(r.left + r.width / 2, r.top + r.height / 2, item.toy.color);
-
-  // Voice
-  const totalWord = WORDS[cartTotal] || cartTotal;
-  const leftWord  = WORDS[item.stock] || item.stock;
-  if (item.stock === 0) {
-    speak(`${item.toy.name}! That's ${totalWord} dollar${cartTotal !== 1 ? 's' : ''}. No more ${item.toy.name}s left!`);
-  } else {
-    speak(`${item.toy.name}! That's ${totalWord} dollar${cartTotal !== 1 ? 's' : ''}. ${leftWord} ${item.toy.name}${item.stock !== 1 ? 's' : ''} left.`);
-  }
-}
-
-function renderCart() {
-  document.getElementById('cart-total').textContent = `$${cartTotal}`;
-  document.getElementById('cart-label').textContent = cartTotal === 1 ? 'dollar' : 'dollars';
-
-  const rows = document.getElementById('cart-items');
-  rows.innerHTML = '';
-  shelfItems.forEach(item => {
-    if (item.inCart === 0) return;
-    const row = document.createElement('div');
-    row.className = 'cart-row';
-    row.innerHTML = `<span class="cr-em">${item.toy.emoji}</span><span class="cr-ct">×${item.inCart}</span>`;
-    rows.appendChild(row);
-  });
-
-  document.getElementById('pay-btn').disabled = cartTotal === 0;
-}
-
-function endBuyer() {
-  showEnd('buyer', cartTotal);
-}
-
-// ══════════════════════════════════════════════
-//  END SCREEN
-// ══════════════════════════════════════════════
-let endMode = '';
-
-function showEnd(mode, value) {
-  endMode = mode;
-  show('s-end');
-
-  const isBuyer = mode === 'buyer';
-
-  document.getElementById('end-em').textContent    = isBuyer ? '💳' : '📦';
-  document.getElementById('end-title').textContent  = 'Amazing job!';
-  document.getElementById('end-sub').textContent   = isBuyer
-    ? 'Here is what you spent:'
-    : 'You filled all the boxes!';
-  document.getElementById('end-score').textContent  = isBuyer
-    ? `$${value}`
-    : `${value} toys!`;
-  document.getElementById('end-msg').textContent   = isBuyer
-    ? `You bought ${value} toy${value !== 1 ? 's' : ''}. That costs ${WORDS[value] || value} dollar${value !== 1 ? 's' : ''}!`
-    : 'Every box is perfectly filled. You are a great shopkeeper!';
-
-  setTimeout(() => {
-    burst(window.innerWidth * .35, window.innerHeight * .35, '#ffd200');
-    burst(window.innerWidth * .65, window.innerHeight * .35, '#f472b6');
-    burst(window.innerWidth * .5,  window.innerHeight * .5,  '#60a5fa');
-  }, 200);
-
-  const msg = isBuyer
-    ? `You spent ${WORDS[value] || value} dollar${value !== 1 ? 's' : ''}! Great shopping!`
-    : 'You filled all the boxes! You are an amazing shopkeeper!';
-  setTimeout(() => speak(msg), 400);
-}
-
-function replayMode() {
-  if (endMode === 'buyer') startBuyer();
-  else startShopkeeper();
-}
-
-function switchMode() {
-  if (endMode === 'buyer') startShopkeeper();
-  else startBuyer();
-}
-
-// ══════════════════════════════════════════════
-//  DRAG CLONE helpers
-// ══════════════════════════════════════════════
-function getPoint(ev) {
-  const t = ev.touches?.[0] ?? ev.changedTouches?.[0] ?? ev;
-  return { x: t.clientX, y: t.clientY };
-}
-
-function moveDragClone(ev) {
-  const pt = getPoint(ev);
-  const clone = document.getElementById('drag-clone');
-  clone.style.left = pt.x + 'px';
-  clone.style.top  = pt.y + 'px';
-}
-
-// ══════════════════════════════════════════════
-//  UTILS
-// ══════════════════════════════════════════════
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function burst(x, y, color) {
-  for (let i = 0; i < 10; i++) {
-    const el = document.createElement('div');
-    el.className   = 'spark';
-    el.textContent = SPARKS[i % SPARKS.length];
-    const angle = (i / 10) * Math.PI * 2;
-    const dist  = 45 + Math.random() * 60;
-    el.style.left = x + 'px';
-    el.style.top  = y + 'px';
-    el.style.setProperty('--tx', Math.round(Math.cos(angle) * dist));
-    el.style.setProperty('--ty', Math.round(Math.sin(angle) * dist));
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 700);
-  }
-}
+$('#front').innerHTML = SHOPFRONT;
+$('#picShop').innerHTML = ANIMALS.bear;
+$('#wall').innerHTML = TOYS.slice(1, 7).map(t => `<i>${t.art}</i>`).join('');
+$('#picBuy').innerHTML = GIFT;
+paintSize();
 </script>
 </body>
 </html>
