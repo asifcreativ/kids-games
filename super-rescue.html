@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Super Rescue 🦸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- Andika is designed for early readers: single-story a/g, distinct I/l. -->
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#bfe6fa, #e9f8e4); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, input:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Name + friend screens ── */
+    .screen { max-width: 860px; margin: 0 auto; padding: 68px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .sub { font-weight: 800; font-size: 1.1rem; color: #4b5b78; margin: 6px 0 14px; }
+    .big-hero { width: min(200px, 48vw); margin: 0 auto 10px; }
+    .big-hero svg { width: 100%; display: block; }
+    .name-row { display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .name-row label { font-weight: 900; font-size: 1.5rem; }
+    .name-row input {
+      font: 800 1.4rem 'Nunito', sans-serif; color: var(--ink); width: min(240px, 58vw); padding: 12px 16px;
+      border: 3px solid #7f77dd; border-radius: 18px; background: #fff; text-align: center;
+      user-select: text; -webkit-user-select: text;
+    }
+    .big-btn {
+      padding: 15px 34px; border-radius: 50px; font-weight: 900; font-size: 1.35rem; color: #173404;
+      background: #97d459; box-shadow: 0 6px 0 #5d9127;
+    }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    .name-pill { background: #fff; border-radius: 50px; padding: 8px 18px; font-weight: 800; margin-bottom: 18px; max-width: 100%; }
+    .friends { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .friend {
+      border-radius: 26px; padding: 14px 10px 16px; font-weight: 900; font-size: 1.15rem; position: relative;
+      background: var(--c); box-shadow: 0 7px 0 rgba(0,0,0,.14); transition: transform .15s;
+    }
+    .friend:active { transform: translateY(4px) scale(.98); }
+    .friend svg { width: 78%; display: block; margin: 0 auto 4px; }
+    .friend small { display: block; font-size: .85rem; font-weight: 800; }
+    .friend .saved {
+      position: absolute; top: 8px; right: 8px; background: #fff; border-radius: 50px; padding: 3px 10px; font-size: .85rem;
+    }
+
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; touch-action: none;
+      background: #fff8ec; padding-bottom: env(safe-area-inset-bottom); }
+    .hud { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 8px 150px; background: #bfe6fa; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; font-size: 1rem; white-space: nowrap; }
+    #heroName { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    #prompt { flex: 1; text-align: center; background: #fff6d6; font-size: 1.1rem; min-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+
+    #stage { flex: 1; min-height: 0; position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); }
+    #scaler { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; }
+    .layer { position: absolute; left: 0; background-repeat: repeat-x; will-change: transform; }
+    #ground { position: absolute; left: 0; right: 0; bottom: 0; background: var(--soil); border-top: 14px solid var(--grass); }
+    #world { position: absolute; left: 0; height: 0; will-change: transform; }
+    .ent { position: absolute; }
+    .ent svg, #hero svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .cloud { position: absolute; width: 130px; height: 40px; border-radius: 40px; background: #fff; opacity: .85; animation: drift 46s linear infinite; }
+    .cloud::after { content: ''; position: absolute; left: 30px; top: -24px; width: 62px; height: 52px; border-radius: 50%; background: #fff; }
+    @keyframes drift { from { left: 104%; } to { left: -28%; } }
+    #rain { position: absolute; inset: 0; pointer-events: none; opacity: .35; animation: rain .7s linear infinite;
+      background-image: linear-gradient(100deg, transparent 48%, #fff 49%, #fff 51%, transparent 52%); background-size: 46px 70px; }
+    @keyframes rain { to { background-position: -12px 70px; } }
+
+    /* ── Hero ── */
+    #hero { position: absolute; left: 0; bottom: 0; width: 90px; height: 120px; z-index: 5; will-change: transform; }
+    .leg, .arm { transform-box: fill-box; transform-origin: 50% 8%; }
+    .cape { transform-box: fill-box; transform-origin: 100% 0; transition: transform .2s; }
+    .flip { transform: scaleX(-1); }
+    .flip .badge-letter { transform: scaleX(-1); transform-box: fill-box; transform-origin: center; }
+    .walk .leg.l { animation: step .36s ease-in-out infinite alternate; }
+    .walk .leg.r { animation: step .36s ease-in-out infinite alternate-reverse; }
+    .walk .arm { animation: step .36s ease-in-out infinite alternate-reverse; }
+    .walk .cape { transform: rotate(14deg); }
+    @keyframes step { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+    .air .arm.r { transform: rotate(-150deg); }
+    .air .cape { transform: rotate(26deg) scaleY(1.08); }
+    .air .leg.l { transform: rotate(24deg); } .air .leg.r { transform: rotate(-24deg); }
+
+    /* ── Things in the world ── */
+    .star { z-index: 3; animation: bob 1.6s ease-in-out infinite alternate; }
+    .star text { font-family: var(--glyph); font-weight: 700; }
+    .star.glow, .choice.glow { filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px #ff8a00); }
+    .star.glow { animation: pulse .6s ease-in-out infinite alternate; }
+    .star.wobble, .choice.wobble { animation: wobble .5s ease; }
+    .star.got { animation: got .6s ease forwards; }
+    .star.gone { opacity: 0; transition: opacity .4s; animation: none; }
+    @keyframes bob { to { transform: translateY(-7px); } }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.18); } }
+    @keyframes nudge { to { transform: scale(1.06); } }
+    @keyframes wobble { 20%, 60% { transform: rotate(-16deg); } 40%, 80% { transform: rotate(16deg); } }
+    @keyframes got { 40% { transform: scale(1.5); opacity: 1; } to { transform: translateY(-120px) scale(.4); opacity: 0; } }
+    .gate { border-radius: 14px 14px 0 0; opacity: .88; transition: opacity .5s, transform .5s; transform-origin: bottom;
+      background: linear-gradient(90deg, #f0997b 0 25%, #ffd75e 0 50%, #7fd08c 0 75%, #8e86e5 0); }
+    .gate.open { opacity: 0; transform: scaleY(0); }
+    .dino { z-index: 4; transition: transform 2s ease-in, opacity .7s 1.3s; }
+    .dino .awake { display: none; } .dino.up .awake { display: inline; } .dino.up .asleep { display: none; }
+    .dino.away { transform: translateX(520px); opacity: 0; }
+    .zzz { animation: bob 1.2s ease-in-out infinite alternate; }
+    .victim { z-index: 6; transition: transform 1.3s ease-in-out; }
+    .victim.behind { z-index: 1; }
+    .victim::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; transform: scale(0); transition: transform .5s;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 8%, rgba(190,230,255,.35) 20%, rgba(160,140,255,.45)); border: 3px solid rgba(255,255,255,.9); z-index: 1; }
+    .victim.bubble::before { transform: scale(1); }
+    .help { position: absolute; left: 50%; top: -48px; transform: translateX(-50%); background: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 900; font-size: 17px; white-space: nowrap; }
+
+    /* ── Dinosaur question ── */
+    #question { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px;
+      background: #fff; border-radius: 26px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+    #question > span { font-family: var(--glyph); font-size: 3.6rem; line-height: 1; min-width: 62px; text-align: center; color: #534ab7; }
+    #choices { display: flex; gap: 8px; }
+    .choice { width: 74px; height: 78px; border-radius: 18px; background: #fff6d6; border: 3px solid #f3c552; font: 700 2.9rem/1 var(--glyph); }
+    .choice.right { background: #d4f5bd; border-color: #639922; }
+
+    /* ── Controls ── */
+    .controls { display: flex; gap: 12px; justify-content: center; padding: 12px; background: #fff8ec; }
+    .ctl { flex: 1; max-width: 230px; height: 84px; border-radius: 26px; font-weight: 900; font-size: 1.35rem; touch-action: none; }
+    .ctl b { display: block; font-size: 1.9rem; line-height: 1; }
+    #btnBack { background: #85b7eb; box-shadow: 0 6px 0 #4d86c0; color: #042c53; }
+    #btnJump { background: #fac775; box-shadow: 0 6px 0 #c98a2e; color: #412402; }
+    #btnGo { background: #97d459; box-shadow: 0 6px 0 #5d9127; color: #173404; }
+    .ctl.down { transform: translateY(5px); box-shadow: none !important; }
+    #btnJump.hint { animation: nudge .45s ease-in-out 6 alternate; }
+
+    /* ── Celebration ── */
+    #win { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(38,33,92,.45); padding: 10px; overflow: auto; }
+    .win-card { background: #fff; border-radius: 30px; padding: 18px 22px 24px; text-align: center; max-width: 440px; margin: auto; }
+    .win-card .pic { width: 130px; margin: 0 auto; }
+    .win-card h2 { font-size: 1.6rem; font-weight: 900; line-height: 1.2; margin: 6px 0 16px; overflow-wrap: anywhere; }
+    .win-card .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-width: 560px) {
+      .hud { display: grid; padding-left: 12px; grid-template-columns: auto 1fr auto auto auto;
+        grid-template-areas: ". . stars say exit" "name prompt prompt prompt prompt"; }
+      #stars { grid-area: stars; } #sayBtn { grid-area: say; } #exitBtn { grid-area: exit; }
+      #heroName { grid-area: name; max-width: 130px; }
+      #prompt { grid-area: prompt; min-width: 0; }
+      .pill { font-size: .92rem; padding: 7px 11px; }
+      #question > span { font-size: 3rem; min-width: 50px; }
+      .choice { width: 66px; height: 74px; }
+    }
+    @media (max-height: 480px) {
+      .hud { flex-wrap: nowrap; padding-top: 8px; padding-bottom: 6px; }
+      .controls { padding: 6px 12px 9px; }
+      .ctl { height: 52px; font-size: 1.1rem; }
+      .ctl b { display: inline; font-size: 1.3rem; margin-right: 6px; }
+      #question { top: 4px; padding: 5px 10px; }
+      .choice { height: 60px; font-size: 2.3rem; }
+      .win-card .pic { width: 84px; }
+      .win-card h2 { font-size: 1.25rem; margin-bottom: 10px; }
+      .big-hero { width: 110px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cloud { animation: none; left: var(--still); }
+      #rain, .star, .zzz { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="nameScreen">
+  <h1>Super Rescue</h1>
+  <p class="sub">Who is our superhero today?</p>
+  <div class="big-hero" id="nameHero"></div>
+  <form id="nameForm" autocomplete="off">
+    <div class="name-row">
+      <label for="nameInput">Super</label>
+      <input id="nameInput" type="text" maxlength="14" placeholder="Type your name" autocomplete="off" autocapitalize="words" spellcheck="false" />
+    </div>
+    <button class="big-btn" type="submit">▶ Play</button>
+  </form>
+</section>
+
+<section class="screen" id="friendScreen" hidden>
+  <h1>Who needs help?</h1>
+  <p class="sub" id="album"></p>
+  <button class="name-pill" id="renameBtn"></button>
+  <div class="friends" id="friends"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="heroName"></span>
+    <span class="pill" id="prompt"></span>
+    <span class="pill" id="stars"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Choose another friend">🐾</button>
+  </div>
+  <div id="stage">
+    <div id="sky"></div>
+    <div id="scaler">
+      <div class="layer" id="hillFar"></div>
+      <div class="layer" id="hillNear"></div>
+      <div id="ground"></div>
+      <div id="world"></div>
+    </div>
+    <div id="rain" hidden></div>
+    <div id="question" hidden><span id="bigLetter"></span><div id="choices"></div></div>
+    <div id="win" hidden><div class="win-card">
+      <div class="pic" id="winPic"></div>
+      <h2 id="winText"></h2>
+      <div class="row"><button class="big-btn" id="nextBtn">Next friend →</button><button class="big-btn alt" id="albumBtn">🐾 Friends</button></div>
+    </div></div>
+  </div>
+  <div class="controls">
+    <button class="ctl" id="btnBack"><b>←</b>Back</button>
+    <button class="ctl" id="btnJump"><b>↑</b>Jump</button>
+    <button class="ctl" id="btnGo"><b>→</b>Go</button>
+  </div>
+</section>
+
+<script>
+/* ════════════════════════════════════════════
+   ART — inline SVG, no image files
+════════════════════════════════════════════ */
+const HERO = `<svg viewBox="30 136 112 150" aria-hidden="true">
+  <path class="cape" d="M78 196 Q40 222 34 262 Q62 264 94 246Z" fill="#1d9e75"/>
+  <g class="leg l"><rect x="74" y="242" width="14" height="32" rx="6" fill="#f7b731"/><rect x="68" y="268" width="24" height="17" rx="7" fill="#7f77dd"/></g>
+  <g class="leg r"><rect x="94" y="242" width="14" height="32" rx="6" fill="#f7b731"/><rect x="91" y="268" width="24" height="17" rx="7" fill="#7f77dd"/></g>
+  <rect x="68" y="194" width="46" height="58" rx="18" fill="#ffcb45"/>
+  <rect x="69" y="234" width="44" height="7" fill="#7f77dd"/>
+  <circle cx="92" cy="217" r="12" fill="#fff"/><text class="badge-letter" x="92" y="223" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#534ab7"></text>
+  <g class="arm r"><rect x="106" y="201" width="12" height="32" rx="6" fill="#f7b731"/><circle cx="112" cy="235" r="7" fill="#c98a5b"/></g>
+  <circle cx="91" cy="169" r="28" fill="#c98a5b"/>
+  <path d="M62 170 Q58 137 92 138 Q123 138 120 167 Q106 152 90 156 Q74 158 62 170Z" fill="#3a2a22"/>
+  <circle cx="86" cy="172" r="3.6" fill="#2c2c2c"/><circle cx="106" cy="172" r="3.6" fill="#2c2c2c"/>
+  <path d="M88 182 Q96 192 105 182" fill="none" stroke="#2c2c2c" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+const face = (y, gap = 11) => `<circle cx="${50 - gap}" cy="${y}" r="4" fill="#2c2c2c"/><circle cx="${50 + gap}" cy="${y}" r="4" fill="#2c2c2c"/>`;
+const ANIMALS = {
+  puppy: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 82 Q92 78 88 60" fill="none" stroke="#d99a5b" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="50" cy="80" rx="27" ry="19" fill="#d99a5b"/><ellipse cx="50" cy="84" rx="14" ry="13" fill="#f6dfc2"/><circle cx="50" cy="43" r="28" fill="#e9b277"/>
+    <ellipse cx="23" cy="45" rx="10" ry="22" fill="#9c6b3f"/><ellipse cx="77" cy="45" rx="10" ry="22" fill="#9c6b3f"/>${face(40)}
+    <ellipse cx="50" cy="52" rx="13" ry="10" fill="#f6dfc2"/><ellipse cx="50" cy="48" rx="6" ry="4" fill="#2c2c2c"/><path d="M44 56 q6 6 12 0" fill="none" stroke="#2c2c2c" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="36" cy="96" rx="9" ry="4" fill="#e9b277"/><ellipse cx="64" cy="96" rx="9" ry="4" fill="#e9b277"/></svg>`,
+  kitten: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M70 84 Q98 84 88 56" fill="none" stroke="#8d97a8" stroke-width="7" stroke-linecap="round"/>
+    <path d="M25 32 L24 6 L46 20Z M75 32 L76 6 L54 20Z" fill="#a9b3c3"/><path d="M29 24 L29 13 L39 20Z M71 24 L71 13 L61 20Z" fill="#f4c0d1"/>
+    <ellipse cx="50" cy="80" rx="25" ry="19" fill="#a9b3c3"/><ellipse cx="50" cy="84" rx="12" ry="13" fill="#fff"/><circle cx="50" cy="43" r="28" fill="#a9b3c3"/>
+    <path d="M44 16v10M50 15v12M56 16v10" stroke="#7b8596" stroke-width="3" stroke-linecap="round"/>${face(42)}
+    <path d="M46 50h8l-4 5z" fill="#ed93b1"/><path d="M42 58 q4 4 8 -2 q4 6 8 2" fill="none" stroke="#2c2c2c" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M30 51l-14-3M30 56l-14 2M70 51l14-3M70 56l14 2" stroke="#6b7485" stroke-width="2" stroke-linecap="round"/></svg>`,
+  elephant: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="27" y="78" width="15" height="20" rx="6" fill="#8fa7c9"/><rect x="58" y="78" width="15" height="20" rx="6" fill="#8fa7c9"/>
+    <ellipse cx="50" cy="74" rx="29" ry="19" fill="#9fb6d6"/><ellipse cx="18" cy="42" rx="17" ry="23" fill="#8fa7c9"/><ellipse cx="82" cy="42" rx="17" ry="23" fill="#8fa7c9"/>
+    <ellipse cx="18" cy="43" rx="10" ry="15" fill="#f4c0d1"/><ellipse cx="82" cy="43" rx="10" ry="15" fill="#f4c0d1"/><circle cx="50" cy="40" r="27" fill="#a9c0e0"/>${face(37)}
+    <path d="M50 46 Q50 72 64 72 Q71 71 70 64" fill="none" stroke="#8fa7c9" stroke-width="11" stroke-linecap="round"/><circle cx="33" cy="48" r="4" fill="#f4c0d1"/><circle cx="67" cy="48" r="4" fill="#f4c0d1"/></svg>`,
+  dino: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M68 88 Q96 92 95 66 Q86 76 70 70Z" fill="#62b97b"/>
+    <path d="M30 18l8-13 7 11zM46 13l8-13 7 14zM62 18l11-9 2 14z" fill="#f0997b"/><ellipse cx="50" cy="78" rx="25" ry="19" fill="#62b97b"/><ellipse cx="50" cy="82" rx="14" ry="14" fill="#d8f2c8"/>
+    <ellipse cx="50" cy="42" rx="30" ry="28" fill="#78cc8f"/>${face(38)}<circle cx="45" cy="50" r="1.8" fill="#27500a"/><circle cx="55" cy="50" r="1.8" fill="#27500a"/>
+    <path d="M38 56 q12 10 24 0" fill="none" stroke="#27500a" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="50" r="4.5" fill="#f4c0d1"/><circle cx="71" cy="50" r="4.5" fill="#f4c0d1"/>
+    <ellipse cx="37" cy="96" rx="10" ry="4" fill="#4fa368"/><ellipse cx="63" cy="96" rx="10" ry="4" fill="#4fa368"/></svg>`,
+};
+
+const SLEEPY = `<svg viewBox="350 196 184 90" aria-hidden="true"><path d="M360 285 Q374 226 428 226 Q476 226 492 260 Q514 274 532 285Z" fill="#8e86e5"/>
+  <path d="M402 229l11-17 11 16zM430 227l12-16 9 20zM456 234l14-12 5 20z" fill="#f0997b"/><ellipse cx="386" cy="262" rx="34" ry="23" fill="#a49df0"/>
+  <g class="asleep"><path d="M366 256q7 6 14 0" fill="none" stroke="#26215c" stroke-width="2.6" stroke-linecap="round"/><g class="zzz" font-family="Nunito,sans-serif" font-weight="900" fill="#534ab7"><text x="366" y="232" font-size="17">z</text><text x="354" y="216" font-size="13">z</text></g></g>
+  <g class="awake"><circle cx="373" cy="254" r="5.5" fill="#fff"/><circle cx="372" cy="254" r="3" fill="#26215c"/></g>
+  <path d="M358 270q11 9 24 2" fill="none" stroke="#26215c" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+const PROPS = {
+  log: `<svg viewBox="0 0 66 40"><rect x="0" y="3" width="62" height="37" rx="18" fill="#9c6b3f"/><path d="M14 14h22M10 25h20" stroke="#7d5330" stroke-width="3" stroke-linecap="round"/><ellipse cx="52" cy="21" rx="13" ry="18" fill="#e9c493"/><ellipse cx="52" cy="21" rx="6" ry="9" fill="none" stroke="#9c6b3f" stroke-width="2.5"/></svg>`,
+  puddle: `<svg viewBox="0 0 84 16"><ellipse cx="42" cy="10" rx="42" ry="8" fill="#4d9fe0"/><ellipse cx="32" cy="8" rx="16" ry="2.5" fill="#bfe3ff"/></svg>`,
+  stone: `<svg viewBox="0 0 70 34"><path d="M2 34 Q2 4 24 2 H46 Q68 4 68 34Z" fill="#9aa3ab"/><path d="M14 12 Q28 4 46 8" fill="none" stroke="#c9d0d6" stroke-width="5" stroke-linecap="round"/></svg>`,
+  eggs: `<svg viewBox="0 0 64 44"><ellipse cx="19" cy="25" rx="17" ry="20" fill="#fdf1d3"/><ellipse cx="46" cy="27" rx="16" ry="18" fill="#dff3ff"/><g fill="#f0997b"><circle cx="13" cy="19" r="4"/><circle cx="24" cy="31" r="5"/></g><g fill="#7f77dd"><circle cx="50" cy="20" r="4"/><circle cx="41" cy="32" r="4"/></g></svg>`,
+  rock: `<svg viewBox="0 0 150 110"><path d="M4 110 Q8 28 44 10 H108 Q146 30 148 110Z" fill="#909aa3"/><path d="M34 42 Q52 18 88 24" fill="none" stroke="#b9c1c8" stroke-width="8" stroke-linecap="round"/></svg>`,
+  tree: `<svg viewBox="0 0 170 240"><rect x="70" y="110" width="30" height="130" rx="8" fill="#8a5a34"/><path d="M84 132 H140" stroke="#8a5a34" stroke-width="16" stroke-linecap="round"/><circle cx="52" cy="72" r="46" fill="#3d9a5b"/><circle cx="106" cy="50" r="48" fill="#49ad69"/><circle cx="82" cy="92" r="36" fill="#3d9a5b"/></svg>`,
+  island: `<svg viewBox="0 0 230 44"><ellipse cx="115" cy="36" rx="115" ry="12" fill="#4d9fe0"/><path d="M46 38 Q60 6 115 6 T184 38Z" fill="#f0d28b"/></svg>`,
+  rocks: `<svg viewBox="0 0 160 62"><path d="M0 62 Q4 18 36 14 Q66 16 72 62Z" fill="#8d8378"/><path d="M52 62 Q58 4 104 4 Q152 10 160 62Z" fill="#a3988b"/><path d="M82 24 Q96 12 116 16" fill="none" stroke="#c9c0b5" stroke-width="6" stroke-linecap="round"/></svg>`,
+};
+const starSVG = n => `<svg viewBox="0 0 72 72"><path d="M36 3l10 20 22 3-16 16 4 22-20-10-20 10 4-22L4 26l22-3z" fill="#ffd75e" stroke="#e59a1c" stroke-width="3" stroke-linejoin="round"/><text x="36" y="46" text-anchor="middle" font-size="25" fill="#633806">${n}</text></svg>`;
+
+/* ════════════════════════════════════════════
+   LEVELS — h = hurdle, s = number stars, d = sleepy dinosaur
+════════════════════════════════════════════ */
+const LEVELS = [
+  { id: 'puppy',    name: 'puppy',         call: 'is stuck on a high rock', place: 'Meadow',       card: '#cdeebb', hurdle: 'log',    perch: 'rock',   map: 'hshshdshhshs',
+    sky: ['#a9ddfb', '#eaf8ff'], hills: ['#a5dcae', '#6cc281'], grass: '#4fa866', soil: '#e7b877' },
+  { id: 'kitten',   name: 'kitten',        call: 'is stuck in a tree',      place: 'Rainy forest', card: '#cfe0f5', hurdle: 'puddle', perch: 'tree',   map: 'hshhshsdhshs', rain: true, trees: '#2f8052',
+    sky: ['#8fb4d4', '#d3e6ee'], hills: ['#7fb79a', '#4c9a72'], grass: '#3c8a58', soil: '#a97e58' },
+  { id: 'elephant', name: 'baby elephant', call: 'is stuck on an island',   place: 'River',        card: '#fbe6b0', hurdle: 'stones', perch: 'island', map: 'shshdshshs',
+    sky: ['#ffd9a8', '#fff3dc'], hills: ['#f3cf8a', '#a9cf7c'], grass: '#86b84f', soil: '#ecd49a' },
+  { id: 'dino',     name: 'baby dinosaur', call: 'is lost behind the rocks', place: 'Dino valley', card: '#e3d8fb', hurdle: 'eggs',   perch: 'rocks',  map: 'hshshshdshhs', volcano: true,
+    sky: ['#c9b6f2', '#ffe3d6'], hills: ['#c79ab8', '#8fbf7a'], grass: '#6ba84e', soil: '#cf9f77' },
+];
+
+/* ════════════════════════════════════════════
+   LEARNING DATA
+════════════════════════════════════════════ */
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+
+// Lowercase letters that young readers mix up — used as wrong choices in Match.
+const CONFUSE = {
+  a:'oecd', b:'dpqh', c:'oea', d:'bpqa', e:'oca', f:'tlj', g:'qyp', h:'nbk', i:'jlt',
+  j:'igy', k:'hxy', l:'itj', m:'nwu', n:'mhur', o:'ace', p:'qbdg', q:'pgdb', r:'nhf',
+  s:'zcx', t:'fil', u:'nvwy', v:'wyu', w:'mvu', x:'kzy', y:'gvj', z:'sxn',
+};
+// Numbers that look or sound alike.
+const NUM_LOOK = { 11:[17,1], 12:[15,2], 13:[18,3,30], 14:[4,16], 15:[12,5,16], 16:[19,6],
+  17:[11,7], 18:[13,8], 19:[16,9], 20:[12,2], 6:[9], 9:[6], 1:[7], 7:[1] };
+
+// Inside a sentence, TTS reads "A" as the word "uh", and phonetic spellings like
+// "ay" come out as "eye". Spoken as its own utterance it is read as the letter name
+// (same as Alphabet Order), so "|" marks a split point for speak(). Every other
+// letter reads fine inline, which keeps the voice smooth.
+const sayLetter = L => (L.toUpperCase() === 'A' ? '|A|' : L.toUpperCase());
+const isUpper = ch => ch === ch.toUpperCase();
+const otherCase = ch => isUpper(ch) ? ch.toLowerCase() : ch.toUpperCase();
+const letterPhrase = ch => (isUpper(ch) ? 'Big ' : 'little ') + sayLetter(ch);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ════════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════════ */
+const KEY = 'superrescue.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let heroName = typeof saved.name === 'string' ? saved.name : '';
+let rescued = saved.rescued || {};   // level id → true
+let prog = saved.prog || {};         // item → { s: correct streak, m: misses }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ name: heroName, rescued, prog })); } catch (e) { /* storage unavailable */ }
+}
+function record(item, ok) {
+  const r = prog[item] || (prog[item] = { s: 0, m: 0 });
+  if (ok) r.s++; else { r.s = 0; r.m++; }
+  save();
+}
+const superName = () => 'Super ' + (heroName || 'Star');
+// "|" is a split mark for speak(), so it must not come from a typed name.
+const spokenName = () => superName().replace(/\|/g, ' ');
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWrong   = () => playTone(160, 'triangle', .3, .3);
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function getVoice() {
+  return niceVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /^Samantha/i.test(v.name))
+      || voices.find(v => /en-US/i.test(v.lang) && v.localService)
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen changed meanwhile, so a stale callback can never draw into another mode.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+
+const soundJump  = () => { playTone(330, 'sine', .14, .22); setTimeout(() => playTone(495, 'sine', .16, .2), 70); };
+const soundBoing = () => { playTone(210, 'triangle', .16, .28); setTimeout(() => playTone(150, 'triangle', .2, .22), 80); };
+const soundSplash = () => playTone(700, 'triangle', .12, .12);
+
+/* ════════════════════════════════════════════
+   ADAPTIVE PICKING
+════════════════════════════════════════════ */
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+function weight(item) {
+  const r = prog[item] || { s: 0, m: 0 };
+  return r.s >= 3 ? 0.5 : 2 + Math.min(r.m, 4) - r.s * 0.5;
+}
+function pickWeighted(items) {
+  let r = Math.random() * items.reduce((s, it) => s + weight(it), 0);
+  for (const it of items) { r -= weight(it); if (r <= 0) return it; }
+  return items[items.length - 1];
+}
+// Mostly 11–20, with about one in five from 1–10. Never the same target twice in a level.
+function pickNumber(used) {
+  const pool = Math.random() < 0.2 ? range(1, 10) : range(11, 20);
+  return pickWeighted(pool.filter(n => !used.includes(n)));
+}
+function numberChoices(n) {
+  const close = shuffle([...(NUM_LOOK[n] || []), n - 1, n + 1].filter(k => k >= 1 && k <= 20 && k !== n));
+  const picks = [...new Set([...close, ...shuffle(range(1, 20).filter(k => k !== n))])].slice(0, 2);
+  return shuffle([n, ...picks]);
+}
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+$('#nameHero').innerHTML = HERO;
+
+function setBadge() {
+  const letter = [...(heroName || 'Star')][0].toUpperCase();
+  document.querySelectorAll('.badge-letter').forEach(t => { t.textContent = letter; });
+}
+function show(id) {
+  hush(); gen++; G = null; clearHeld();
+  for (const s of ['nameScreen', 'friendScreen', 'play']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  window.scrollTo(0, 0);
+}
+const cleanName = v => v.replace(/\s+/g, ' ').trim();
+$('#nameInput').addEventListener('input', e => { heroName = cleanName(e.target.value); setBadge(); });
+$('#nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  $('#nameInput').blur();
+  heroName = cleanName($('#nameInput').value);
+  save(); soundCorrect(); showFriends();
+  speak(`Hello, ${spokenName()}! Who needs help?`);
+});
+$('#renameBtn').addEventListener('click', () => { show('nameScreen'); $('#nameInput').focus(); });
+
+function showFriends() {
+  show('friendScreen');
+  setBadge();
+  const n = LEVELS.filter(l => rescued[l.id]).length;
+  $('#album').textContent = n === LEVELS.length ? '🏆 You saved all your friends!' : `Rescue album: ${n} of ${LEVELS.length} friends saved`;
+  $('#renameBtn').textContent = `✏️ ${superName()}`;
+  $('#friends').innerHTML = LEVELS.map((l, i) => `<button class="friend" data-i="${i}" style="--c:${l.card}">
+    ${rescued[l.id] ? '<span class="saved">⭐ Saved</span>' : ''}${ANIMALS[l.id]}${cap(l.name)}<small>${l.place}</small></button>`).join('');
+}
+$('#friends').addEventListener('click', e => {
+  const b = e.target.closest('.friend');
+  if (b) startLevel(+b.dataset.i);
+});
+$('#exitBtn').addEventListener('click', showFriends);
+$('#albumBtn').addEventListener('click', showFriends);
+$('#sayBtn').addEventListener('click', e => {
+  e.currentTarget.blur();
+  if (G && G.mode === 'run') speak(G.say);
+});
+$('#nextBtn').addEventListener('click', () => {
+  // Next friend who still needs help; when all are saved, simply the next one.
+  const order = range(1, LEVELS.length).map(k => (G.index + k) % LEVELS.length);
+  startLevel(order.find(i => !rescued[LEVELS[i].id]) ?? order[0]);
+});
+
+/* ════════════════════════════════════════════
+   BUILD A LEVEL
+   World units: 1 unit = 1 px before scaling. y is the height above the ground.
+════════════════════════════════════════════ */
+const SPEED = 190, GRAVITY = 1500, JUMP = 620;
+const HALF = 18;            // half of the hero's body width, for bumps
+const STAR_Y = 228, REACH_Y = 92, REACH_X = 32;   // a star is touched near the top of a jump
+const STAR_GAP = 110, TILE = 600;
+let G = null;               // the running level
+
+function addEnt(cls, x, w, h, y, html) {
+  const el = document.createElement('div');
+  el.className = 'ent ' + cls;
+  el.style.cssText = `left:${x - w / 2}px;bottom:${y}px;width:${w}px;height:${h}px`;
+  el.innerHTML = html;
+  $('#world').appendChild(el);
+  return el;
+}
+const svgUrl = (h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${h}">${body}</svg>`)}")`;
+
+function paintScene(L) {
+  const st = $('#stage').style;
+  st.setProperty('--sky1', L.sky[0]); st.setProperty('--sky2', L.sky[1]);
+  st.setProperty('--grass', L.grass); st.setProperty('--soil', L.soil);
+  const volcano = L.volcano ? '<path d="M210 200 L270 52 H330 L390 200Z" fill="#a9748f"/><path d="M262 72 Q270 48 300 54 T338 72 L326 92 L312 74 L298 98 L284 76Z" fill="#f08a5b"/>' : '';
+  $('#hillFar').style.backgroundImage = svgUrl(200, `${volcano}<path d="M0 110 Q150 10 300 110 T600 110 V200 H0Z" fill="${L.hills[0]}"/>`);
+  const tree = (x, y) => L.trees
+    ? `<path d="M${x} ${y} l26 64 h-52z M${x} ${y + 26} l32 66 h-64z" fill="${L.trees}"/><rect x="${x - 5}" y="${y + 90}" width="10" height="22" fill="#7a5233"/>`
+    : `<rect x="${x - 5}" y="${y + 52}" width="10" height="40" fill="#96683f"/><circle cx="${x}" cy="${y + 34}" r="27" fill="${L.hills[1]}"/>`;
+  $('#hillNear').style.backgroundImage = svgUrl(170, `${tree(90, 12)}${tree(510, 56)}${L.trees ? tree(300, 50) + tree(190, 22) : ''}<path d="M0 120 Q150 70 300 120 T600 120 V170 H0Z" fill="${L.hills[1]}"/>`);
+  $('#rain').hidden = !L.rain;
+  $('#sky').innerHTML = [[6, 0], [15, -17], [9, -33]].map(([top, d], i) =>
+    `<div class="cloud" style="top:calc(${top}% + 26px);animation-delay:${d}s;--still:${8 + i * 33}%"></div>`).join('');
+}
+
+function startLevel(index) {
+  show('play');
+  const L = LEVELS[index];
+  paintScene(L);
+  $('#world').innerHTML = `<div id="hero"><div class="body" style="height:100%">${HERO}</div></div>`;
+  $('#question').hidden = true; $('#win').hidden = true;
+  $('#heroName').textContent = superName();
+
+  G = { index, L, mode: 'run', x: 90, y: 0, vy: 0, air: false, dir: 1, cam: 0, solids: [], tasks: [], active: null, stars: 0,
+        touched: null, touchedWrong: null, bumping: null, jumpWish: 0, hintAt: -9e9, say: '', endX: 0, victim: null, perchY: 0 };
+  const used = [];
+  let at = 130;
+  const solid = (x, w, h, more = {}) => { const s = { x, w, h, open: false, flat: false, wall: false, ...more }; G.solids.push(s); return s; };
+
+  for (const k of L.map) {
+    if (k === 'h') {
+      at += 220;
+      if (L.hurdle === 'log')    { addEnt('', at, 66, 40, 0, PROPS.log); solid(at, 58, 38); }
+      if (L.hurdle === 'eggs')   { addEnt('', at, 64, 44, 0, PROPS.eggs); solid(at, 56, 40); }
+      if (L.hurdle === 'puddle') { addEnt('', at, 84, 16, -9, PROPS.puddle); solid(at, 76, 14, { flat: true }); }
+      if (L.hurdle === 'stones') {
+        addEnt('', at + 70, 300, 30, -16, PROPS.puddle.replace('<svg', '<svg preserveAspectRatio="none"'));
+        for (const x of [at, at + 140]) { addEnt('', x, 70, 34, 0, PROPS.stone); solid(x, 62, 32); }
+        at += 140;
+      }
+      at += 130;
+    } else if (k === 's') {
+      at += 150;
+      const n = pickNumber(used); used.push(n);
+      const task = { kind: 'stars', x: at, from: at - 70, mid: at + STAR_GAP, n, wrongs: 0, done: false };
+      task.items = numberChoices(n).map((v, i) => ({ v, x: at + i * STAR_GAP, el: addEnt('star', at + i * STAR_GAP, 72, 72, STAR_Y - 36, starSVG(v)) }));
+      at += 300;
+      task.wall = solid(at, 24, 9999, { wall: true, el: addEnt('gate', at, 24, 290, 0, '') });
+      G.tasks.push(task);
+      at += 60;
+    } else {
+      at += 210;
+      const item = pickWeighted(LETTERS.map(l => l.toLowerCase()));
+      const task = { kind: 'dino', x: at, from: at - 210, item, wrongs: 0, done: false, el: addEnt('dino', at, 196, 96, 0, SLEEPY) };
+      task.wall = solid(at, 150, 9999, { wall: true });
+      task.options = shuffle([item, ...shuffle(CONFUSE[item].split('')).slice(0, 2)]);
+      G.tasks.push(task);
+      at += 150;
+    }
+  }
+  at += 330;
+  G.endX = at;
+  const spot = { rock: [150, 110, 98], tree: [170, 240, 100], island: [230, 44, 30], rocks: [160, 62, 16] }[L.perch];
+  addEnt('', at, spot[0], spot[1], L.perch === 'island' ? -8 : 0, PROPS[L.perch]).style.zIndex = 2;
+  G.perchY = spot[2];
+  const vx = L.perch === 'tree' ? at + 44 : at;
+  G.victimX = vx;
+  G.victim = addEnt('victim' + (L.perch === 'rocks' ? ' behind' : ''), vx, 84, 84, G.perchY, `<div class="help">Help me!</div>${ANIMALS[L.id]}`);
+
+  setBadge(); resize(); showStars();
+  setPrompt(`Save the ${L.name}!`, `${spokenName()}! The ${L.name} ${L.call}. Let's go!`);
+  speak(G.say);
+  const mine = G;
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    if (G !== mine) return;
+    let dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+    // Small equal steps keep the jump the same on slow and fast devices.
+    while (dt > 0 && G === mine) { const s = Math.min(dt, 1 / 60); step(s); dt -= s; }
+    if (G === mine) { draw(); requestAnimationFrame(frame); }
+  });
+}
+
+function setPrompt(text, say) { $('#prompt').textContent = text; G.say = say; }
+function showStars() { $('#stars').textContent = `⭐ ${G.stars} / ${G.tasks.filter(t => t.kind === 'stars').length}`; }
+
+let view = { w: 800, h: 400, s: 1, ground: 70 };
+function resize() {
+  const st = $('#stage'), W = st.clientWidth, H = st.clientHeight;
+  if (!W || !H) return;
+  // At least 430 units wide (three stars fit) and 360 units high (a full jump fits).
+  const s = Math.min(H / 360, W / 430);
+  view = { s, w: W / s, h: H / s, ground: 46 + Math.max(0, (H / s - 360) * 0.35) };
+  $('#scaler').style.cssText = `width:${view.w}px;height:${view.h}px;transform:scale(${s})`;
+  $('#ground').style.height = view.ground + 'px';
+  $('#world').style.bottom = view.ground + 'px';
+  for (const [id, h] of [['#hillFar', 200], ['#hillNear', 170]]) {
+    const l = $(id).style;
+    l.width = view.w + TILE + 'px'; l.height = h + 'px'; l.bottom = view.ground - 12 + 'px';
+  }
+}
+window.addEventListener('resize', () => { if (G) resize(); });
+
+/* ════════════════════════════════════════════
+   MOVE + BUMP
+════════════════════════════════════════════ */
+function step(dt) {
+  G.jumpWish = Math.max(0, G.jumpWish - dt);
+  const dir = G.mode === 'run' ? (held.go.size > 0) - (held.back.size > 0) : 0;
+  if (dir) G.dir = dir;
+
+  // Sideways. A hurdle only blocks from outside, so the hero can never get stuck inside one.
+  let nx = Math.max(30, G.x + dir * SPEED * dt), bump = null;
+  for (const s of G.solids) {
+    if (s.open) continue;
+    const l = s.x - s.w / 2 - HALF, r = s.x + s.w / 2 + HALF;
+    if (G.x > l + .01 && G.x < r - .01) continue;
+    if (G.y < s.h - 3 && nx > l && nx < r) { nx = dir > 0 ? l : r; bump = s; }
+  }
+  G.x = nx;
+  if (bump && G.bumping !== bump) bumped(bump);
+  if (bump || !G.air) G.bumping = bump;
+
+  // Up and down. Logs, stones and eggs can be stood on; puddles cannot.
+  let floor = 0, wet = false;
+  for (const s of G.solids) {
+    if (s.open || s.wall || Math.abs(G.x - s.x) >= s.w / 2 + HALF - .01) continue;
+    if (s.flat) wet = true; else floor = Math.max(floor, s.h);
+  }
+  if (!G.air && G.y > floor) { G.air = true; G.vy = 0; }
+  if (!G.air && G.jumpWish > 0 && G.mode === 'run') { G.air = true; G.vy = JUMP; G.jumpWish = 0; G.touchedWrong = null; soundJump(); }
+  if (G.air) {
+    G.vy -= GRAVITY * dt; G.y += G.vy * dt;
+    touchStars();
+    if (G.vy <= 0 && G.y <= floor) {
+      G.y = floor; G.vy = 0; G.air = false;
+      if (wet) soundSplash();
+      if (G.touchedWrong) { const it = G.touchedWrong; G.touchedWrong = null; wrongStar(it); }
+    }
+  }
+
+  const next = G.tasks.find(t => !t.done);
+  if (next && G.active !== next && G.x >= next.from) begin(next);
+  if (G.mode === 'run' && !next && !G.air && G.x >= G.endX - 150) rescue();
+
+  // The camera follows the hero, but holds still over a group of stars so that all three show.
+  let want = G.x - view.w * 0.3;
+  if (G.active && G.active.kind === 'stars') want = Math.min(G.active.mid - view.w / 2, G.x - 46);
+  G.cam += (Math.max(0, want) - G.cam) * Math.min(1, dt * 5);
+}
+
+function bumped(s) {
+  soundBoing();
+  const now = performance.now();
+  if (now - G.hintAt < 5000) return;
+  if (s.wall) { if (G.active && G.active.kind === 'stars') { G.hintAt = now; speak(G.say); } return; }
+  G.hintAt = now;
+  const b = $('#btnJump'); b.classList.remove('hint'); void b.offsetWidth; b.classList.add('hint');
+  speak('Jump over it!');
+}
+
+function draw() {
+  const walking = !G.air && G.mode === 'run' && held.go.size > 0 !== held.back.size > 0;
+  const hero = $('#hero');
+  hero.style.transform = `translate(${G.x - 45}px, ${-G.y}px)`;
+  hero.firstElementChild.className = `body${G.dir < 0 ? ' flip' : ''}${G.air || G.mode === 'rescue' ? ' air' : walking ? ' walk' : ''}`;
+  $('#world').style.transform = `translateX(${-G.cam}px)`;
+  $('#hillFar').style.transform = `translateX(${-(G.cam * 0.25 % TILE)}px)`;
+  $('#hillNear').style.transform = `translateX(${-(G.cam * 0.55 % TILE)}px)`;
+}
+
+/* ════════════════════════════════════════════
+   LEARNING HURDLES
+════════════════════════════════════════════ */
+function begin(t) {
+  G.active = t;
+  if (t.kind === 'stars') {
+    setPrompt(`Find number ${t.n}!`, `Find ${NUM_WORDS[t.n]}! Jump up to the star!`);
+  } else {
+    setPrompt('Find the little partner!', `Wake the dinosaur! ${cap(letterPhrase(t.item.toUpperCase()))}. Find ${letterPhrase(t.item)}!`);
+    $('#bigLetter').textContent = t.item.toUpperCase();
+    $('#choices').innerHTML = t.options.map(c => `<button class="choice" data-c="${c}">${c}</button>`).join('');
+    $('#question').hidden = false;
+  }
+  speak(G.say);
+}
+
+function touchStars() {
+  const t = G.active;
+  if (!t || t.kind !== 'stars' || t.done || G.y < REACH_Y) return;
+  const it = t.items.find(i => Math.abs(i.x - G.x) < REACH_X);
+  if (!it) return;
+  // A wrong star only counts when the jump ends, in case the same jump reaches the right one.
+  if (it.v !== t.n) { G.touchedWrong = it; return; }
+  const clean = t.wrongs === 0 && !G.touchedWrong;
+  G.touchedWrong = null;
+  record(t.n, clean);
+  finish(t);
+  it.el.classList.remove('glow', 'wobble'); it.el.classList.add('got');
+  t.items.forEach(o => { if (o !== it) o.el.classList.add('gone'); });
+  t.wall.el.classList.add('open');
+  G.stars++; showStars();
+  speak(`Yes! ${cap(NUM_WORDS[t.n])}!`);
+}
+function wrongStar(it) {
+  const t = G.active;
+  if (!t || t.done || t.kind !== 'stars') return;
+  miss(t, it.el, t.items.find(i => i.v === t.n).el, `Try again! Find ${NUM_WORDS[t.n]}!`);
+}
+function miss(t, el, rightEl, say) {
+  t.wrongs++;
+  soundWrong();
+  el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble');
+  if (t.wrongs >= 2) rightEl.classList.add('glow');
+  speak(say, 0.95);
+}
+function finish(t) {
+  t.done = true; t.wall.open = true; G.active = null;
+  soundCorrect();
+  setPrompt(`Save the ${G.L.name}!`, `Keep going, ${spokenName()}!`);
+}
+
+$('#choices').addEventListener('click', e => {
+  const b = e.target.closest('.choice');
+  if (b) answerLetter(b);
+});
+function answerLetter(b) {
+  const t = G && G.active;
+  if (!t || t.kind !== 'dino' || t.done) return;
+  b.blur();
+  if (b.dataset.c !== t.item) {
+    miss(t, b, $(`.choice[data-c="${t.item}"]`), `Try again! Find ${letterPhrase(t.item)}!`);
+    return;
+  }
+  record(t.item, t.wrongs === 0);
+  finish(t);
+  b.classList.remove('glow'); b.classList.add('right');
+  t.el.classList.add('up');
+  speak(`Yes! ${cap(letterPhrase(t.item))}! The dinosaur is awake!`);
+  later(() => { $('#question').hidden = true; t.el.classList.add('away'); }, 900);
+}
+
+/* ════════════════════════════════════════════
+   RESCUE + CELEBRATE
+════════════════════════════════════════════ */
+function rescue() {
+  G.mode = 'rescue'; G.dir = 1; clearHeld();
+  setPrompt('Rescue bubble!', '');
+  speak('Rescue bubble, go!');
+  const v = G.victim, L = G.L;
+  const down = -G.perchY, side = G.x + 92 - G.victimX;
+  soundJump();
+  later(() => { v.querySelector('.help').remove(); v.classList.add('bubble'); soundCorrect(); }, 500);
+  later(() => { v.style.transform = 'translate(0, -62px)'; }, 1100);
+  later(() => { v.classList.remove('behind'); v.style.transform = `translate(${side}px, -62px)`; }, 2400);
+  later(() => { v.style.transform = `translate(${side}px, ${-down}px)`; }, 3700);
+  later(() => {
+    v.classList.remove('bubble');
+    G.mode = 'won';
+    rescued[L.id] = true; save();
+    $('#winPic').innerHTML = ANIMALS[L.id];
+    $('#winText').textContent = LEVELS.every(l => rescued[l.id])
+      ? `🏆 ${superName()} saved everyone!` : `${superName()} saved the ${L.name}!`;
+    $('#prompt').textContent = 'Hooray!';
+    soundWin(); confetti();
+    speak(`Hooray! Thank you, ${spokenName()}!`);
+  }, 5100);
+  later(() => { $('#win').hidden = false; }, 6300);
+}
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS — several fingers at once, plus the keyboard
+════════════════════════════════════════════ */
+const held = { go: new Set(), back: new Set() };   // what is holding each direction: pointer ids or 'key'
+const BTN = { go: $('#btnGo'), back: $('#btnBack') };
+function hold(way, id, on) {
+  if (on) held[way].add(id); else held[way].delete(id);
+  BTN[way].classList.toggle('down', held[way].size > 0);
+}
+function clearHeld() {
+  for (const way of ['go', 'back']) { held[way].clear(); BTN[way].classList.remove('down'); }
+}
+function jump() { if (G && G.mode === 'run') G.jumpWish = 0.15; }
+
+for (const way of ['go', 'back']) {
+  const b = BTN[way];
+  b.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    // Touch locks the finger to the button; unlock it so that sliding off is noticed.
+    if (b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId);
+    hold(way, e.pointerId, true);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, e => hold(way, e.pointerId, false));
+}
+$('#btnJump').addEventListener('pointerdown', e => { if (e.button <= 0) { jump(); $('#btnJump').classList.add('down'); } });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#btnJump').addEventListener(ev, () => $('#btnJump').classList.remove('down'));
+$('.controls').addEventListener('click', e => { if (e.detail === 0 && e.target.closest('#btnJump')) jump(); });
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+
+const KEYS = { ArrowRight: 'go', ArrowLeft: 'back' };
+document.addEventListener('keydown', e => {
+  if (!G || G.mode !== 'run' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (KEYS[e.key]) { e.preventDefault(); hold(KEYS[e.key], 'key', true); }
+  else if (e.key === 'ArrowUp' || (e.key === ' ' && !e.target.closest?.('button'))) { e.preventDefault(); if (!e.repeat) jump(); }
+  else if (/^[1-3]$/.test(e.key) && !$('#question').hidden) { const b = $('#choices').children[e.key - 1]; if (b) answerLetter(b); }
+});
+document.addEventListener('keyup', e => { if (KEYS[e.key]) hold(KEYS[e.key], 'key', false); });
+window.addEventListener('blur', clearHeld);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearHeld(); hush(); } });
+
+$('#nameInput').value = heroName;
+setBadge();
+</script>
+</body>
+</html>
