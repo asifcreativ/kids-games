@@ -8,7 +8,7 @@ Simple learning games for young children: letters, numbers, words and more. They
 
 | Game | What it teaches |
 |---|---|
-| [🎮 Tic Tac Toe](https://asifcreativ.github.io/kids-games/tic-tac-toe.html) | Pick an emoji character and play against a friend |
+| [🎮 Tic Tac Toe](https://asifcreativ.github.io/kids-games/tic-tac-toe.html) | Get three in a row against a friendly robot or a friend |
 | [🔢 Number Order](https://asifcreativ.github.io/kids-games/number-game.html) | Drag numbers 1 to 20 into the right order |
 | [🦁 Number Zoo](https://asifcreativ.github.io/kids-games/number-zoo.html) | Count animals into their homes |
 | [🔊 Number Voice](https://asifcreativ.github.io/kids-games/number-voice.html) | Tap a number to hear it spoken |
