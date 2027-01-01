@@ -1,196 +1,276 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Think &amp; Guess — Kids Games</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Think &amp; Guess 🦉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#ffe9c7, #ffd9e6); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; overflow: visible; }
 
-body{
-  min-height:100svh;
-  background:linear-gradient(145deg,#667eea 0%,#764ba2 100%);
-  display:flex;flex-direction:column;
-  font-family:'Segoe UI',Tahoma,sans-serif;
-  user-select:none;-webkit-tap-highlight-color:transparent;
-  overflow:hidden;
-}
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+    .big-btn {
+      padding: 13px 28px; border-radius: 50px; font-weight: 900; font-size: 1.25rem; color: #412402;
+      background: #ffd75e; box-shadow: 0 6px 0 #d09a22;
+    }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d09a22; }
+    .big-btn.green { background: #97d459; color: #173404; box-shadow: 0 6px 0 #5d9127; }
+    .big-btn.green:active { box-shadow: 0 2px 0 #5d9127; }
 
-a#back{
-  position:fixed;top:14px;left:14px;
-  background:#fff;border:1.5px solid rgba(0,0,0,.1);
-  box-shadow:0 2px 12px rgba(0,0,0,.12);
-  border-radius:50px;padding:8px 18px;
-  color:#475569;font-weight:800;font-size:.82rem;
-  text-decoration:none;z-index:200;
-}
+    /* ── The stage with curtains ── */
+    .stage {
+      position: relative; overflow: hidden; border-radius: 26px; isolation: isolate;
+      background: radial-gradient(ellipse at 50% 20%, #7a63d6, #3f2f86 75%); box-shadow: 0 7px 0 rgba(43,35,80,.25);
+    }
+    .stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: #b9743e; border-top: 5px solid #d89555; z-index: -1; }
+    .curtain {
+      position: absolute; top: 0; bottom: 0; width: 51%; z-index: 3; transition: transform 1s ease-in-out; pointer-events: none;
+      background: repeating-linear-gradient(90deg, #e24b4a 0 22px, #c93a3c 22px 40px);
+    }
+    .curtain.l { left: 0; transform-origin: 0 0; border-radius: 0 0 60% 0 / 0 0 20% 0; }
+    .curtain.r { right: 0; transform-origin: 100% 0; border-radius: 0 0 0 60% / 0 0 0 20%; }
+    .open .curtain { transform: scaleX(.13); }
+    .valance {
+      position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 4; pointer-events: none;
+      background: radial-gradient(circle at 20px 0, #b32f33 19px, #ffd75e 20px 23px, transparent 24px) 0 0 / 40px 24px repeat-x;
+    }
 
-/* ── HUD ── */
-#hud{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:56px 16px 0;flex-shrink:0;
-}
-#cat-badge{
-  display:flex;align-items:center;gap:5px;
-  background:rgba(255,255,255,.22);border-radius:50px;
-  padding:5px 13px;font-size:.8rem;font-weight:800;color:#fff;
-}
-#cat-icon{font-size:1.1rem;}
-#qnum{font-size:.85rem;font-weight:800;color:rgba(255,255,255,.85);}
+    /* ── Owl ── */
+    .owl svg { width: 100%; height: 100%; }
+    .wing, .lid, .beak, .owl-all { transform-box: fill-box; }
+    .wing { transform-origin: 50% 6%; transition: transform .2s; }
+    .lid { transform-origin: 50% 0; transform: scaleY(0); animation: blink 4.2s infinite; }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+    .beak { transform-origin: 50% 0; }
+    .owl.talk .beak { animation: talk .24s ease-in-out infinite alternate; }
+    @keyframes talk { to { transform: scaleY(1.45); } }
+    .owl.clap .wing.l { animation: clapL .2s ease-in-out 9 alternate; }
+    .owl.clap .wing.r { animation: clapR .2s ease-in-out 9 alternate; }
+    @keyframes clapL { from { transform: rotate(-35deg); } to { transform: rotate(-78deg); } }
+    @keyframes clapR { from { transform: rotate(35deg); } to { transform: rotate(78deg); } }
+    .owl-all { transform-origin: 50% 100%; }
+    .owl.clap .owl-all { animation: hop .36s ease-in-out 5 alternate; }
+    @keyframes hop { to { transform: translateY(-7px); } }
+    .owl.oops .owl-all { animation: tilt .7s ease; }
+    @keyframes tilt { 30%, 70% { transform: rotate(-9deg); } }
 
-/* ── RIDDLE BOX ── */
-#riddle-box{
-  margin:10px 14px 0;
-  background:rgba(255,255,255,.15);backdrop-filter:blur(6px);
-  border-radius:18px;padding:13px 16px 10px;
-  cursor:pointer;flex-shrink:0;
-  transition:background .15s;
-  -webkit-tap-highlight-color:transparent;
-}
-#riddle-box:active{background:rgba(255,255,255,.28);}
-#riddle-text{
-  font-size:clamp(.83rem,2.4vw,.97rem);
-  font-weight:700;color:#fff;
-  line-height:1.58;text-align:center;
-}
-#riddle-hint{
-  text-align:center;margin-top:7px;
-  font-size:.72rem;font-weight:700;
-  color:rgba(255,255,255,.5);letter-spacing:.02em;
-}
+    /* ── Topic screen ── */
+    .screen { max-width: 860px; margin: 0 auto; padding: 62px 14px 30px; text-align: center; }
+    h1 { font-size: clamp(1.9rem, 8vw, 3rem); font-weight: 900; line-height: 1.1; }
+    .sub { font-weight: 800; font-size: 1.15rem; margin: 14px 0 10px; }
+    #home .stage { height: clamp(150px, 27vh, 250px); margin-top: 12px; }
+    #home .owl { position: absolute; left: 50%; bottom: 5%; height: 82%; aspect-ratio: 160 / 176; transform: translateX(-50%); }
+    .topics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .topic {
+      border-radius: 24px; padding: 10px 4px 12px; background: var(--c); font-weight: 900; font-size: 1.05rem;
+      box-shadow: 0 6px 0 rgba(43,35,80,.16);
+    }
+    .topic:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(43,35,80,.16); }
+    .topic b { display: block; font-size: clamp(2.5rem, 10vw, 3.6rem); line-height: 1.2; }
+    .topic.all { grid-column: span 2; }
 
-/* ── CHOICES ── */
-#choices{
-  flex:1;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  grid-template-rows:1fr 1fr;
-  gap:10px;
-  padding:10px 14px 8px;
-  transition:opacity .22s;
-}
+    /* ── Show ── */
+    #show { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 10px;
+      padding: 0 12px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(#ffe9c7, #ffd9e6); }
+    .hud { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 11px 2px 0 132px; flex: none; }
+    #dots { display: flex; gap: 3px; background: #fff; border-radius: 50px; padding: 6px 11px; font-size: 1.05rem; line-height: 1.2; }
+    #dots i { font-style: normal; filter: grayscale(1) brightness(.75); opacity: .45; }
+    #dots i.on { filter: none; opacity: 1; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    .acts { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 860px; margin: 0 auto; }
+    .left { flex: 0 1 44%; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    #show .stage { flex: 1; min-height: 0; display: flex; align-items: center; gap: 4px; padding: 26px 8% 8px 7%; }
+    #show .owl { flex: 0 0 33%; align-self: stretch; min-height: 0; display: flex; align-items: flex-end; }
+    #show .owl svg { max-height: 220px; }
+    .bubble {
+      flex: 1; min-width: 0; background: #fff; border-radius: 22px; padding: 10px 12px; text-align: center; position: relative;
+      font-weight: 900; font-size: clamp(.95rem, 2.9vw, 1.5rem); line-height: 1.22;
+    }
+    .bubble::before { content: ''; position: absolute; left: -11px; top: 50%; border: 8px solid transparent; border-right-color: #fff; border-left: 0; border-right-width: 13px; }
+    .bubble small { display: block; color: #7f5bd0; font-size: .85em; margin-top: 3px; }
+    #bulbs { font-size: 1.05rem; line-height: 1.1; margin-bottom: 4px; }
+    #bulbs i { font-style: normal; filter: grayscale(1); opacity: .3; }
+    #bulbs i.on { filter: none; opacity: 1; }
+    .bubble .won { font-size: clamp(3rem, 12vw, 5.6rem); line-height: 1.1; display: block; animation: stick .6s cubic-bezier(.34,1.6,.64,1); }
+    @keyframes stick { from { transform: scale(0) rotate(-40deg); } }
+    .btns { display: flex; gap: 10px; justify-content: center; flex: none; padding-bottom: 6px; }
+    .btns .big-btn { flex: 1; max-width: 330px; padding: 12px 10px; }
+    .btns .icon-btn { width: 54px; height: 54px; font-size: 1.5rem; box-shadow: 0 5px 0 rgba(43,35,80,.16); }
 
-.choice{
-  background:#fff;border-radius:20px;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  gap:7px;cursor:pointer;
-  box-shadow:0 5px 20px rgba(0,0,0,.22);
-  transition:transform .13s,box-shadow .13s;
-  position:relative;overflow:hidden;
-  touch-action:manipulation;
-}
-.choice:active:not(.eliminated):not(.correct){transform:scale(.92);}
-.c-emoji{font-size:clamp(2.6rem,8vw,3.4rem);line-height:1.05;}
-.c-label{font-size:clamp(.78rem,2.4vw,.92rem);font-weight:900;color:#334155;}
+    #choices { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0,1fr) minmax(0,1fr); gap: 12px; max-height: 600px; }
+    .choice {
+      container-type: size; position: relative; min-width: 0; min-height: 0; border-radius: 24px; background: #fff; box-shadow: 0 6px 0 rgba(43,35,80,.16);
+      transition: opacity .35s, transform .15s;
+    }
+    .choice span { position: absolute; left: 0; right: 0; top: 46%; transform: translateY(-50%); font-size: 4rem; font-size: min(60cqh, 58cqw); line-height: 1.1; }
+    .choice em { position: absolute; left: 0; right: 0; bottom: 5px; font-style: normal; font-weight: 900; font-size: 1rem; font-size: clamp(.9rem, 13cqh, 1.35rem); line-height: 1.2; }
+    .choice:active { transform: translateY(4px); }
+    .choice.wobble { animation: wobble .5s ease; }
+    .choice.gone { opacity: .16; pointer-events: none; }
+    .choice.right { background: #c9f2a8; animation: pop .5s ease; }
+    @keyframes wobble { 20%, 60% { transform: rotate(-6deg); } 40%, 80% { transform: rotate(6deg); } }
+    @keyframes pop { 45% { transform: scale(1.07); } }
 
-/* Wrong → shake → eliminated */
-@keyframes shake{
-  0%,100%{transform:translateX(0);}
-  20%    {transform:translateX(-9px);}
-  50%    {transform:translateX(9px);}
-  75%    {transform:translateX(-5px);}
-}
-.choice.wrong{animation:shake .4s ease;pointer-events:none;}
-.choice.wrong::after,
-.choice.eliminated::after{
-  content:'❌';position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:2.4rem;
-  background:rgba(239,68,68,.1);border-radius:20px;
-}
-.choice.eliminated{opacity:.3;pointer-events:none;}
+    /* ── End + sticker book ── */
+    .got { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0 20px; }
+    .sticker {
+      width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 4px solid #ffd75e; font-size: 2.5rem; line-height: 1;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(43,35,80,.14);
+    }
+    button.sticker:active { transform: scale(.93); }
+    .sticker.none { background: rgba(255,255,255,.45); border: 3px dashed #cdb3c8; color: #b797b3; font-weight: 900; font-size: 1.6rem; box-shadow: none; }
+    .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    #end .stage { height: clamp(140px, 30vh, 260px); margin-top: 12px; }
+    #end .owl { position: absolute; left: 50%; bottom: 5%; height: 82%; aspect-ratio: 160 / 176; transform: translateX(-50%); }
+    .page { background: #fff8ec; border-radius: 26px; padding: 12px 10px 14px; margin-top: 14px; box-shadow: 0 5px 0 rgba(43,35,80,.12); }
+    .page h2 { font-size: 1.2rem; font-weight: 900; margin-bottom: 10px; }
+    .page .got { margin: 0; }
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
-/* Correct */
-@keyframes pop{
-  0%  {transform:scale(1);}
-  40% {transform:scale(1.09);}
-  75% {transform:scale(.97);}
-  100%{transform:scale(1);}
-}
-.choice.correct{
-  animation:pop .45s ease;
-  background:linear-gradient(135deg,#86efac,#22c55e);
-  pointer-events:none;
-}
-.choice.correct .c-label{color:#14532d;}
-
-/* ── PROGRESS BAR ── */
-#prog-wrap{
-  margin:0 14px 10px;height:6px;
-  background:rgba(255,255,255,.18);border-radius:50px;flex-shrink:0;
-}
-#prog-fill{height:100%;background:#fff;border-radius:50px;transition:width .45s ease;}
-
-/* ── END SCREEN ── */
-#end{
-  flex:1;display:none;
-  flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:28px 24px;
-}
-#end.show{display:flex;}
-
-@keyframes bounceIn{
-  0%  {transform:scale(0);}
-  50% {transform:scale(1.25);}
-  100%{transform:scale(1);}
-}
-#end-big{font-size:5.5rem;animation:bounceIn .65s ease;line-height:1;}
-#end-title{font-size:2rem;font-weight:900;color:#fff;margin-top:10px;}
-#end-sub  {font-size:.95rem;color:rgba(255,255,255,.72);font-weight:700;margin-top:6px;}
-#end-score{font-size:3.8rem;font-weight:900;color:#fde047;margin:12px 0 4px;}
-#end-msg  {font-size:.92rem;color:rgba(255,255,255,.68);font-weight:700;margin-bottom:28px;}
-#play-again{
-  background:#fff;border:none;border-radius:50px;
-  padding:15px 48px;font-size:1.15rem;font-weight:900;
-  color:#7c3aed;cursor:pointer;
-  box-shadow:0 6px 24px rgba(0,0,0,.25);
-  transition:transform .13s;
-}
-#play-again:active{transform:scale(.93);}
-
-/* ── SPARKLES ── */
-.spark{
-  position:fixed;pointer-events:none;font-size:1.3rem;
-  z-index:999;animation:fly .65s ease-out forwards;
-}
-@keyframes fly{
-  from{opacity:1;transform:translate(0,0) scale(1.2);}
-  to  {opacity:0;transform:translate(calc(var(--tx)*1px),calc(var(--ty)*1px)) scale(.1);}
-}
-</style>
+    /* Wide screens: the stage on the left, the pictures on the right. */
+    @media (min-aspect-ratio: 5/4) {
+      .acts { flex-direction: row; max-width: 1180px; align-items: stretch; max-height: 640px; margin: auto; }
+      .left { flex: 0 0 47%; }
+      .bubble { font-size: clamp(.95rem, 1.7vw, 1.45rem); }
+      .bubble .won { font-size: clamp(2.8rem, 6vw, 5.6rem); }
+      .topics { grid-template-columns: repeat(8, 1fr); }
+      .topic b { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+      .topic { font-size: .95rem; }
+    }
+    @media (max-width: 480px) {
+      .topics { grid-template-columns: repeat(2, 1fr); }
+      .topic { display: flex; align-items: center; gap: 8px; padding: 5px 12px; text-align: left; }
+      .topic b { font-size: 2.3rem; }
+      .topic.all { justify-content: center; }
+      #home .stage { height: clamp(130px, 22vh, 190px); }
+      .hud { padding-left: 112px; gap: 6px; }
+      .back-hub { padding: 8px 11px; }
+      #dots { font-size: .8rem; gap: 1px; padding: 6px 8px; }
+      .sticker { width: 62px; height: 62px; font-size: 2.1rem; }
+    }
+    @media (max-aspect-ratio: 5/4) and (max-height: 640px) {
+      .left { flex-basis: 51%; }
+      .bubble { font-size: .88rem; line-height: 1.16; padding: 7px 9px; }
+      #bulbs { font-size: .85rem; margin-bottom: 1px; }
+      #show .stage { padding: 24px 6% 4px 6%; }
+      #show .owl { flex-basis: 27%; }
+      .btns .icon-btn { width: 46px; height: 46px; }
+      .btns .big-btn { padding: 8px; font-size: 1.05rem; }
+      .bubble .won { font-size: 3rem; }
+    }
+    @media (min-aspect-ratio: 5/4) and (min-height: 600px) {
+      #show .owl { flex-basis: 40%; }
+      #show .owl svg { max-height: 300px; }
+      .bubble { margin-bottom: 70px; }
+    }
+    @media (max-height: 480px) {
+      .screen { padding-top: 14px; }
+      .hud { padding-top: 6px; }
+      #show { gap: 6px; padding-bottom: 8px; }
+      .left, .acts, #choices { gap: 8px; }
+      #home .stage, #end .stage { height: 92px; margin-top: 8px; }
+      .sub { margin: 8px 0; }
+      .topic b { font-size: 2rem; }
+      .topics { margin-bottom: 12px; gap: 8px; }
+      .btns .big-btn { padding: 8px 10px; font-size: 1.1rem; }
+      .btns .icon-btn { width: 44px; height: 44px; }
+      #show .stage { padding-top: 20px; }
+      .big-btn { padding: 10px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-<a id="back" href="index.html">← All Games</a>
+<a href="index.html" class="back-hub">← All Games</a>
 
-<div id="hud">
-  <div id="cat-badge">
-    <span id="cat-icon">🐾</span>&nbsp;<span id="cat-name">Animal</span>
+<section class="screen" id="home">
+  <h1>Think &amp; Guess</h1>
+  <div class="stage"><div class="owl"></div><div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div></div>
+  <p class="sub">Pick a riddle show!</p>
+  <div class="topics" id="topics"></div>
+  <button class="big-btn" id="bookBtn"></button>
+</section>
+
+<section id="show" hidden>
+  <div class="hud">
+    <div id="dots" role="img"></div>
+    <button class="icon-btn" id="exitBtn" aria-label="Choose another show">🎭</button>
   </div>
-  <span id="qnum">1 / 20</span>
-</div>
+  <div class="acts">
+    <div class="left">
+      <div class="stage" id="stage">
+        <div class="owl" id="host"></div>
+        <div class="bubble"><div id="bulbs"></div><div id="clue" aria-live="polite"></div></div>
+        <div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div>
+      </div>
+      <div class="btns">
+        <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+        <button class="big-btn" id="clueBtn">💡 Another clue</button>
+        <button class="big-btn green" id="nextBtn" hidden>Next →</button>
+      </div>
+    </div>
+    <div id="choices"></div>
+  </div>
+</section>
 
-<div id="riddle-box">
-  <div id="riddle-text"></div>
-  <div id="riddle-hint">🔊 Tap here to hear again</div>
-</div>
+<section class="screen" id="end" hidden>
+  <h1>What a show!</h1>
+  <div class="stage open"><div class="owl"></div><div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div></div>
+  <p class="sub" id="endText"></p>
+  <div class="got" id="endStickers"></div>
+  <div class="row"><button class="big-btn green" id="againBtn">▶ Play again</button><button class="big-btn" id="topicsBtn">🎭 More shows</button></div>
+</section>
 
-<div id="choices"></div>
-<div id="prog-wrap"><div id="prog-fill"></div></div>
-
-<div id="end">
-  <div id="end-big">🎉</div>
-  <div id="end-title">You did it!</div>
-  <div id="end-sub">Correct on first try:</div>
-  <div id="end-score"></div>
-  <div id="end-msg"></div>
-  <button id="play-again">Play Again 🌟</button>
-</div>
+<section class="screen" id="book" hidden>
+  <h1>My sticker book</h1>
+  <p class="sub" id="bookCount"></p>
+  <button class="big-btn green" id="bookBack">← Back</button>
+  <div id="pages"></div>
+</section>
 
 <script>
-// ── Riddle data ───────────────────────────────────────────────────────────
-// Each riddle: { q, cat, catName, win, ans (index into ch), ch [[emoji, label], ...] }
+/* ════════════════════════════════════════════
+   ART — inline SVG, no image files
+════════════════════════════════════════════ */
+const OWL = `<svg viewBox="0 0 160 176" aria-hidden="true"><g class="owl-all">
+  <path d="M58 166v8M68 166v8M92 166v8M102 166v8" stroke="#f0a02c" stroke-width="7" stroke-linecap="round"/>
+  <path d="M28 64Q24 42 30 26Q48 30 58 40H102Q112 30 130 26Q136 42 132 64Q140 92 134 122Q126 168 80 168T26 122Q20 92 28 64Z" fill="#9c6b3f"/>
+  <ellipse cx="80" cy="130" rx="36" ry="36" fill="#f3dcb5"/><path d="M62 118q6 7 12 0M86 118q6 7 12 0M74 134q6 7 12 0M62 148q6 7 12 0M86 148q6 7 12 0" fill="none" stroke="#c99a63" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="55" cy="70" r="25" fill="#f3dcb5"/><circle cx="105" cy="70" r="25" fill="#f3dcb5"/>
+  <circle cx="55" cy="70" r="18" fill="#fff"/><circle cx="105" cy="70" r="18" fill="#fff"/><circle cx="58" cy="71" r="10" fill="#2c2c3a"/><circle cx="102" cy="71" r="10" fill="#2c2c3a"/><circle cx="62" cy="67" r="3.5" fill="#fff"/><circle cx="106" cy="67" r="3.5" fill="#fff"/>
+  <circle class="lid" cx="55" cy="70" r="19" fill="#b9854f"/><circle class="lid" cx="105" cy="70" r="19" fill="#b9854f"/>
+  <path class="beak" d="M71 78h18l-9 17z" fill="#f7a928"/>
+  <path d="M80 104l-19-9v18zM80 104l19-9v18z" fill="#e24b4a"/><circle cx="80" cy="104" r="5" fill="#b32f33"/>
+  <rect x="57" y="0" width="46" height="30" rx="4" fill="#2b2350"/><rect x="57" y="20" width="46" height="9" fill="#ffd75e"/><rect x="44" y="28" width="72" height="9" rx="4.5" fill="#2b2350"/>
+  <path class="wing l" d="M30 88Q8 104 14 146Q34 142 42 112Q42 92 30 88Z" fill="#7d5330"/><path class="wing r" d="M130 88Q152 104 146 146Q126 142 118 112Q118 92 130 88Z" fill="#7d5330"/>
+</g></svg>`;
+
+/* ════════════════════════════════════════════
+   RIDDLES
+   { q, cat, catName, win, ans (index into ch), ch [[emoji, label], ...] }
+════════════════════════════════════════════ */
 const RIDDLES = [
   // ── ANIMALS (16) ──────────────────────────────────────────────────────────
   { cat:'🐾', catName:'Animal',
@@ -449,217 +529,289 @@ const RIDDLES = [
     ans: 3, ch:[['🔴','Red'],['🔵','Blue'],['🟡','Yellow'],['🟢','Green']] },
 ];
 
-// ── Helpers ──────────────────────────────────────────────────────────────
-const SPARKS = ['✨','⭐','🌟','💫','🎉','💥','🎊'];
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+const SHOW = 8;   // riddles in one show
+const TOPICS = [
+  { id: 'all', name: 'Surprise', icon: '🎁', c: '#ffd75e', say: 'The surprise show!' },
+  { id: 'Animal', name: 'Animals', icon: '🦁', c: '#ffd0a6', say: 'The animal show!' },
+  { id: 'Food', name: 'Food', icon: '🍕', c: '#ffc2c2', say: 'The food show!' },
+  { id: 'Nature', name: 'Nature', icon: '🌈', c: '#c4ecb4', say: 'The nature show!' },
+  { id: 'Vehicle', name: 'Vehicles', icon: '🚂', c: '#bfe0fb', say: 'The vehicle show!' },
+  { id: 'Knowledge', name: 'Things', icon: '⏰', c: '#ddd3ff', say: 'The things show!' },
+  { id: 'Colour', name: 'Colours', icon: '🎨', c: '#ffcfe5', say: 'The colour show!' },
+];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const answerOf = r => r.ch[r.ans];
+const stickerId = r => `${r.catName}:${answerOf(r)[1]}`;
+// The last sentence is the question ("What am I?"); every sentence before it is one clue.
+function split(r) {
+  const s = r.q.match(/[^.!?]+[.!?]+/g).map(x => x.trim());
+  return { question: s.pop(), clues: s };
 }
 
-function prepRiddles() {
-  return shuffle(RIDDLES).map(r => {
-    const correct = r.ch[r.ans];
-    const ch      = shuffle(r.ch);
-    return { ...r, ch, ans: ch.indexOf(correct) };
-  });
+/* ════════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════════ */
+const KEY = 'thinkguess.v1';
+let stickers = {};                   // sticker id → true
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved && saved.stickers && typeof saved.stickers === 'object') stickers = saved.stickers;
+} catch (e) { /* start with an empty book */ }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ stickers })); } catch (e) { /* storage unavailable */ }
 }
+const owned = r => stickers[stickerId(r)] === true;
+const countOwned = () => RIDDLES.filter(owned).length;
 
-function burst(x, y) {
-  for (let i = 0; i < 12; i++) {
-    const el       = document.createElement('div');
-    el.className   = 'spark';
-    el.textContent = SPARKS[i % SPARKS.length];
-    const a  = (i / 12) * Math.PI * 2;
-    const d  = 55 + Math.random() * 80;
-    el.style.left = x + 'px';
-    el.style.top  = y + 'px';
-    el.style.setProperty('--tx', Math.round(Math.cos(a) * d));
-    el.style.setProperty('--ty', Math.round(Math.sin(a) * d));
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 700);
-  }
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
 }
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWrong   = () => playTone(160, 'triangle', .3, .3);
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
 
-// ── Speech ────────────────────────────────────────────────────────────────
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
 let voices = [];
-const loadVoices = () => { voices = speechSynthesis.getVoices(); };
-speechSynthesis.addEventListener('voiceschanged', loadVoices);
-loadVoices();
-
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
 function getVoice() {
-  return voices.find(v => /^en[-_]US/i.test(v.lang) && /premium/i.test(v.name + ' ' + v.voiceURI))
-      || voices.find(v => /^en[-_]US/i.test(v.lang) && /enhanced/i.test(v.name + ' ' + v.voiceURI))
-      || voices.find(v => /siri/i.test(v.name))
+  return localVoice()
       || voices.find(v => v.name === 'Google US English')
-      || voices.find(v => /^Samantha/i.test(v.name))
-      || voices.find(v => /en-US/i.test(v.lang) && v.localService)
       || voices.find(v => /en-US/i.test(v.lang))
       || voices.find(v => /en/i.test(v.lang))
       || null;
 }
-
-// Split into sentences so each chunk sounds natural, with a breath pause between.
-// onDone is called once after the last chunk finishes (or immediately if cancelled).
 let _speakToken = 0;
-
-function speak(text, rate = 0.88, onDone = null) {
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
   speechSynthesis.cancel();
-  const token  = ++_speakToken;
-  const chunks = (text.match(/[^.!?]+[.!?]*/g) ?? [text]).map(s => s.trim()).filter(Boolean);
-  let i = 0;
-
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
   const next = () => {
     if (_speakToken !== token) return;
-    if (i >= chunks.length) { onDone?.(); return; }
-    const u = new SpeechSynthesisUtterance(chunks[i++]);
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
     const v = getVoice();
     if (v) u.voice = v;
-    u.rate   = rate;
-    u.pitch  = 1.0;
-    u.volume = 1;
-    u.onend  = () => { if (_speakToken === token) setTimeout(next, 85); };
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
     speechSynthesis.speak(u);
   };
   next();
 }
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
 
-// ── State & DOM refs ──────────────────────────────────────────────────────
-let shuffled  = [];
-let qi        = 0;
-let score     = 0;
-let firstTry  = true;
-let locked    = false;
+// Every screen change or new riddle bumps `gen`; timers made with later() are dropped then.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
 
-const catIconEl = document.getElementById('cat-icon');
-const catNameEl = document.getElementById('cat-name');
-const qnumEl    = document.getElementById('qnum');
-const rText     = document.getElementById('riddle-text');
-const rBox      = document.getElementById('riddle-box');
-const choicesEl = document.getElementById('choices');
-const progFill  = document.getElementById('prog-fill');
-const hudEl     = document.getElementById('hud');
-const progWrap  = document.getElementById('prog-wrap');
-const endDiv    = document.getElementById('end');
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.owl').forEach(o => { o.innerHTML = OWL; });
+const host = $('#host');
 
-rBox.addEventListener('click', () => speak(shuffled[qi].q, 0.85));
-document.getElementById('play-again').addEventListener('click', restart);
-
-// ── Game flow ─────────────────────────────────────────────────────────────
-function start() {
-  shuffled = prepRiddles();
-  qi = 0; score = 0;
-  hudEl.style.display    = '';
-  rBox.style.display     = '';
-  choicesEl.style.display = 'grid';
-  progWrap.style.display = '';
-  endDiv.classList.remove('show');
-  loadQ(0);
+let S = null;   // the running show
+function show(id) {
+  hush(); gen++; S = null; mood('');
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['home', 'show', 'end', 'book']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'show');
+  window.scrollTo(0, 0);
+}
+function mood(m) {
+  host.classList.remove('talk', 'clap', 'oops');
+  if (m) { void host.offsetWidth; host.classList.add(m); }
+}
+// The owl's beak moves while it talks.
+function owlSays(text, onDone = null, m = 'talk') {
+  mood(m);
+  speak(text, 0.88, () => { if (m === 'talk') mood(''); onDone?.(); });
 }
 
-function loadQ(idx) {
-  const r  = shuffled[idx];
-  firstTry = true;
-  locked   = false;
+function goHome() {
+  show('home');
+  $('#bookBtn').textContent = `📒 My stickers: ${countOwned()}`;
+  const st = $('#home .stage');
+  st.classList.remove('open');
+  later(() => st.classList.add('open'), 350);
+}
+$('#topics').innerHTML = TOPICS.map(t => `<button class="topic ${t.id === 'all' ? 'all' : ''}" data-id="${t.id}" style="--c:${t.c}"><b>${t.icon}</b>${t.name}</button>`).join('');
+$('#topics').addEventListener('click', e => {
+  const b = e.target.closest('.topic');
+  if (b) startShow(TOPICS.find(t => t.id === b.dataset.id));
+});
+$('#exitBtn').addEventListener('click', goHome);
+$('#topicsBtn').addEventListener('click', goHome);
+$('#bookBack').addEventListener('click', goHome);
+$('#bookBtn').addEventListener('click', showBook);
 
-  catIconEl.textContent = r.cat;
-  catNameEl.textContent = r.catName;
-  qnumEl.textContent    = `${idx + 1} / ${RIDDLES.length}`;
-  progFill.style.width  = (idx / RIDDLES.length * 100) + '%';
-  rText.textContent     = r.q;
+function showBook() {
+  show('book');
+  $('#bookCount').textContent = `⭐ ${countOwned()} of ${RIDDLES.length} stickers`;
+  $('#pages').innerHTML = TOPICS.slice(1).map(t => `<div class="page"><h2>${t.icon} ${t.name}</h2><div class="got">${
+    RIDDLES.filter(r => r.catName === t.id).map(r => owned(r)
+      ? `<button class="sticker" data-say="${answerOf(r)[1]}" aria-label="${answerOf(r)[1]}">${answerOf(r)[0]}</button>`
+      : '<span class="sticker none" aria-label="Not found yet">?</span>').join('')}</div></div>`).join('');
+}
+for (const id of ['#pages', '#endStickers']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say + '!');
+});
 
-  choicesEl.innerHTML = '';
-  r.ch.forEach(([emoji, label], i) => {
-    const d = document.createElement('div');
-    d.className   = 'choice';
-    d.innerHTML   = `<div class="c-emoji">${emoji}</div><div class="c-label">${label}</div>`;
-    d.addEventListener('click', () => onTap(d, i === r.ans));
-    choicesEl.appendChild(d);
-  });
-
-  setTimeout(() => speak(r.q, 0.85), 400);
+/* ════════════════════════════════════════════
+   THE SHOW
+════════════════════════════════════════════ */
+let lastTopic = TOPICS[0];
+function startShow(topic) {
+  show('show');
+  lastTopic = topic;
+  const pool = shuffle(RIDDLES.filter(r => topic.id === 'all' || r.catName === topic.id));
+  // Mostly riddles with a sticker still to win, and some old friends.
+  const fresh = pool.filter(r => !owned(r)).slice(0, SHOW - 2);
+  const rest = pool.filter(r => !fresh.includes(r));
+  S = { list: shuffle([...fresh, ...rest.slice(0, SHOW - fresh.length)]), at: 0 };
+  $('#stage').classList.remove('open');
+  riddle(`${topic.say} `);
+  later(() => $('#stage').classList.add('open'), 250);   // after riddle(), which drops old timers
 }
 
-function onTap(el, correct) {
-  if (locked || el.classList.contains('eliminated') || el.classList.contains('wrong')) return;
+function riddle(intro = '') {
+  gen++;
+  const r = S.list[S.at], { question, clues } = split(r);
+  Object.assign(S, { r, question, clues, shown: 1, done: false });
+  $('#dots').innerHTML = S.list.map((_, i) => `<i class="${i < S.at ? 'on' : ''}">⭐</i>`).join('');
+  $('#dots').setAttribute('aria-label', `${S.at} of ${S.list.length} riddles solved`);
+  $('#choices').innerHTML = shuffle([...r.ch]).map(([emoji, label]) => `<button class="choice" data-l="${label}" aria-label="${label}"><span>${emoji}</span><em>${label}</em></button>`).join('');
+  $('#nextBtn').hidden = true; $('#clueBtn').hidden = false; $('#sayBtn').hidden = false;
+  paintClue();
+  if (intro) later(() => { if (!S.done && S.shown === 1) owlSays(intro + clueLine()); }, 700); else owlSays(clueLine());
+}
+const clueLine = () => `${S.clues[S.shown - 1]} ${S.question}`;
+function paintClue() {
+  $('#bulbs').innerHTML = S.clues.map((_, i) => `<i class="${i < S.shown ? 'on' : ''}">💡</i>`).join('');
+  $('#clue').textContent = S.clues[S.shown - 1];
+  const q = document.createElement('small');
+  q.textContent = S.question; $('#clue').append(q);
+  $('#clueBtn').hidden = S.shown >= S.clues.length;
+}
+function moreClues() {
+  if (S.shown >= S.clues.length) return false;
+  S.shown++; paintClue();
+  return true;
+}
+$('#clueBtn').addEventListener('click', () => { if (S && !S.done && moreClues()) owlSays(clueLine()); });
+// Repeat every clue so far.
+$('#sayBtn').addEventListener('click', () => { if (S && !S.done) owlSays(`${S.clues.slice(0, S.shown).join(' ')} ${S.question}`); });
 
-  if (correct) {
-    locked = true;
-    if (firstTry) score++;
+$('#choices').addEventListener('click', e => {
+  const b = e.target.closest('.choice');
+  if (!b || !S || S.done || b.disabled) return;
+  const [emoji, label] = answerOf(S.r);
+  if (b.dataset.l !== label) {
+    b.disabled = true;
+    b.classList.add('wobble'); soundWrong();
+    later(() => b.classList.add('gone'), 480);
+    // A wrong try brings the next clue, if there is one.
+    const more = moreClues();
+    owlSays(more ? `Try again! ${clueLine()}` : 'Try again!', null, 'oops');
+    return;
+  }
+  S.done = true;
+  b.classList.add('right'); soundCorrect();
+  document.querySelectorAll('.choice').forEach(c => { if (c !== b) { c.disabled = true; c.classList.add('gone'); } });
+  stickers[stickerId(S.r)] = true; save();
+  $('#dots').children[S.at].className = 'on';
+  $('#bulbs').textContent = '';
+  $('#clue').innerHTML = `<span class="won">${emoji}</span>${label}!`;
+  $('#clueBtn').hidden = true; $('#sayBtn').hidden = true;
+  const mine = gen;
+  later(() => { $('#nextBtn').hidden = false; }, 700);
+  // Go on by itself after the last word. The timer helps if the voice stalls.
+  const go = () => later(() => { if (gen === mine) nextRiddle(); }, 900);
+  later(() => owlSays(S.r.win, go, 'clap'), 350);
+  later(nextRiddle, 14000);
+});
+$('#nextBtn').addEventListener('click', () => { if (S && S.done) nextRiddle(); });
+function nextRiddle() {
+  S.at++;
+  if (S.at < S.list.length) riddle(); else finale();
+}
 
-    el.classList.add('correct');
-    const rc = el.getBoundingClientRect();
-    burst(rc.left + rc.width / 2, rc.top + rc.height / 2);
+function finale() {
+  const list = S.list;
+  show('end');
+  $('#end .owl').classList.add('clap');
+  later(() => $('#end .owl').classList.remove('clap'), 3000);
+  $('#endText').textContent = `You won ${list.length} stickers!`;
+  $('#endStickers').innerHTML = list.map(r => `<button class="sticker" data-say="${answerOf(r)[1]}" aria-label="${answerOf(r)[1]}">${answerOf(r)[0]}</button>`).join('');
+  soundWin(); confetti();
+  later(() => speak(`Hooray! What a show! You found all ${NUM_WORDS[list.length]} answers!`), 500);
+}
+$('#againBtn').addEventListener('click', () => startShow(lastTopic));
+const NUM_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 
-    // Move to next question only after the win sentence finishes speaking.
-    // Safety net fires after 9s in case speech stalls.
-    const goNext = (() => { let done=false; return () => { if(!done){done=true; nextQ();} }; })();
-    setTimeout(() => speak(shuffled[qi].win, 0.92, () => setTimeout(goNext, 500)), 150);
-    setTimeout(goNext, 9000);
-
-  } else {
-    firstTry = false;
-    el.classList.add('wrong');
-    setTimeout(() => {
-      el.classList.remove('wrong');
-      el.classList.add('eliminated');
-    }, 430);
-    speak('Oops! Try again!', 0.95);
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
   }
 }
 
-function nextQ() {
-  qi++;
-  if (qi >= RIDDLES.length) { showEnd(); return; }
-
-  choicesEl.style.opacity = '0';
-  rBox.style.opacity      = '0';
-  setTimeout(() => {
-    loadQ(qi);
-    choicesEl.style.opacity = '1';
-    rBox.style.opacity      = '1';
-  }, 250);
-}
-
-// Smooth opacity transitions
-choicesEl.style.transition = 'opacity .22s';
-rBox.style.transition      = 'opacity .2s';
-
-function showEnd() {
-  hudEl.style.display     = 'none';
-  rBox.style.display      = 'none';
-  choicesEl.style.display = 'none';
-  progWrap.style.display  = 'none';
-
-  const pct = Math.round(score / RIDDLES.length * 100);
-  document.getElementById('end-score').textContent = `${score} / ${RIDDLES.length}`;
-  document.getElementById('end-msg').textContent   =
-    pct >= 80 ? 'Incredible! You are a superstar! 🌟' :
-    pct >= 50 ? 'Well done! Keep practising! 💪'      :
-                'Good try! Play again to learn more! 🎈';
-
-  endDiv.classList.add('show');
-
-  setTimeout(() => burst(window.innerWidth * .5, window.innerHeight * .35), 100);
-  setTimeout(() => burst(window.innerWidth * .25, window.innerHeight * .5), 350);
-  setTimeout(() => burst(window.innerWidth * .75, window.innerHeight * .5), 600);
-  setTimeout(() => speak('Hooray! You finished! Well done!'), 400);
-}
-
-function restart() {
-  hudEl.style.display     = '';
-  rBox.style.display      = '';
-  choicesEl.style.display = 'grid';
-  progWrap.style.display  = '';
-  endDiv.classList.remove('show');
-  start();
-}
-
-start();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); mood(''); } });
+goHome();
 </script>
 </body>
 </html>
