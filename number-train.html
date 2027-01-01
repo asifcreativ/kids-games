@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Number Train 🚂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink: #2b2350; --glyph: 'Andika', 'Nunito', sans-serif;
+      --u: min(calc((100vw - 20px) / 6.7), 24vh, 128px);            /* one wagon */
+      --tile: min(calc((100vw - 52px) / 5), 15vh, 104px);
+      --dot: clamp(17px, min(6.4vw, 3.7vh), 40px); }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif; color: var(--ink); min-height: 100vh;
+      background: linear-gradient(#a9dcf9, #e9f7ff 60%, #cdeab8); overflow-x: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    body.playing { overflow: hidden; position: fixed; inset: 0; }
+    button { font-family: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible { outline: 4px solid #534ab7; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+    .back-hub {
+      position: fixed; top: 14px; left: 14px; z-index: 9999;
+      background: #fff; border: 1.5px solid rgba(0,0,0,.1);
+      box-shadow: 0 2px 12px rgba(0,0,0,.12); border-radius: 50px;
+      padding: 8px 18px; color: #475569; font-weight: 800; font-size: .82rem; text-decoration: none;
+    }
+
+    /* ── Welcome + end ── */
+    .screen { max-width: 680px; margin: 0 auto; padding: 66px 16px 32px; text-align: center; }
+    h1 { font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 900; line-height: 1.1; }
+    .front { width: min(300px, 62vw, 32vh); margin: 0 auto 8px; }
+    .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+    .size { background: #fff; border: 4px solid #fff; border-radius: 22px; padding: 8px 22px; font-weight: 900; font-size: 1.05rem; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+    .size b { display: block; font: 700 1.5rem/1.2 var(--glyph); }
+    .size[aria-pressed="true"] { background: #534ab7; border-color: #ffd75e; color: #fff; }
+    .modes { flex-wrap: nowrap; }
+    .mode { flex: 1 1 0; min-width: 0; max-width: 200px; border-radius: 28px; padding: 14px 6px 16px; font-weight: 900; font-size: clamp(1.05rem, 4.6vw, 1.35rem); background: var(--c); box-shadow: 0 7px 0 rgba(0,0,0,.14); }
+    .mode:active { transform: translateY(4px); }
+    .mode i { display: block; font-style: normal; font-size: clamp(2.6rem, 13vw, 4.4rem); line-height: 1.25; }
+    .big-btn { padding: 14px 30px; border-radius: 50px; font-weight: 900; font-size: 1.3rem; color: #173404; background: #97d459; box-shadow: 0 6px 0 #5d9127; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #5d9127; }
+    .big-btn.alt { background: #fac775; color: #412402; box-shadow: 0 6px 0 #c98a2e; }
+    #endPic { font-size: min(8rem, 26vh); line-height: 1.2; animation: pop .5s ease; }
+    .riders { background: #fff; border-radius: 26px; padding: 12px 14px 14px; margin: 14px auto 0; max-width: 460px; font-weight: 900; box-shadow: 0 5px 0 rgba(0,0,0,.1); }
+    .riders div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .riders div > * { height: 48px; border-radius: 14px; background: #e4f3fd; font-size: 1.8rem; line-height: 48px; position: relative; }
+    .riders div > span { color: #8fb3c9; font-size: 1.3rem; }
+    .riders small { position: absolute; right: 3px; bottom: 2px; font-size: .75rem; line-height: 1; background: #534ab7; color: #fff; border-radius: 8px; padding: 2px 5px; }
+
+    /* ── Play screen ── */
+    #play { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff8ec; padding-bottom: env(safe-area-inset-bottom); }
+    .hud { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 12px 8px; background: #a9dcf9; }
+    .pill { background: #fff; border-radius: 50px; padding: 7px 14px; font-weight: 900; white-space: nowrap; }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: #fff; font-size: 1.25rem; flex: none; }
+    #scene { flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(#a9dcf9, #e9f7ff 70%); }
+    #scene > .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; }
+    #card { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 12px; }
+    .sign { background: #fff; border-radius: 28px; padding: 10px 20px; display: flex; align-items: center; justify-content: center; gap: 14px; box-shadow: 0 5px 16px rgba(0,0,0,.13); max-width: 100%; }
+    .sign .rider { font-size: clamp(3rem, min(17vw, 13vh), 6.5rem); line-height: 1.15; }
+    .ask { font: 700 clamp(2rem, min(10vw, 8vh), 4.2rem)/1.2 var(--glyph); white-space: nowrap; }
+    .ask b { color: #c43432; }
+    .ask small { display: block; font: 900 clamp(1rem, min(4.5vw, 4.5vh), 1.6rem)/1.2 'Nunito', sans-serif; }
+    .show { flex-direction: column; gap: 4px; }
+    .show .n { font: 700 clamp(3rem, min(20vw, 13vh), 8rem)/1.05 var(--glyph); }
+    .tens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .ten { display: grid; grid-template-columns: repeat(5, var(--dot)); gap: 3px; padding: 5px; border-radius: 12px; background: #ffe9ae; }
+    .ten.ones { background: #d9ecfb; }
+    .ten span { width: var(--dot); height: var(--dot); font-size: calc(var(--dot) * .8); line-height: var(--dot); text-align: center; }
+
+    .track { position: relative; flex: none; padding-bottom: calc(var(--u) * .12 + 12px); display: flex; justify-content: center; }
+    .track::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * .12 + 12px); border-top: 5px solid #6b7485; background: repeating-linear-gradient(90deg, #a8743f 0 16px, #c8b08a 16px 38px); }
+    #train { display: flex; align-items: flex-end; gap: calc(var(--u) * .07); transition: transform 2.2s cubic-bezier(.6, 0, .9, .6); position: relative; z-index: 1; }
+    #train.start { transform: translateX(110vw); transition: none; }
+    #train.in { transition: transform 1.1s ease-out; }
+    #train.away { transform: translateX(-120vw); }
+    .engine { width: calc(var(--u) * 1.25); height: calc(var(--u) * 1.25); position: relative; flex: none; }
+    .engine span { position: absolute; right: 9%; top: 25%; font-size: calc(var(--u) * .36); line-height: 1; }
+    .wagon { width: var(--u); height: calc(var(--u) * 1.02); flex: none; position: relative; display: block; }
+    .wagon b { position: absolute; inset: 0 0 20%; border-radius: 16%; background: var(--c); color: #fff; font: 700 calc(var(--u) * .56)/1 var(--glyph); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 calc(var(--u) * -.08) 0 rgba(0,0,0,.16); }
+    .wagon::before, .wagon::after { content: ''; position: absolute; bottom: 0; width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#e8ebf0 30%, #2c2c3a 34%); z-index: 1; }
+    .wagon::before { left: 12%; } .wagon::after { right: 12%; }
+    .wagon.gap b { background: rgba(255,255,255,.75); border: 4px dashed #8a93a5; color: #6b7485; box-shadow: none; }
+    .wagon.now b { border-color: #e0901c; background: #fff3c9; animation: glow .7s ease-in-out infinite alternate; }
+    .wagon.over b { background: #ffe27a; }
+    .wagon.hop { animation: hop .4s ease; }
+    @keyframes hop { 50% { transform: translateY(-16%) scale(1.06); } }
+    @keyframes glow { to { box-shadow: 0 0 0 6px rgba(255, 206, 74, .7); } }
+    @keyframes pop { from { transform: scale(.3); } 70% { transform: scale(1.12); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+    #tray { flex: none; display: flex; gap: 8px; justify-content: center; align-items: center; padding: 14px 8px 20px; min-height: calc(var(--tile) + 34px); }
+    .tile { width: var(--tile); height: var(--tile); border-radius: 22%; background: var(--c); color: #fff; font: 700 calc(var(--tile) * .56)/1 var(--glyph); box-shadow: 0 6px 0 rgba(0,0,0,.22); touch-action: none; flex: none; }
+    .tile.used { visibility: hidden; }
+    .tile.wrong { animation: shake .45s ease; }
+    .tile.hint { outline: 6px solid #ffc53d; outline-offset: 2px; animation: pulse .5s ease-in-out infinite alternate; }
+    @keyframes pulse { to { transform: scale(1.08); } }
+    .arrow { width: 66px; height: 60px; border-radius: 22px; background: #fac775; box-shadow: 0 6px 0 #c98a2e; font-size: 1.7rem; font-weight: 900; }
+    .arrow:disabled { opacity: .35; }
+    .arrow.ready { animation: pulse .5s ease-in-out infinite alternate; }
+    #ghost { position: fixed; left: 0; top: 0; z-index: 5000; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.25)); }
+
+    .confetti { position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 3px; z-index: 10000; pointer-events: none; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+    @media (max-height: 480px) {
+      .hud { padding: 6px 12px 5px; } .back-hub { top: 9px; }
+      .icon-btn { width: 36px; height: 36px; } .pill { padding: 5px 12px; }
+      .show { flex-direction: row; gap: 18px; } .sign { padding: 5px 20px; }
+      #tray { padding: 8px 8px 14px; min-height: 0; } .arrow { height: 48px; } .big-btn { padding: 10px 24px; }
+      .screen { padding-top: 48px; } .front { display: none; } .row { margin: 10px 0; }
+    }
+    @media (max-width: 400px) {
+      .back-hub { padding: 8px 11px; } .pill { padding: 7px 10px; font-size: .9rem; } .icon-btn { width: 38px; height: 38px; }
+      #tray .big-btn { padding: 14px 20px; font-size: 1.15rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #train, #train.start, #train.in, #train.away { transition: none; }
+      .wagon, .wagon b, .tile, .arrow, #endPic { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="back-hub">← All Games</a>
+
+<section class="screen" id="welcome">
+  <div class="front" id="front"></div>
+  <h1>Number Train</h1>
+  <div class="row" role="group" aria-label="How big are the numbers">
+    <button class="size" data-size="easy"><b>1 – 10</b>Easy</button>
+    <button class="size" data-size="big"><b>11 – 20</b>Big</button>
+  </div>
+  <div class="row modes">
+    <button class="mode" data-mode="listen" style="--c:#ffe28a"><i>👂</i>Listen</button>
+    <button class="mode" data-mode="build" style="--c:#c5ecc9"><i>🔧</i>Build</button>
+    <button class="mode" data-mode="missing" style="--c:#ffd0bd"><i>❓</i>Missing</button>
+  </div>
+  <div class="riders" id="ridersHome"></div>
+</section>
+
+<section id="play" hidden>
+  <div class="hud">
+    <span class="pill" id="score"></span>
+    <button class="icon-btn" id="sayBtn" aria-label="Hear it again">🔊</button>
+    <button class="icon-btn" id="exitBtn" aria-label="Back to the station">🏠</button>
+  </div>
+  <div id="scene">
+    <svg class="hills" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110Q200 0 420 100T800 70V300H0Z" fill="#b5e09c"/><path d="M0 200Q240 110 500 190T800 170V300H0Z" fill="#94cf7c"/></svg>
+    <div id="card"></div>
+    <div class="track"><div id="train"></div></div>
+  </div>
+  <div id="tray"></div>
+</section>
+
+<section class="screen" id="end" hidden>
+  <div id="endPic"></div>
+  <h1 id="endTitle"></h1>
+  <div class="row"><button class="big-btn" id="againBtn">🚂 Next train</button><button class="big-btn alt" id="homeBtn">🏠 Station</button></div>
+  <div class="riders" id="ridersEnd"></div>
+</section>
+
+<div id="ghost" hidden></div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATA + STORAGE
+════════════════════════════════════════════ */
+const NUM_WORDS = ['', 'one','two','three','four','five','six','seven','eight','nine','ten',
+  'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const LEN = 5;                                    // wagons in a train
+const COLORS = ['#d6403f', '#b85a0a', '#2e8540', '#2f6fc4', '#7a4fd0'];
+const CARGO = ['🍎', '⚽', '🧸', '⭐'];            // one for each train of five in Listen
+// Passengers are saved by position, so only add new ones at the end.
+const RIDERS = [['🐶', 'puppy'], ['🐱', 'kitten'], ['🐰', 'bunny'], ['🐼', 'panda'], ['🐸', 'frog'], ['🦁', 'lion'],
+  ['🐵', 'monkey'], ['🐷', 'pig'], ['🐨', 'koala'], ['🦊', 'fox'], ['🐯', 'tiger'], ['🐮', 'cow']];
+const ENGINE = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 14h20l-4 26H24z" fill="#2c2c3a"/><rect x="15" y="8" width="30" height="9" rx="4" fill="#ffcb2e"/>
+  <rect x="8" y="38" width="56" height="38" rx="12" fill="#e24b4a"/><rect x="56" y="12" width="38" height="64" rx="7" fill="#378add"/><rect x="50" y="6" width="50" height="10" rx="5" fill="#a32d2d"/>
+  <rect x="62" y="22" width="27" height="27" rx="5" fill="#dff1ff"/><circle cx="24" cy="52" r="3.6" fill="#2c2c2c"/><circle cx="42" cy="52" r="3.6" fill="#2c2c2c"/><path d="M25 61q8 7 16 0" fill="none" stroke="#2c2c2c" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M8 76L0 90H16Z" fill="#ffcb2e"/><rect x="8" y="74" width="88" height="8" rx="3" fill="#a32d2d"/><g fill="#2c2c3a"><circle cx="28" cy="86" r="13"/><circle cx="56" cy="88" r="11"/><circle cx="82" cy="86" r="13"/></g><g fill="#e8ebf0"><circle cx="28" cy="86" r="5"/><circle cx="56" cy="88" r="4"/><circle cx="82" cy="86" r="5"/></g></svg>`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const KEY = 'numbertrain.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { saved = {}; }
+let size = saved.size === 'big' ? 'big' : 'easy';
+let riders = Array.isArray(saved.riders) ? saved.riders.filter(i => RIDERS[i]) : [];
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ size, riders })); } catch (e) { /* storage unavailable */ }
+}
+
+/* ════════════════════════════════════════════
+   AUDIO
+════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playTone(freq, type, duration, gain = .4) {
+  if (!AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const ctx = audioCtx;
+  const osc = ctx.createOscillator(), vol = ctx.createGain();
+  osc.connect(vol); vol.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  vol.gain.setValueAtTime(gain, ctx.currentTime);
+  vol.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+  osc.start(); osc.stop(ctx.currentTime + duration);
+}
+const soundCorrect = () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .22, .35), i * 100));
+const soundWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 'sine', .3, .4), i * 120));
+
+/* ════════════════════════════════════════════
+   SPEECH — cancellable, onDone after the last chunk
+════════════════════════════════════════════ */
+let voices = [];
+// Apple's downloadable Premium / Enhanced voices (e.g. "Ava (Premium)") sound far more
+// natural than the built-in ones. iOS shows it in voiceURI ("com.apple.voice.premium…").
+const voiceTier = v => /premium/i.test(`${v.name} ${v.voiceURI}`) ? 2 : /enhanced/i.test(`${v.name} ${v.voiceURI}`) ? 1 : 0;
+const FRIENDLY = /^(Ava|Zoe|Evan|Nathan|Allison|Susan|Samantha)\b/i;
+function niceVoice() {
+  return voices
+    .filter(v => v.localService && /^en[-_]US/i.test(v.lang) && voiceTier(v) > 0)
+    .sort((a, b) => (voiceTier(b) - voiceTier(a)) || (FRIENDLY.test(b.name) - FRIENDLY.test(a.name)))[0] || null;
+}
+const loadVoices = () => { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
+if (window.speechSynthesis) { speechSynthesis.addEventListener('voiceschanged', loadVoices); loadVoices(); }
+function localVoice() {
+  const vs = voices.filter(v => v.localService);
+  return niceVoice()
+      || vs.find(v => /^Samantha/i.test(v.name))
+      || vs.find(v => /^en[-_]US/i.test(v.lang))
+      || vs.find(v => /^en/i.test(v.lang))
+      || null;
+}
+function getVoice() {
+  return localVoice()
+      || voices.find(v => v.name === 'Google US English')
+      || voices.find(v => /en-US/i.test(v.lang))
+      || voices.find(v => /en/i.test(v.lang))
+      || null;
+}
+let _speakToken = 0;
+function speak(text, rate = 0.9, onDone = null) {
+  const token = ++_speakToken;
+  if (!window.speechSynthesis) { if (onDone) setTimeout(() => { if (_speakToken === token) onDone(); }, 900); return; }
+  speechSynthesis.cancel();
+  // Speak the whole line as one utterance so the voice flows naturally (the engine
+  // pauses at full stops by itself). Only "|" (around the letter A) forces a split;
+  // a chunk that is just a letter is spoken bare, without punctuation ("A!" can read as "ah").
+  const chunks = text.split('|')
+    .map(p => p.replace(/^[\s.!?,]+/, '').trim())
+    .filter(p => p && !/^[.!?,]+$/.test(p))
+    .map(p => ({ t: /^[A-Z][.!?,]*$/.test(p) ? p[0] : p, gap: 40 }));
+  let i = 0, finished = false;
+  const finish = () => { if (!finished && _speakToken === token) { finished = true; onDone?.(); } };
+  // Safety net: some browsers occasionally never fire onend. Generous, because
+  // network voices (Google US English) add a delay before every chunk.
+  if (onDone) setTimeout(finish, 3000 + chunks.length * 1500);
+  const next = () => {
+    if (_speakToken !== token) return;
+    if (i >= chunks.length) { finish(); return; }
+    const c = chunks[i++];
+    const u = new SpeechSynthesisUtterance(c.t);
+    const v = getVoice();
+    if (v) u.voice = v;
+    u.rate = rate; u.pitch = 1.0; u.volume = 1;
+    u.onend = u.onerror = () => { if (_speakToken === token) setTimeout(next, c.gap); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function hush() { _speakToken++; if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+// Every screen change bumps `gen`; timers made with later() are dropped if the
+// screen has changed since.
+let gen = 0;
+function later(fn, ms) { const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
+const soundSoft = () => { playTone(330, 'sine', .22, .22); setTimeout(() => playTone(262, 'sine', .3, .2), 150); };
+const soundPlop = () => playTone(520, 'sine', .12, .22);
+const soundWhistle = () => [0, 420].forEach((ms, i) => setTimeout(() => [622, 784].forEach(f => playTone(f, 'triangle', i ? .7 : .3, .2)), ms));
+
+/* ════════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+let G = null;         // the running train
+let drag = null;      // { id, el, x, y, moved }
+function show(id) {
+  hush(); gen++; G = null; dropGhost();
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  for (const s of ['welcome', 'play', 'end']) $('#' + s).hidden = s !== id;
+  document.body.classList.toggle('playing', id === 'play');
+  if (id === 'welcome') paintRiders($('#ridersHome'));
+  window.scrollTo(0, 0);
+}
+function paintRiders(el) {
+  const got = RIDERS.map((_, i) => riders.filter(r => r === i).length);
+  el.innerHTML = `🚂 My passengers: ${got.filter(Boolean).length} / ${RIDERS.length}<div>${RIDERS.map(([icon, name], i) => got[i]
+    ? `<button data-rider="${i}" aria-label="${name}">${icon}${got[i] > 1 ? `<small>${got[i]}</small>` : ''}</button>` : '<span aria-label="Not found yet">?</span>').join('')}</div>`;
+}
+for (const id of ['#ridersHome', '#ridersEnd']) $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-rider]');
+  if (b) speak(cap(RIDERS[b.dataset.rider][1]) + '!');
+});
+function paintSize() { document.querySelectorAll('.size').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === size)); }
+document.querySelectorAll('.size').forEach(b => b.addEventListener('click', () => {
+  size = b.dataset.size; save(); paintSize();
+  speak(size === 'big' ? 'Eleven to twenty!' : 'One to ten!');
+}));
+let lastMode = 'build';
+const START = { listen: startListen, build: startBuild, missing: startMissing };
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => START[b.dataset.mode]()));
+$('#exitBtn').addEventListener('click', () => show('welcome'));
+$('#homeBtn').addEventListener('click', () => show('welcome'));
+$('#againBtn').addEventListener('click', () => START[lastMode]());
+$('#sayBtn').addEventListener('click', () => { if (G && !G.busy) speak(G.say); });
+
+/* ════════════════════════════════════════════
+   THE TRAIN
+════════════════════════════════════════════ */
+// gaps: positions with no number yet. Colours are random, so they never give the answer away.
+function newTrain(mode, first, gaps = []) {
+  lastMode = mode;
+  show('play');
+  const fresh = RIDERS.map((_, i) => i).filter(i => !riders.includes(i));
+  G = { mode, nums: range(first, first + LEN - 1), gaps: new Set(gaps), colors: shuffle([...COLORS]),
+        rider: pickOne(fresh.length ? fresh : RIDERS.map((_, i) => i)), tries: 0, busy: false, say: '' };
+  $('#train').innerHTML = `<div class="engine">${ENGINE}<span></span></div>` + G.nums.map((_, i) => `<button class="wagon" data-i="${i}"></button>`).join('');
+  G.nums.forEach((_, i) => paintWagon(i));
+  const tr = $('#train');
+  tr.className = 'start'; void tr.offsetWidth; tr.className = 'in';
+}
+function paintWagon(i) {
+  const w = $('#train').children[i + 1], gap = G.gaps.has(i);
+  w.className = 'wagon' + (gap ? ' gap' : '');
+  w.style.setProperty('--c', G.colors[i]);
+  w.innerHTML = `<b>${gap ? '?' : G.nums[i]}</b>`;
+  w.setAttribute('aria-label', gap ? 'Empty wagon' : `Wagon ${G.nums[i]}`);
+}
+function hop(i) { const w = $('#train').children[i + 1]; w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop'); }
+// Say every number in order, one hop each. A tap or another voice line stops it.
+function sayTrain(done, i = 0) {
+  if (i >= LEN) { done?.(); return; }
+  hop(i);
+  speak(cap(NUM_WORDS[G.nums[i]]) + (i === LEN - 1 ? '!' : ','), 0.9, () => sayTrain(done, i + 1));
+}
+const sign = html => { $('#card').innerHTML = `<div class="sign"><span class="rider">${RIDERS[G.rider][0]}</span><div class="ask">${html}</div></div>`; };
+
+function depart() {
+  G.busy = true;
+  const r = G.rider;
+  riders.push(r); save();
+  $('#tray').innerHTML = '';
+  $('#card').innerHTML = '';
+  $('.engine span').textContent = RIDERS[r][0];
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    soundWhistle(); speak('Choo choo!');
+    $('#train').className = 'away';
+    later(() => {
+      show('end');
+      $('#endPic').textContent = RIDERS[r][0];
+      $('#endTitle').textContent = `The ${RIDERS[r][1]} is on the train!`;
+      paintRiders($('#ridersEnd'));
+      soundWin(); confetti(); speak(`Hooray! The ${RIDERS[r][1]} is on the train!`);
+    }, calm.matches ? 1200 : 2300);
+  };
+  later(() => sayTrain(go), 900);
+  later(go, 16000);   // backstop in case the voice stalls
+}
+
+/* ════════════════════════════════════════════
+   LISTEN — tap a wagon to hear it and see how many
+════════════════════════════════════════════ */
+function startListen() { listenTo(size === 'big' ? 11 : 1); }
+function listenTo(first) {
+  newTrain('listen', first);
+  G.heard = new Set();
+  $('#score').textContent = `${first} – ${first + LEN - 1}`;
+  $('#tray').innerHTML = `<button class="arrow" id="prev" aria-label="Numbers before" ${first === 1 ? 'disabled' : ''}>◀</button>
+    <button class="big-btn" id="all">🔊 Say all</button><button class="arrow" id="next" aria-label="Next numbers" ${first === 16 ? 'disabled' : ''}>▶</button>`;
+  $('#prev').addEventListener('click', () => listenTo(first - LEN));
+  $('#next').addEventListener('click', () => listenTo(first + LEN));
+  $('#all').addEventListener('click', () => sayTrain(() => { soundWhistle(); $('#next').classList.add('ready'); }));
+  $('#card').innerHTML = '<div class="sign"><span class="rider">👂</span><div class="ask"><small>Tap a wagon!</small></div></div>';
+  G.say = 'Tap a wagon!';
+  speak(G.say);
+}
+function hear(i) {
+  const n = G.nums[i], item = CARGO[Math.floor((G.nums[0] - 1) / LEN)];
+  const frame = (k, cls) => `<div class="ten ${cls}">${range(1, 10).map(j => `<span>${j <= k ? item : ''}</span>`).join('')}</div>`;
+  $('#card').innerHTML = `<div class="sign show"><div class="n" style="color:${G.colors[i]}">${n}</div><div class="tens">${n >= 10 ? frame(10, '') : ''}${n % 10 || n === 20 ? frame(n === 20 ? 10 : n % 10, n === 20 ? '' : 'ones') : ''}</div></div>`;
+  hop(i); soundPlop();
+  G.say = cap(NUM_WORDS[n]) + '!' + (n === 20 ? ' Two tens!' : n > 10 ? ` Ten and ${NUM_WORDS[n - 10]}!` : '');
+  G.heard.add(i);
+  if (G.heard.size === LEN) $('#next').classList.add('ready');
+  speak(G.say);
+}
+
+/* ════════════════════════════════════════════
+   BUILD — put five wagons in order
+   MISSING — find the numbers that are not there
+════════════════════════════════════════════ */
+let part = 0;   // Build goes 1–5, 6–10 (or 11–15, 16–20) in turn
+function startBuild() {
+  newTrain('build', (size === 'big' ? 11 : 1) + (part++ % 2) * LEN, range(0, LEN - 1));
+  const order = shuffle([...G.nums]);
+  if (order.every((n, i) => n === G.nums[i])) order.reverse();
+  paintTiles(order);
+  ask('Put the wagons in order! ');
+}
+function startMissing() {
+  const lo = size === 'big' ? 11 : 1;
+  // No two gaps are side by side, so every gap has a number next to it.
+  newTrain('missing', lo + Math.floor(Math.random() * 6), pickOne([[1, 3], [0, 2, 4], [0, 3], [1, 4], [2, 4]]));
+  ask('Find the missing wagon! ');
+}
+const nowAt = () => Math.min(...G.gaps);   // the gap we ask about: the first one
+function ask(intro = '') {
+  const i = nowAt(), n = G.nums[i], has = k => k >= 0 && k < LEN && !G.gaps.has(k), w = k => NUM_WORDS[G.nums[k]];
+  G.tries = 0; G.busy = false;
+  $('#score').textContent = `🚃 ${LEN - G.gaps.size} / ${LEN}`;
+  G.nums.forEach((_, k) => $('#train').children[k + 1].classList.toggle('now', k === i));
+  if (G.mode === 'build' && i === 0) { G.say = `Start with ${NUM_WORDS[n]}!`; sign(`<small>Start with</small><b>${n}</b>`); }
+  else if (!has(i - 1)) { G.say = `What comes before ${w(i + 1)}?`; sign(`<b>?</b> → ${G.nums[i + 1]}`); }
+  else if (G.mode === 'missing' && has(i + 1) && Math.random() < .5) { G.say = `What comes between ${w(i - 1)} and ${w(i + 1)}?`; sign(`${G.nums[i - 1]} → <b>?</b> → ${G.nums[i + 1]}`); }
+  else { G.say = `What comes after ${w(i - 1)}?`; sign(`${G.nums[i - 1]} → <b>?</b>`); }
+  if (G.mode === 'missing') {
+    // Wrong choices are the closest numbers that are not already on the train.
+    const near = range(1, size === 'big' ? 20 : 10).filter(k => !G.nums.includes(k)).sort((a, b) => Math.abs(a - n) - Math.abs(b - n)).slice(0, 3);
+    paintTiles(shuffle([n, ...shuffle(near).slice(0, 2)]));
+  }
+  speak(intro + G.say);
+}
+function paintTiles(nums) {
+  const c = shuffle([...COLORS]);
+  $('#tray').innerHTML = nums.map((n, k) => `<button class="tile" data-n="${n}" style="--c:${G.mode === 'build' ? G.colors[G.nums.indexOf(n)] : c[k]}">${n}</button>`).join('');
+}
+function put(tile, slot) {
+  if (!G || G.busy || tile.disabled) return;
+  const n = +tile.dataset.n, i = slot === null ? nowAt() : slot;
+  if (!G.gaps.has(i)) return;
+  if (G.nums[i] !== n) {
+    G.tries++;
+    tile.classList.remove('wrong'); void tile.offsetWidth; tile.classList.add('wrong');
+    soundSoft();
+    if (G.tries >= 2) document.querySelector(`.tile[data-n="${G.nums[nowAt()]}"]`).classList.add('hint');
+    speak(`Try again! ${G.say}`);
+    return;
+  }
+  G.gaps.delete(i); paintWagon(i); hop(i);
+  tile.disabled = true; tile.classList.add('used');
+  document.querySelectorAll('.tile.hint').forEach(t => t.classList.remove('hint'));
+  soundCorrect();
+  if (!G.gaps.size) { $('#score').textContent = `🚃 ${LEN} / ${LEN}`; depart(); return; }
+  if (G.mode === 'build') { ask(`${cap(NUM_WORDS[n])}! `); return; }
+  G.busy = true;   // a fast second tap must not answer the next question
+  speak(`Yes! ${cap(NUM_WORDS[n])}!`);
+  later(() => ask(), 1500);
+}
+
+function confetti() {
+  if (calm.matches) return;
+  const colors = ['#f472b6', '#fbbf24', '#22c55e', '#38bdf8', '#a78bfa', '#fb923c'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s;`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+/* ════════════════════════════════════════════
+   CONTROLS
+   Tap a tile, or drag it to a wagon. One pointer at a time, and the move ends in
+   exactly one place (pointerup on the document).
+════════════════════════════════════════════ */
+function dropGhost() { drag = null; $('#ghost').hidden = true; document.querySelectorAll('.wagon.over').forEach(w => w.classList.remove('over')); }
+const gapAt = e => [...document.querySelectorAll('.wagon.gap')].find(w => { const r = w.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 30 && e.clientY <= r.bottom + 20; });
+$('#tray').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tile');
+  if (!el || el.disabled || drag || e.button > 0) return;
+  drag = { id: e.pointerId, el, x: e.clientX, y: e.clientY, moved: false };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12) return;
+  const g = $('#ghost');
+  if (!drag.moved) { drag.moved = true; g.innerHTML = drag.el.outerHTML; g.hidden = false; }
+  g.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -60%)`;
+  const over = gapAt(e);
+  document.querySelectorAll('.wagon').forEach(w => w.classList.toggle('over', w === over));
+});
+document.addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { el, moved } = drag, over = gapAt(e);
+  dropGhost();
+  if (!el.isConnected) return;
+  if (!moved) put(el, null); else if (over) put(el, +over.dataset.i);
+});
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) dropGhost(); });
+window.addEventListener('blur', dropGhost);
+// Enter or Space on a focused tile, and screen readers, send a click with no pointer.
+$('#tray').addEventListener('click', e => { const el = e.target.closest('.tile'); if (el && e.detail === 0) put(el, null); });
+$('#train').addEventListener('click', e => {
+  const w = e.target.closest('.wagon');
+  if (!w || !G || G.busy) return;
+  const i = +w.dataset.i;
+  if (G.mode === 'listen') hear(i);
+  else if (!G.gaps.has(i)) { hop(i); soundPlop(); speak(cap(NUM_WORDS[G.nums[i]]) + '!'); }
+  else speak(G.say);
+});
+$('#play').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); dropGhost(); } });
+// An empty touchstart listener makes :active press styles work on iOS Safari.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+$('#front').innerHTML = `<svg viewBox="0 0 250 110" aria-hidden="true"><svg x="0" y="0" width="100" height="100">${ENGINE}</svg>${[1, 2].map((n, i) => `<rect x="${106 + i * 72}" y="28" width="66" height="54" rx="10" fill="${COLORS[i + 2]}"/><circle cx="${122 + i * 72}" cy="88" r="11" fill="#2c2c3a"/><circle cx="${156 + i * 72}" cy="88" r="11" fill="#2c2c3a"/><text x="${139 + i * 72}" y="69" text-anchor="middle" font-family="Andika,Nunito,sans-serif" font-weight="700" font-size="40" fill="#fff">${n}</text>`).join('')}<path d="M0 102H250" stroke="#6b7485" stroke-width="5" stroke-linecap="round"/></svg>`;
+paintSize(); paintRiders($('#ridersHome'));
+</script>
+</body>
+</html>
